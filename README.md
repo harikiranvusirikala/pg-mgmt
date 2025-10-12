@@ -8,6 +8,33 @@
 
 > Streamline tenant management, room allocations, meal tracking, and financial operations with an intuitive admin dashboard and tenant self-service portal.
 
+---
+
+## 🖼️ Screenshots
+
+<details>
+<summary><strong>Click to view screenshots</strong></summary>
+
+### Landing Page
+<img src="assets/landing.png" alt="Landing Page" width="600">
+
+### Admin Dashboard - Home
+<img src="assets/admin-home.png" alt="Admin Home - Light Mode" width="600">
+<img src="assets/admin-home-dark.png" alt="Admin Home - Dark Mode" width="600">
+
+### Room & Tenant Management
+<img src="assets/admin-rooms.png" alt="Rooms View" width="600">
+<img src="assets/admin-tenants.png" alt="Tenants Management" width="600">
+
+### Analytics
+<img src="assets/admin-report.png" alt="Reports & Charts" width="600">
+
+### Tenant Profile
+<img src="assets/user-profile.png" alt="Tenant Self-Service Portal" width="600">
+
+*Features: Meal status toggle for meal unavailability, continuous stay toggle for auto-renewal planning*
+
+</details>
 
 ---
 
@@ -98,13 +125,32 @@ npm start
 #### 4. Access Application
 - **Frontend:** http://localhost:4200
 - **Backend API:** http://localhost:8080
+- **Health Check:** http://localhost:8080/actuator/health
+
+---
 
 ## 📖 Documentation
 
 - **Frontend README:** [pg-mgmt-frontend/README.md](./pg-mgmt-frontend/README.md)
 - **Backend README:** [pg-mgmt-backend/README.md](./pg-mgmt-backend/README.md)
+- **Actuator Monitoring:** [pg-mgmt-backend/ACTUATOR.md](./pg-mgmt-backend/ACTUATOR.md)
 
 ---
+
+---
+
+### Security Best Practices
+```yaml
+# Never commit these secrets!
+JWT_SECRET=<random-32-char-string>
+MONGODB_URI=<connection-with-credentials>
+GOOGLE_CLIENT_ID=<oauth-client-id>
+```
+
+Store secrets in:
+- Render environment variables (production)
+- `application.yml` (local, gitignored)
+- Environment variables (CI/CD pipelines)
 
 ---
 
