@@ -3,6 +3,11 @@
 **A comprehensive web-based management system for Paying Guest accommodations**
 
 [![Frontend](https://img.shields.io/badge/Frontend-Angular%2020-red?style=flat-square&logo=angular)](./pg-mgmt-frontend)
+[![Backend](https://img.shields.io/badge/Backend-Spring%20Boot%203-green?style=flat-square&logo=spring)](./pg-mgmt-backend)
+[![Database](https://img.shields.io/badge/Database-MongoDB-darkgreen?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
+
+> Streamline tenant management, room allocations, meal tracking, and financial operations with an intuitive admin dashboard and tenant self-service portal.
+
 
 ---
 
@@ -35,6 +40,12 @@
 | | Angular Material | 20.2 |
 | | Chart.js | 4.5 |
 | | TypeScript | 5.9 |
+| **Backend** | Spring Boot | 3.5 |
+| | Java | 21 |
+| | Spring Security | 3.5 |
+| | MongoDB Driver | Latest |
+| **Database** | MongoDB | 6+ |
+| **Auth** | Google OAuth 2.0 | - |
 ---
 
 ## 🚀 Quick Start
@@ -42,6 +53,9 @@
 ### Prerequisites
 
 - **Node.js** 18.19+ and npm 9+
+- **Java** 21 (OpenJDK or Oracle JDK)
+- **MongoDB** 6+ instance (local or [MongoDB Atlas](https://cloud.mongodb.com))
+- **Google OAuth** client credentials
 
 ### Local Development
 
@@ -51,6 +65,20 @@ git clone https://github.com/harikiranvusirikala/pg-mgmt.git
 cd pg-mgmt
 ```
 
+#### 2. Setup Backend
+```bash
+cd pg-mgmt-backend
+
+# Create application.yml (see backend README for template)
+cp src/main/resources/application.yml.example src/main/resources/application.yml
+
+# Configure MongoDB URI, JWT secret, Google OAuth client ID
+# Edit application.yml with your credentials
+
+# Run backend
+./gradlew bootRun
+# Backend will run on http://localhost:8080
+```
 
 #### 3. Setup Frontend
 ```bash
@@ -69,10 +97,14 @@ npm start
 
 #### 4. Access Application
 - **Frontend:** http://localhost:4200
+- **Backend API:** http://localhost:8080
 
 ## 📖 Documentation
 
 - **Frontend README:** [pg-mgmt-frontend/README.md](./pg-mgmt-frontend/README.md)
+- **Backend README:** [pg-mgmt-backend/README.md](./pg-mgmt-backend/README.md)
+
+---
 
 ---
 
@@ -85,6 +117,12 @@ npm test              # Unit tests (Karma)
 npm run build         # Production build validation
 ```
 
+### Backend
+```bash
+cd pg-mgmt-backend
+./gradlew test        # Unit & integration tests
+./gradlew bootJar     # Package validation
+```
 
 ---
 
@@ -118,6 +156,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 🙏 Acknowledgments
 
 - [Angular Team](https://angular.io) for the amazing framework
+- [Spring Boot](https://spring.io/projects/spring-boot) for robust backend capabilities
+- [MongoDB](https://www.mongodb.com) for flexible NoSQL storage
+- [Material Design](https://material.angular.io) for beautiful UI components
 
 ---
 
@@ -126,6 +167,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 Having issues? Check:
 
 1. [Frontend README](./pg-mgmt-frontend/README.md) for setup help
+2. [Backend README](./pg-mgmt-backend/README.md) for configuration guides
 
 ---
 
