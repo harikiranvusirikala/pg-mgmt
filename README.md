@@ -165,6 +165,14 @@ For clients needing:
 
 ---
 
+## 🔐 Security
+
+- **Authentication:** Google OAuth 2.0 with JWT tokens
+- **Authorization:** Role-based access (Admin/Tenant separation)
+- **Data Protection:** HTTPS in production, JWT secrets never committed
+- **API Security:** CORS whitelist, rate limiting ready
+- **Monitoring:** Spring Boot Actuator health checks + Prometheus metrics
+
 ### Security Best Practices
 ```yaml
 # Never commit these secrets!
@@ -240,6 +248,7 @@ Having issues? Check:
 
 1. [Frontend README](./pg-mgmt-frontend/README.md) for setup help
 2. [Backend README](./pg-mgmt-backend/README.md) for configuration guides
+3. [GitHub Issues](https://github.com/harikiranvusirikala/pg-mgmt/issues) for bug reports
 
 ---
 
