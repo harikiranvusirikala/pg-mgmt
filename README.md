@@ -10,6 +10,38 @@
 
 ---
 
+## ✨ Features
+
+### 🔐 **Authentication & Security**
+- Google OAuth 2.0 for both admins and tenants
+- JWT-based session management
+- Role-based access control (Admin vs Tenant views)
+
+### 🎨 **User Experience**
+- **Responsive Design** - Seamless mobile and desktop experience
+- **Light/Dark Mode** - Automatic theme switching based on system preference
+- **Progressive Web App** ready architecture
+
+### 👨‍💼 **Admin Dashboard**
+- **Home Overview** - Real-time statistics for occupancy, meal preferences, and due payments
+- **Room Management** - Configure rooms, floors, capacity, and view allocations
+- **Tenant Management** - Add/edit tenants, assign rooms, track renewal dates
+- **Setup Portal** - Bulk room creation, capacity updates, room deletion
+- **Analytics & Reports** - Historical charts for meal counts and bed allocations
+
+### 👤 **Tenant Portal**
+- **Profile Management** - Update contact info, meal preferences, continuous stay settings
+- **Meal Status Toggle** - Mark unavailability for specific meals
+- **Room Details** - View current room assignment and renewal information
+
+### 📊 **Operational Features**
+- Automatic payment due tracking with renewal date monitoring
+- Daily meal preparation counts (Veg/Non-Veg/Total)
+- Room capacity vs allocation tracking
+- Scheduled snapshots for trend analysis
+
+---
+
 ## 🖼️ Screenshots
 
 <details>
