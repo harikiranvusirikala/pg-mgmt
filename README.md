@@ -137,6 +137,32 @@ npm start
 
 ---
 
+## 🎯 Use Cases
+
+### Single PG Deployment (Current Architecture)
+Perfect for individual PG owners managing one property.
+
+### Multi-Tenant Deployment (Roadmap)
+For property management companies handling multiple PGs:
+- Shared codebase with organization isolation
+- Subdomain routing (e.g., `sunshine.pgmanager.com`)
+- Centralized billing and analytics
+
+<!-- See the [Multi-Tenant Strategy Guide](#) for implementation details. -->
+
+### Fork-Based Deployment
+For clients needing:
+- Complete data isolation
+- Custom features
+- Regulatory compliance (HIPAA, GDPR)
+- White-label branding
+
+**Steps:**
+1. Fork this repository
+2. Customize branding and features
+3. Deploy separately with dedicated MongoDB
+4. Sync updates from upstream as needed
+
 ---
 
 ### Security Best Practices
