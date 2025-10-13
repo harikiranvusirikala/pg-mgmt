@@ -105,6 +105,8 @@
 | | MongoDB Driver | Latest |
 | **Database** | MongoDB | 6+ |
 | **Auth** | Google OAuth 2.0 | - |
+| **Deployment** | Render.com | - |
+
 ---
 
 ## 🚀 Quick Start
@@ -158,6 +160,88 @@ npm start
 - **Frontend:** http://localhost:4200
 - **Backend API:** http://localhost:8080
 - **Health Check:** http://localhost:8080/actuator/health
+
+---
+
+## 📦 Production Deployment
+
+### Deploy to Render.com (Recommended)
+
+This repository includes `render.yaml` for automated deployment via Render Blueprints.
+
+#### Step 1: Fork Repository
+```bash
+# Fork this repository to your GitHub account
+# Update render.yaml with your repository URL
+```
+
+#### Step 2: Configure Google OAuth
+1. Visit [Google Cloud Console](https://console.cloud.google.com)
+2. Create a new project or select existing
+3. Navigate to **APIs & Services** → **Credentials**
+4. Create **OAuth 2.0 Client ID** (Web application)
+5. Add authorized JavaScript origins:
+   - Development: `http://localhost:4200`
+   - Production: `https://your-app-name.onrender.com`
+6. Copy the **Client ID**
+
+#### Step 3: Setup MongoDB Atlas
+1. Create account at [MongoDB Atlas](https://cloud.mongodb.com)
+2. Create a new cluster (Free M0 tier available)
+3. In **Database Access**, create a database user
+4. In **Network Access**, whitelist Render IPs:
+   - Go to your Render backend service (to be done after Step 5) → **Connect** tab
+   - Copy the outbound IPs shown
+   - Add them to MongoDB Network Access whitelist
+
+<img src="assets/render-backend-ips.png" alt="Render Backend IPs" width="600">
+
+5. Create database `pg_mgmt` with collections:
+   - `admins`
+   - `tenants`
+   - `rooms`
+   - `allocation_stats`
+   - `meal_stats`
+
+6. Get connection string: **Clusters** → **Connect** → **Connect your application**
+   ```
+   mongodb+srv://<username>:<password>@cluster.mongodb.net/pg_mgmt
+   ```
+
+#### Step 4: Update Frontend Configuration
+Edit `pg-mgmt-frontend/src/environments/environment.prod.ts`:
+```typescript
+export const environment = {
+  production: true,
+  apiBaseUrl: 'https://your-backend-name.onrender.com',
+  googleClientId: 'your-google-client-id.apps.googleusercontent.com',
+};
+```
+
+#### Step 5: Deploy via Render Blueprint
+1. Login to [Render.com](https://render.com)
+2. Click **New** → **Blueprint**
+3. Connect your forked GitHub repository
+4. Render will auto-detect `render.yaml`
+5. Set environment variables for backend:
+   - `SPRING_DATA_MONGODB_URI`: MongoDB connection string
+   - `JWT_SECRET`: Random 32+ character secret
+   - `GOOGLE_OAUTH_CLIENT_ID`: Google OAuth client ID
+   - `APP_CORS_ALLOWED_ORIGINS`: Frontend URL (e.g., `https://pgmanager.onrender.com`)
+
+6. Deploy! Render will:
+   - Build Angular frontend → static site
+   - Build Spring Boot backend → Docker container
+   - Deploy both with auto-scaling
+
+#### Step 6: Keep Backend Alive (Optional)
+Render free tier spins down after 15 minutes of inactivity. To prevent cold starts:
+
+1. Sign up at [UptimeRobot](https://uptimerobot.com)
+2. Create HTTP(s) monitor:
+   - **URL:** `https://your-backend.onrender.com/actuator/health/liveness`
+   - **Interval:** 10 minutes
+3. Your backend will stay warm 24/7
 
 ---
 
@@ -270,6 +354,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - [Angular Team](https://angular.io) for the amazing framework
 - [Spring Boot](https://spring.io/projects/spring-boot) for robust backend capabilities
 - [MongoDB](https://www.mongodb.com) for flexible NoSQL storage
+- [Render.com](https://render.com) for seamless deployment
 - [Material Design](https://material.angular.io) for beautiful UI components
 
 ---
