@@ -2,6 +2,7 @@
 
 **A comprehensive web-based management system for Paying Guest accommodations**
 
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge&logo=render)](https://pgmanager.onrender.com)
 [![Frontend](https://img.shields.io/badge/Frontend-Angular%2020-red?style=flat-square&logo=angular)](./pg-mgmt-frontend)
 [![Backend](https://img.shields.io/badge/Backend-Spring%20Boot%203-green?style=flat-square&logo=spring)](./pg-mgmt-backend)
 [![Database](https://img.shields.io/badge/Database-MongoDB-darkgreen?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
@@ -366,6 +367,7 @@ Having issues? Check:
 1. [Frontend README](./pg-mgmt-frontend/README.md) for setup help
 2. [Backend README](./pg-mgmt-backend/README.md) for configuration guides
 3. [GitHub Issues](https://github.com/harikiranvusirikala/pg-mgmt/issues) for bug reports
+4. [Live Demo](https://pgmanager.onrender.com) to see it in action
 
 ---
 
