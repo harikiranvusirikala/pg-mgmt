@@ -57,9 +57,6 @@ management:
 spring:
   security:
     user:
-#      name: ${ACTUATOR_USERNAME}
-      name: admin
-#      password: ${ACTUATOR_PASSWORD}
-      password: actuatoractuatoractuatoractuator
-#      password: your_super_secret_key_your_super_secret_key_your_super_secret_key
+      name: ${ACTUATOR_USERNAME}
+      password: ${ACTUATOR_PASSWORD}
       roles: ACTUATOR
