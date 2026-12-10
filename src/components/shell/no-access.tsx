@@ -9,6 +9,7 @@ export function NoAccess() {
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-16">
       <EmptyState
         icon={ShieldXIcon}
+        heading="h1"
         title="You don't have access to this PG"
         description="Ask its owner or an admin to invite your Gmail address, then open the invite from your PGs."
         action={

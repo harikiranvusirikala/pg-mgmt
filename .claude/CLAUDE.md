@@ -35,6 +35,10 @@ npx vitest run src/server/security-headers.test.ts    # one file
 npm run build
 npm run test:e2e            # Playwright on a production build (port 3100), desktop and phone projects
 npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines like `meals` or `meals:phone`); no rebuild if src/ is unchanged
+npm run test:db             # database tests against Atlas (throwaway pg_mgmt_test_* databases)
+npm run test:smoke          # the live site, signed out (SMOKE_URL to point elsewhere)
+npm run seed                # the demo PG into pg_mgmt_dev (sign in locally first)
+npm run backup / restore    # see BUILD_PLAN step 11 notes
 ```
 
 - **Sandbox:** commands that open ports or reach MongoDB are allowlisted as `exact_match` and must be run exactly as written, with no `cd`, pipes or extra flags: `npm run build`, `npm run test:e2e`, `npm run test:db`, `npm run db:ping`, `npm run db:setup`, `npm run seed`, `npm run dev`. Even `next build` opens a local port (Turbopack's CSS step).
@@ -107,6 +111,12 @@ npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines l
   - **Tag Manager:** `src/server/tag-manager.ts` and `google-tag-manager.tsx`, on `/` only, with its own CSP rule (`headerRules`). `GTM_ID` is read at build time; e2e clears it.
   - **Link preview:** `src/app/opengraph-image.png`, from `npm run icons`.
   - **E2E:** `overflowing(page)` (in `e2e/helpers.ts`) lists the elements wider than the phone.
+
+- **Step 11 (2026-12-10):**
+  - **Backups:** `src/server/backup/` and `scripts/backup.mts` / `restore.mts`, run nightly by `.github/workflows/backup.yml`. **Smoke test:** `smoke/` and `.github/workflows/smoke.yml`.
+  - **Seed:** `test/seed.ts` (`seedDemoPg`) is the demo PG, reused by `npm run seed`.
+  - **Accessibility:** `e2e/accessibility.spec.ts` (axe, WCAG 2.1 AA, both themes) covers every page. A new page goes into its list. A button's accessible name must contain its visible text, so add `sr-only` words rather than an `aria-label`. A full-page `EmptyState` takes `heading="h1"`.
+  - **Speed Insights:** `<SpeedInsights />` in the root layout, only when `VERCEL` is set.
 
 Everything below describes the **old app**, which stays in the repo until build step 12.
 

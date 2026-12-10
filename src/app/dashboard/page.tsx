@@ -15,7 +15,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 
 function DashboardLoading() {
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8" role="status" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-8 w-48" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Skeleton className="h-32" />

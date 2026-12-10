@@ -28,7 +28,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
     if (error instanceof StayError || error instanceof InvalidIdError) return null;
     throw error;
   });
-  if (!tenant) return <EmptyState icon={UserXIcon} title="Tenant not found" description="They may have been removed." action={<Link href={`/pg/${pgId}/tenants`} className="text-sm font-medium text-primary underline">Back to Tenants</Link>} />;
+  if (!tenant) return <EmptyState icon={UserXIcon} heading="h1" title="Tenant not found" description="They may have been removed." action={<Link href={`/pg/${pgId}/tenants`} className="text-sm font-medium text-primary underline">Back to Tenants</Link>} />;
 
   const day = today();
   const [stays, money] = await Promise.all([staysForPg(db, pgId), moneyForTenant(db, pgId, tenantId, pg.rentRules, day)]);

@@ -1,3 +1,4 @@
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/toaster";
@@ -37,6 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col">
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
         <Toaster />
+        {/* Real visitors' page speed (enabled in Vercel's dashboard). Only on Vercel: elsewhere its
+            script would 404, and under `next dev` it would come from another site, which the CSP blocks.
+            It sends to /_vercel/speed-insights on this site, so the policy needs nothing new. */}
+        {process.env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   );

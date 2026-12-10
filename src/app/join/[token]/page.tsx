@@ -35,7 +35,7 @@ async function Join({ params }: Pick<PageProps<"/join/[token]">, "params">) {
   const { db } = await getDatabase();
   const pg = isLinkToken(token) ? await pgByLinkToken(db, "join", token) : null;
   if (!pg) {
-    return <EmptyState icon={LinkIcon} title="This Join link doesn't work" description="It may have been replaced by a newer one. Ask the PG for the current link." />;
+    return <EmptyState icon={LinkIcon} heading="h1" title="This Join link doesn't work" description="It may have been replaced by a newer one. Ask the PG for the current link." />;
   }
   const pgId = pg._id.toHexString();
   const header = (

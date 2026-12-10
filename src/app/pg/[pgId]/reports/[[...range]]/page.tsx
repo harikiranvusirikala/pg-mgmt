@@ -20,7 +20,7 @@ const RANGES = [30, 90] as const;
  */
 export default staffPage<{ pgId: string; range?: string[] }>(async ({ db, pgId }, { range }) => {
   const days = range?.[0] === "90" ? 90 : range && range.length ? null : 30;
-  if (!days) return <EmptyState title="No such report" description="Choose 30 or 90 days." />;
+  if (!days) return <EmptyState heading="h1" title="No such report" description="Choose 30 or 90 days." />;
 
   const day = today();
   const data = await reportData(db, pgId, day, days);

@@ -8,6 +8,9 @@ export const TITLE = "PG Manager: rooms, rent and meals for your PG";
 export const DESCRIPTION =
   "Run your PG from your phone: rooms and beds, tenants who join by link, rent with receipts and reminders, and a daily meal count for the cook.";
 
+/** Google Search Console's ownership check (the owner's property for the production site). Public by design. */
+export const GOOGLE_SITE_VERIFICATION = "iS4OF4-2DT8drLIM-FZU8JA8b-ALGsTFZEbWyQEoj8Y";
+
 export const FAQ: { question: string; answer: string }[] = [
   {
     question: "What does it cost?",

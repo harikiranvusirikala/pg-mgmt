@@ -19,7 +19,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 8 | Rent, payments and receipts (F9, §6) | Done 2026-12-10 (unit 188, database 21, e2e 62 pass). See the step 8 notes |
 | 9 | Today page and reports (F10) | Done 2026-12-10 (unit 190, e2e 64 pass). See the step 9 notes |
 | 10 | Landing page, search engines and Tag Manager | Done 2026-12-10 (unit 204, e2e 76 pass). Live once pushed: Tag Manager loads on production after the deploy (GTM_ID is set). See the step 10 notes |
-| 11 | Backups, hardening and the final check (F12, §11) | Not started |
+| 11 | Backups, hardening and the final check (F12, §11) | Built 2026-12-10 (unit 210, database 24, e2e 80 pass). Waiting for the owner: backup user and secrets, Speed Insights, Dependabot, then the final check on the live site. See the step 11 notes |
 | 12 | Cut-over: remove the old app, shut down Render | Not started |
 
 ## How we work
@@ -314,6 +314,16 @@ The owner approves the look here, before any feature screens are built.
   - An accessibility pass (keyboard, labels, contrast) and a phone pass on a real device.
   - Performance: loading skeletons everywhere, and Speed Insights.
 - **Final check (owner, on the live site):** every row of [FEATURES.md → Parity with the old app](FEATURES.md#parity-with-the-old-app), on a phone and a computer, with a second Google account as a tenant and the Kitchen link on another phone.
+
+- **Step 11 notes (2026-12-10):**
+  - **Backups:** `src/server/backup/` (`crypt.ts`: AES-256-GCM, file magic `PGB1`; `archive.ts`: Extended JSON lines, gzip, counts checked on restore), `scripts/backup.mts` (`npm run backup`, reads `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_KEY`, database `pg_mgmt` unless `BACKUP_DB`), `scripts/restore.mts` (`npm run restore -- <file> <database> [--replace]`, or `--check` for a throwaway database; asks for the key if it isn't set), and `.github/workflows/backup.yml` (02:47 IST nightly, trial restore, 90-day artifact). Unit and database tests prove an exact round trip with indexes.
+  - **Restoring a backup:** download the artifact from GitHub Actions → Nightly backup, then `npm run restore -- pg_mgmt-….pgbackup pg_mgmt_dev` to look at it, or `… pg_mgmt --replace` to put production back (everyone signs in again).
+  - **Smoke test:** `smoke/production.spec.ts` with `playwright.smoke.config.ts` (`npm run test:smoke`), run by `.github/workflows/smoke.yml` after each production deployment. It is signed out only: headers, the Tag Manager rule, sign-in under the CSP, redirects, the health check, robots and the link preview.
+  - **Seed:** `test/seed.ts` builds the demo PG (floor 5, rooms 501–512, 21 tenants with a room move, a rent change, a partial payment, a deposit refund, someone who came back, two waiting, notice, skips, time away). `npm run seed` loads it into a `_dev` database for the most recent local user, or `SEED_OWNER_EMAIL`. It has its own database test.
+  - **CSP and headers review:** no change needed. Only Google account photos come from another origin, plus Tag Manager on `/` in production. Speed Insights uses `/_vercel/speed-insights` on the same origin and is drawn only on Vercel builds.
+  - **Rate limits:** decided against our own (ARCHITECTURE §11).
+  - **Accessibility:** `e2e/accessibility.spec.ts` runs axe (WCAG 2.1 A and AA) on every page in both themes. It found and fixed: room buttons whose visible text wasn't in their name (WCAG 2.5.3), loading placeholders labelled without a role, and full-page messages (a link that doesn't work, no access, tenant not found) with no heading. The audit waits for theme transitions to finish, since mid-fade colours gave false contrast failures.
+  - **Loading:** every page already had a skeleton inside `Suspense`.
 
 ## Step 12: Cut-over: remove the old app, shut down Render
 

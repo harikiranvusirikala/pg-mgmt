@@ -9,6 +9,7 @@ test("the landing page tells search engines and link previews what it is", async
   const imageUrl = (await meta('meta[property="og:image"]'))!;
   expect(imageUrl).toMatch(/\/opengraph-image\.png/);
   expect(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
+  expect(await meta('meta[name="google-site-verification"]')).toBe("iS4OF4-2DT8drLIM-FZU8JA8b-ALGsTFZEbWyQEoj8Y");
   expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/^https?:\/\/[^/]+\/?$/); // the site's root, also with ?returnTo=
   const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(jsonLd).toMatchObject({ "@type": "WebApplication", name: "PG Manager" });

@@ -104,5 +104,5 @@ test("add a tenant without a Gmail, check them in, and full rooms can't be chose
     await expect(page.getByText("Checked in.")).toBeVisible();
   }
   await page.goto(`${pgUrl}/rooms`);
-  await expect(page.getByRole("button", { name: "Room 101, 1 of 1 beds filled" })).toContainText("Kiran Rao");
+  await expect(page.getByRole("button", { name: /^Room 101\s*,\s*Full\s*,\s*1\/1 beds filled/ })).toContainText("Kiran Rao");
 });

@@ -103,18 +103,24 @@ function RoomTile({ room, onOpen }: { room: RoomCard; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Room ${room.roomNo}, ${filled} of ${room.capacity} beds filled`}
       className="relative flex h-full w-full flex-col gap-2 overflow-hidden rounded-xl border bg-card p-4 text-left shadow-xs outline-none transition-colors hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
       style={{ backgroundImage: `linear-gradient(135deg, color-mix(in oklch, var(--brand-from) ${Math.round(share * 22)}%, transparent), color-mix(in oklch, var(--brand-to) ${Math.round(share * 18)}%, transparent))` }}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xl font-semibold tabular-nums">{room.roomNo}</span>
+        {/* The visible text names the button (WCAG 2.5.3), with words for screen readers: "Room 501, 1 free, 3/4 beds filled". */}
+        <span className="text-xl font-semibold tabular-nums">
+          <span className="sr-only">Room </span>
+          {room.roomNo}
+          <span className="sr-only">,</span>
+        </span>
         <Badge variant={full ? "secondary" : filled === 0 ? "outline" : "muted"}>{full ? "Full" : `${room.capacity - filled} free`}</Badge>
       </div>
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <BedDoubleIcon className="size-4" aria-hidden />
         <span className="tabular-nums">
+          <span className="sr-only">, </span>
           {filled}/{room.capacity}
+          <span className="sr-only"> beds filled</span>
         </span>
         {room.defaultRent !== undefined && (
           <>

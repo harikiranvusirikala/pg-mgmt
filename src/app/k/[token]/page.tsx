@@ -31,7 +31,7 @@ async function Kitchen({ params }: Pick<PageProps<"/k/[token]">, "params">) {
   await connection();
   const { db } = await getDatabase();
   const pg = isLinkToken(token) ? await pgByLinkToken(db, "kitchen", token) : null;
-  if (!pg) return <EmptyState icon={LinkIcon} title="This Kitchen link doesn't work" description="It may have been replaced by a newer one. Ask the PG for the current link." />;
+  if (!pg) return <EmptyState icon={LinkIcon} heading="h1" title="This Kitchen link doesn't work" description="It may have been replaced by a newer one. Ask the PG for the current link." />;
   const now = new Date();
   const day = today(now);
   const tomorrow = addDays(day, 1);

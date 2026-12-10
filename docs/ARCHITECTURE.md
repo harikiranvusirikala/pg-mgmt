@@ -215,7 +215,7 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 - **F9. Record a payment:** amount (defaults to the dues), method, date and reference. A receipt number is issued in the same transaction, with Print and Share on WhatsApp.
 - **F10. Reports:** the old two charts, Room Allocation Trend (beds filled against the beds you have) and Meal Preference Trend (each meal, and Veg against Non-Veg), now calculated for any range, plus collections per month. Ranges are 30 or 90 days (`/reports`, `/reports/90`), and 12 months for money.
 - **F11. Deploy:** a push to a branch builds a preview against `pg_mgmt_preview`; `main` deploys production.
-- **F12. Nightly backup:** GitHub Actions dumps the production database, encrypts it and trial-restores it.
+- **F12. Nightly backup:** GitHub Actions dumps the production database with a read-only user, encrypts it (AES-256-GCM), trial-restores it into a MongoDB inside the runner, and keeps it 90 days as an artifact. `npm run restore` puts one back, refusing a database that has records unless `--replace`.
 
 ## 10. UI and look
 
@@ -244,6 +244,8 @@ Designed fresh for this app, not copied from either the old app or Family Tree.
 - **Server action arguments are untrusted values of any shape.** Ids go through `toObjectId`. Every input is parsed with zod, and objects never reach a query as raw values.
 - **Personal data** (tenants' names, phones and emails, money) is visible to that PG's staff and to the tenant themselves only. Search engines see only the landing page.
 - **Accepted risk:** anyone with a Google account can create a PG (open sign-up), as in Family Tree. Staff access to an existing PG is by invite only.
+- **No rate limit of our own on the Join and Kitchen links (step 11).** Their tokens are 32 random bytes (256 bits), so guessing one is infeasible at any request rate. An in-memory limiter on Vercel counts each instance separately, so it would add little. Vercel's platform DDoS protection applies. If abuse ever shows up, a Vercel Firewall rate-limit rule on `/join/*` and `/k/*` can be added in the dashboard with no code change.
+- **Accessibility:** every page is checked against WCAG 2.1 A and AA by axe, with real data, in Day and Night, on a computer and a phone (`e2e/accessibility.spec.ts`).
 
 ## 12. Environments
 

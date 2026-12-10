@@ -50,7 +50,7 @@ async function Frame({ params, action, render }: { params: Promise<{ pgId: strin
 
 function PageLoading() {
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 lg:px-8" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 lg:px-8" role="status" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-8 w-40" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (

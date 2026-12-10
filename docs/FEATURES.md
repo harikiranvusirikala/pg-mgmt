@@ -108,5 +108,10 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Copy:** free with no ads; the privacy facts (each PG's data seen only by its staff, no trackers after sign-in, the cook sees counts only, no payment gateway, stored in Mumbai); and seven FAQ answers.
 - **Search engines see the landing page only**, and only on production.
 
+### Backups and hardening (step 11, 2026-12-10)
+- **Nightly encrypted backup**, trial-restored and kept 90 days, as in Family Tree. Sign-in sessions aren't backed up: after a restore, everyone signs in again.
+- **No extra rate limit on the Join and Kitchen links:** their 256-bit tokens can't be guessed ([ARCHITECTURE §11](ARCHITECTURE.md#11-security-and-privacy)).
+- **Speed Insights** measures real visitors' page speed (Vercel's free tier).
+
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.

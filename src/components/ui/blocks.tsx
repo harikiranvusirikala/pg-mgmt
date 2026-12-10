@@ -27,16 +27,21 @@ export function PageHeader({
   );
 }
 
-/** What an empty list says, and the one thing to do next. */
+/**
+ * What an empty list says, and the one thing to do next. `heading="h1"` when it is the whole page
+ * (a link that doesn't work, a record that's gone), so the page still has a heading.
+ */
 export function EmptyState({
   icon: Icon,
   title,
   description,
   action,
+  heading: Title = "p",
   className,
 }: {
   icon?: LucideIcon;
   title: React.ReactNode;
+  heading?: "p" | "h1" | "h2";
   description?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
@@ -49,7 +54,7 @@ export function EmptyState({
         </span>
       )}
       <div className="grid gap-1">
-        <p className="font-medium">{title}</p>
+        <Title className="font-medium">{title}</Title>
         {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}

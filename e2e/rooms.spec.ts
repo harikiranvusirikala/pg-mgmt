@@ -26,7 +26,7 @@ test("add rooms with a range, edit one, filter by floor and remove one", async (
   await add.getByLabel("Rent per bed (optional)").fill("6500");
   await add.getByRole("button", { name: "Add rooms" }).click();
   await expect(page.getByText("Added 4 rooms.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Room 50[1-4], 0 of 4 beds filled$/ })).toHaveCount(4);
+  await expect(page.getByRole("button", { name: /^Room 50[1-4]\s*,\s*4 free\s*,\s*0\/4 beds filled/ })).toHaveCount(4);
 
   // A second floor, and a duplicate refused.
   await page.getByRole("button", { name: "Add rooms" }).first().click();
@@ -40,20 +40,20 @@ test("add rooms with a range, edit one, filter by floor and remove one", async (
 
   await page.getByLabel("Filter by floor").selectOption({ label: "Floor G" });
   await expect(page.getByRole("heading", { name: "Floor 5" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Room G-1, 0 of 2 beds filled" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Room G-1\s*,\s*2 free\s*,\s*0\/2 beds filled/ })).toBeVisible();
   await page.getByLabel("Filter by floor").selectOption({ label: "All floors" });
 
   // Edit 502: fewer beds and a comment.
-  await page.getByRole("button", { name: "Room 502, 0 of 4 beds filled" }).click();
+  await page.getByRole("button", { name: /^Room 502\s*,\s*4 free\s*,\s*0\/4 beds filled/ }).click();
   const edit = page.getByRole("form", { name: "Room 502" });
   await edit.getByLabel("Beds").fill("3");
   await edit.getByLabel("Comments").fill("Attached bathroom");
   await edit.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Room saved.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Room 502, 0 of 3 beds filled" })).toContainText("Attached bathroom");
+  await expect(page.getByRole("button", { name: /^Room 502\s*,\s*3 free\s*,\s*0\/3 beds filled/ })).toContainText("Attached bathroom");
 
   // Remove 504 (never used: deleted).
-  await page.getByRole("button", { name: "Room 504, 0 of 4 beds filled" }).click();
+  await page.getByRole("button", { name: /^Room 504\s*,\s*4 free\s*,\s*0\/4 beds filled/ }).click();
   await page.getByRole("form", { name: "Room 504" }).getByRole("button", { name: "Remove room" }).click();
   await expect(page.getByText("Room removed.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Room 504/ })).toHaveCount(0);
