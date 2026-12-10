@@ -20,8 +20,14 @@ test("a tenant joins by link, is checked in, gives notice, moves room and checks
   // The tenant opens it signed out, signs in, and joins.
   const tenantPage = await openPage();
   await tenantPage.goto(joinUrl);
-  await expect(tenantPage.getByRole("heading", { name: "Join Om Residency" })).toBeVisible();
+  const joinHeading = tenantPage.getByRole("heading", { level: 1, name: "Join Om Residency" });
+  await expect(joinHeading).toBeVisible();
   await expect(tenantPage.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  // The heading, then the explanation below it at full width (they once sat side by side, squeezed).
+  const [headingBox, textBox] = [await joinHeading.boundingBox(), await tenantPage.getByText(/^Tell the PG who you are/).boundingBox()];
+  expect(textBox!.y).toBeGreaterThan(headingBox!.y + headingBox!.height - 1);
+  expect(Math.abs(textBox!.x - headingBox!.x)).toBeLessThan(2);
+  await tenantPage.screenshot({ path: `test-results/screens/${test.info().project.name}-join.png`, animations: "disabled" });
   const tenantEmail = `tara.${Date.now()}@example.com`;
   await signIn(tenantPage, "Tara Singh", { email: tenantEmail });
   await tenantPage.reload();

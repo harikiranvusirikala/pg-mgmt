@@ -11,11 +11,12 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** A card's title, description and an optional CardAction. Two columns only with an action, so extra children (an icon) stack. */
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
-      className={cn("grid auto-rows-min grid-cols-[1fr_auto] items-start gap-1 px-5", className)}
+      className={cn("grid auto-rows-min items-start gap-1 px-5 has-data-[slot=card-action]:grid-cols-[1fr_auto]", className)}
       {...props}
     />
   );

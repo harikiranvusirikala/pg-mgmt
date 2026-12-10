@@ -325,6 +325,7 @@ The owner approves the look here, before any feature screens are built.
   - **Rate limits:** decided against our own (ARCHITECTURE §11).
   - **Accessibility:** `e2e/accessibility.spec.ts` runs axe (WCAG 2.1 A and AA) on every page in both themes. It found and fixed: room buttons whose visible text wasn't in their name (WCAG 2.5.3), loading placeholders labelled without a role, and full-page messages (a link that doesn't work, no access, tenant not found) with no heading. The audit waits for theme transitions to finish, since mid-fade colours gave false contrast failures.
   - **Loading:** every page already had a skeleton inside `Suspense`.
+  - **Bug found by the owner (2026-12-10):** the Join page's title sat to the right with the explanation squeezed beside the icon. `CardHeader` always had two columns (for a `CardAction`), so an icon took the first cell. It now has two columns only when it holds an action, and the Join title is the page's `h1`. `e2e/tenants.spec.ts` checks the heading is above the text and aligned with it; the check fails without the fix.
 
 ## Rooms by floor (owner request, 2026-12-10)
 

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { SignInButton } from "@/components/auth/sign-in-button";
 import { EmptyState } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDatabase } from "@/server/db";
 import { collections } from "@/server/repositories/collections";
@@ -43,7 +43,10 @@ async function Join({ params }: Pick<PageProps<"/join/[token]">, "params">) {
       <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-brand text-primary-foreground shadow-sm">
         <Building2Icon className="size-5" aria-hidden />
       </span>
-      <CardTitle className="text-xl">Join {pg.name}</CardTitle>
+      {/* The page's heading: this card is the whole page. */}
+      <h1 data-slot="card-title" className="text-xl leading-tight font-semibold">
+        Join {pg.name}
+      </h1>
       <CardDescription>Tell the PG who you are. They&apos;ll give you a room, and you can see your stay, meals and rent here.</CardDescription>
     </CardHeader>
   );
