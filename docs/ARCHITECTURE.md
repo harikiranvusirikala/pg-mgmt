@@ -133,6 +133,9 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 
 ## 6. Money: rent, charges, payments and dues
 
+- **As built (`src/domain/`):** `rentPeriods` (rent.ts), `buildLedger` and `settlement` (ledger.ts). Charges have kinds `deposit`, `extra`, `discount` and `depositRelease`, and amounts are always positive. Check-out releases the outstanding deposit as a credit, then refunds what's left (a payment `out`), or leaves it owed.
+- **Ranges are half-open everywhere:** a stay covers its start date up to its leaving date, not including it (`stays.ts`).
+
 - **Rent is calculated, not stored.** `rentPeriods(stay, rentRules, until)` lists each period with its dates, due date and amount:
   - `joiningDate` mode: periods start on the joining day each month (the old app's "renewal date").
   - `fixedDay` mode: periods start on `dueDay`. Whether the first partial month is prorated is decided in step 8 ([§15](#15-open-questions)).
@@ -287,10 +290,10 @@ If the app ever becomes a paid service, Vercel Hobby no longer applies (Pro is a
 Each is settled in the step named, then recorded here and in FEATURES.md Decisions.
 
 1. **Step 1:** the Vercel project name, `pg-manager` or `pg-mgmt`, which sets the URL. (The region is settled: `bom1`, next to the cluster on AWS Mumbai.)
-2. **Step 8:** prorating the first month in `fixedDay` mode, and whether leaving mid-period refunds anything (and whether there's a notice period).
-3. **Step 8:** the receipt number format.
-4. **Step 8:** whether a deposit can be collected in parts.
-5. **Step 7:** when a tenant's food-plan change takes effect (proposed: from the first meal whose cut-off hasn't passed), and how far ahead skips can be set (proposed: 60 days).
+2. **Built with a default, awaiting the owner's confirmation (2026-12-10):** in `fixedDay` mode the first partial month is prorated by days, to the rupee. Leaving during a period charges the whole period (an admin can add a discount). There's no notice period. (`src/domain/rent.ts`)
+3. **Built with a default, awaiting confirmation:** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
+4. **Built with a default, awaiting confirmation:** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).
+5. **Built with a default, awaiting confirmation:** a food-plan change applies from the first day whose breakfast is still open. Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
 6. **Step 9:** shadcn charts (Recharts) or hand-made SVG.
 7. **Later:** phone OTP sign-in. It needs a paid SMS provider ([IDEAS.md](IDEAS.md)).
 8. **Settled 2026-12-10:** in step 3, the old app's collections in `pg_mgmt` (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`) are dropped and the old Render backend is switched off. It's unused and its data is test-only. The old code stays in the repo until step 12.
