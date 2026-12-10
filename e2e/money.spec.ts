@@ -134,4 +134,43 @@ test("paid at check-in: the first rent and the deposit become one payment with a
   await expect(payments).toContainText("Ravi Teja");
   await expect(payments).toContainText("₹11,000");
   await expect(payments).toContainText("PPG-0001");
+
+  // Deleting a tenant (owner request): the confirmation lists what goes, then it's as if they were never here.
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("link", { name: /Ravi Teja/ }).first().click();
+  await page.getByRole("button", { name: "Delete tenant" }).click();
+  const confirm = page.getByRole("dialog", { name: "Delete Ravi Teja?" });
+  const goes = confirm.getByRole("list", { name: "What is deleted" });
+  await expect(goes).toContainText("1 stay, including now in room 201: that bed becomes free");
+  await expect(goes).toContainText("1 payment (₹11,000), receipts PPG-0001");
+  await confirm.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Ravi Teja deleted.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${pgUrl}/tenants$`));
+  await expect(page.getByRole("heading", { level: 1, name: "Tenants" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ravi Teja/ })).toHaveCount(0); // only the "deleted" message names them
+  await page.goto(`${pgUrl}/money`);
+  await page.getByRole("tab", { name: "Payments" }).click();
+  await expect(page.getByText("No payments")).toBeVisible();
+  await page.goto(`${pgUrl}/rooms`);
+  await expect(page.getByRole("button", { name: /^Room 201\s*,\s*3 free/ })).toBeVisible();
+});
+
+test("delete someone waiting for a room, from the list", async ({ page, signIn }, testInfo) => {
+  test.skip(testInfo.project.name === "phone", "the list's quick actions are in the computer table; phones use the tenant's page");
+  await signIn(page, "Owner Waheed");
+  const pgUrl = await createPgViaUi(page, "Waheed Waiting PG");
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("button", { name: "Add tenant" }).click();
+  const add = page.getByRole("form", { name: "Add tenant" });
+  await add.getByLabel("Name").fill("Wanda Wait");
+  await add.getByRole("button", { name: "Add tenant" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wanda Wait" })).toBeVisible(); // saved: their page opens
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("tab", { name: /Waiting/ }).click();
+  await page.getByRole("button", { name: "Delete Wanda Wait" }).click();
+  const confirm = page.getByRole("dialog", { name: "Delete Wanda Wait?" });
+  await expect(confirm).toContainText("They never stayed here, so only their details go.");
+  await confirm.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Wanda Wait deleted.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Wanda Wait/ })).toHaveCount(0);
 });

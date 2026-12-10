@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyIcon, LinkIcon, MessageCircleIcon, RefreshCwIcon } from "lucide-react";
+import { CopyIcon, LinkIcon, MessageCircleIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import { formatMoney, parseRupees, toRupeesInput } from "@/domain/money";
 import { firstRentDue } from "@/domain/rent";
 import type { RentRules } from "@/domain/types";
 import { roomLabel } from "@/domain/stays";
-import { addTenantAction, changeRentAction, checkInAction, checkOutAction, continuousStayAction, dismissAction, moveRoomAction, newJoinLinkAction } from "./actions";
+import { addTenantAction, changeRentAction, checkInAction, checkOutAction, continuousStayAction, deleteTenantAction, moveRoomAction, newJoinLinkAction } from "./actions";
 
 export interface RoomOption {
   id: string;
@@ -301,24 +301,88 @@ export function ContinuousStayForStay({ pgId, stayId, on, leavingOn }: { pgId: s
   return <ContinuousStaySwitch action={(next, planned) => continuousStayAction(pgId, stayId, next, planned)} on={on} leavingOn={leavingOn} />;
 }
 
-export function DismissButton({ pgId, tenantId, name }: { pgId: string; tenantId: string; name: string }) {
+/** What deleting a tenant takes with it, listed in the confirmation. */
+export interface TenantHistory {
+  stays: number;
+  /** Their room, if they're staying now: that bed becomes free. */
+  stayingIn?: string;
+  receipts: string[];
+  paidIn: number;
+}
+
+/**
+ * Delete a tenant (owner request, 2026-12-10), after a confirmation that says exactly what goes: their
+ * stays, payments with receipt numbers, charges, meal skips. On their own page, it goes back to Tenants.
+ */
+export function DeleteTenantButton({
+  pgId,
+  tenantId,
+  name,
+  history,
+  goBackAfter = false,
+  compact = false,
+}: {
+  pgId: string;
+  tenantId: string;
+  name: string;
+  history?: TenantHistory;
+  goBackAfter?: boolean;
+  compact?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      disabled={pending}
-      aria-label={`Dismiss ${name}`}
-      onClick={() =>
-        start(async () => {
-          const result = await dismissAction(pgId, tenantId);
-          if (result.error) toast.error(result.error);
-          else toast.success(result.message ?? "Dismissed.");
-        })
+  const router = useRouter();
+  const stayed = !!history && history.stays > 0;
+  function remove() {
+    start(async () => {
+      const result = await deleteTenantAction(pgId, tenantId);
+      if (result.error) {
+        toast.error(result.error);
+        return;
       }
-    >
-      Dismiss
-    </Button>
+      toast.success(result.message ?? "Deleted.");
+      setOpen(false);
+      if (goBackAfter) router.replace(`/pg/${pgId}/tenants`);
+    });
+  }
+  return (
+    <>
+      <Button variant={compact ? "ghost" : "destructive-outline"} size="sm" onClick={() => setOpen(true)} aria-label={compact ? `Delete ${name}` : undefined}>
+        {compact ? "Delete" : <><Trash2Icon /> Delete tenant</>}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {name}?</DialogTitle>
+            <DialogDescription>{stayed ? "Everything about them goes, as if they were never here. This can't be undone." : "They never stayed here, so only their details go."}</DialogDescription>
+          </DialogHeader>
+          {stayed && history && (
+            <ul className="grid gap-2 rounded-lg bg-destructive/5 p-3 text-sm" aria-label="What is deleted">
+              <li>
+                {history.stays} stay{history.stays === 1 ? "" : "s"}
+                {history.stayingIn && <>, including now in room {history.stayingIn}: that bed becomes free</>}
+              </li>
+              {history.receipts.length > 0 && (
+                <li>
+                  {history.receipts.length} payment{history.receipts.length === 1 ? "" : "s"} ({formatMoney(history.paidIn)}), receipts {history.receipts.join(", ")}. Those receipt numbers aren&apos;t reused.
+                </li>
+              )}
+              <li>Their rent, deposit and charges, and their meal skips</li>
+              <li className="text-muted-foreground">Dues, collections, meal counts and reports change to match</li>
+            </ul>
+          )}
+          {stayed && <p className="text-sm text-muted-foreground">Someone who simply left doesn&apos;t need deleting: checked out, they move to Past and keep their receipts.</p>}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" disabled={pending} onClick={remove}>
+              {pending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

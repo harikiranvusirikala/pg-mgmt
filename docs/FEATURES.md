@@ -71,6 +71,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 ### People and access
 - **Several PGs per account**, with roles Owner, Admin and Tenant ([ARCHITECTURE §8](ARCHITECTURE.md#8-permissions)). Admins can do everything except transfer ownership and delete the PG.
 - **Tenants may sign in (optional).** They join through the PG's Join link, or an admin adds them, with or without a Gmail. Admins can do everything on a tenant's behalf.
+- **Tenants can be deleted** (owner request, 2026-12-10), with their whole history, after a confirmation listing what goes. It's meant for mistakes and test entries: someone who left is checked out and keeps their receipts.
 - **Google sign-in only for now**, built so phone OTP can be added later.
 - **English only.**
 

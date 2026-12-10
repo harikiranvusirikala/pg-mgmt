@@ -15,7 +15,7 @@ import { pgChanged } from "@/server/pg-changed";
 import { recordPayment } from "@/server/repositories/money";
 import { setLinkToken } from "@/server/repositories/pgs";
 import { changeStayRent, checkIn, checkOutStay, moveStay, setContinuousStay } from "@/server/repositories/stays";
-import { createTenant, dismissTenant, updateTenant } from "@/server/repositories/tenants";
+import { createTenant, deleteTenant, updateTenant } from "@/server/repositories/tenants";
 import { newLinkToken } from "@/server/tokens";
 import { field, firstError, foodPlanSchema, isoDateSchema, personNameSchema, phoneSchema } from "@/server/validation";
 
@@ -157,12 +157,13 @@ export async function checkOutAction(pgId: string, stayId: string, _previous: Fo
   });
 }
 
-export async function dismissAction(pgId: string, tenantId: string): Promise<FormState> {
+/** Deletes a tenant and their history (owner request, 2026-12-10). The dialog lists what goes first. */
+export async function deleteTenantAction(pgId: string, tenantId: string): Promise<FormState> {
   const access = await requireRole(String(pgId), "manageTenants").catch(noAccessToNull);
   if (!access) return NO_ACCESS;
   return attempt(access.pgId, async () => {
-    await dismissTenant(access.db, access.pgId, String(tenantId));
-    return { message: "Taken off the waiting list." };
+    const { name } = await deleteTenant(await getDatabase(), access.pgId, String(tenantId));
+    return { message: `${name} deleted.` };
   });
 }
 

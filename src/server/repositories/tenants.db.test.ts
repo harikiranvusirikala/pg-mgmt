@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { StayError } from "@/domain/stay-ops";
 import { DEFAULT_RENT_RULES } from "@/domain/types";
@@ -8,7 +9,9 @@ import { ensureIndexes } from "./indexes";
 import { createPg, roleInPg } from "./pgs";
 import { addRooms, listRooms } from "./rooms";
 import { changeStayRent, checkIn, checkOutStay, moveStay, setContinuousStay, staysForPg } from "./stays";
-import { createTenant, dismissTenant, joinPg, listTenants, tenanciesForEmail, updateTenant } from "./tenants";
+import { addAbsence, setSkip } from "./meals";
+import { recordPayment } from "./money";
+import { createTenant, deleteTenant, joinPg, listTenants, tenanciesForEmail, updateTenant } from "./tenants";
 
 describe("tenants and stays", () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -38,14 +41,16 @@ describe("tenants and stays", () => {
     expect(doc?.foodPlans).toEqual([{ from: "2026-12-01", plan: "veg" }, { from: "2026-12-11", plan: "nonVeg" }]);
   });
 
-  it("joins by link as waiting, and dismissing takes them off the list until they join again", async () => {
+  it("joins by link as waiting; deleting removes them, and joining again starts afresh", async () => {
     const { pg } = await roleInPg(database.db, pgId, ownerId);
     const id = await joinPg(database.db, pg, { email: "vamsi.k@gmail.com" }, { name: "Vamsi", phone: "9555567890", foodPlan: "nonVeg" }, "2026-12-10");
     expect((await listTenants(database.db, pgId, "2026-12-10")).find((t) => t.id === id)).toMatchObject({ status: "waiting", joinedVia: "link", foodPlan: "nonVeg" });
-    await dismissTenant(database.db, pgId, id);
+    expect(await deleteTenant(database, pgId, id)).toEqual({ name: "Vamsi" });
     expect((await listTenants(database.db, pgId, "2026-12-10")).some((t) => t.id === id)).toBe(false);
-    expect(await joinPg(database.db, pg, { email: "Vamsi.K+again@gmail.com" }, { name: "Vamsi K", phone: "9555567890", foodPlan: "nonVeg" }, "2026-12-11")).toBe(id);
-    expect(await tenanciesForEmail(database.db, "vamsik@gmail.com")).toEqual([{ pgId, pgName: "Stays PG", tenantId: id }]);
+    expect(await tenanciesForEmail(database.db, "vamsik@gmail.com")).toEqual([]);
+    const again = await joinPg(database.db, pg, { email: "Vamsi.K+again@gmail.com" }, { name: "Vamsi K", phone: "9555567890", foodPlan: "nonVeg" }, "2026-12-11");
+    expect(again).not.toBe(id);
+    expect(await tenanciesForEmail(database.db, "vamsik@gmail.com")).toEqual([{ pgId, pgName: "Stays PG", tenantId: again }]);
   });
 
   it("checks in with a deposit, refuses a full room and a second open stay", async () => {
@@ -73,6 +78,28 @@ describe("tenants and stays", () => {
     expect(stay).toMatchObject({ endDate: "2026-12-31", plannedEndDate: null, rent: [{ from: "2026-11-01", amount: 550000 }, { from: "2026-12-01", amount: 600000 }] });
     expect(stay.rooms).toEqual([{ roomId: room502, from: "2026-11-01", to: "2026-12-31" }]);
     expect((await listTenants(database.db, pgId, "2027-01-05")).find((t) => t.id === chitra)?.status).toBe("past");
-    await expect(dismissTenant(database.db, pgId, chitra)).rejects.toThrow("They've stayed here");
+  });
+
+  it("deletes a tenant with a stay, payments, skips and time away, and nobody else's records", async () => {
+    const c = collections(database.db);
+    const deepa = await createTenant(database.db, pgId, { name: "Deepa", foodPlan: "veg" }, "2027-02-01");
+    const ela = await createTenant(database.db, pgId, { name: "Ela", foodPlan: "veg" }, "2027-02-01");
+    await checkIn(database, pgId, deepa, { roomId: room502, startDate: "2027-02-01", rent: 600000, deposit: 500000 }, ownerId);
+    await checkIn(database, pgId, ela, { roomId: room502, startDate: "2027-02-01", rent: 600000, deposit: 0 }, ownerId);
+    const { receiptNo } = await recordPayment(database, pgId, { tenantId: deepa, direction: "in", amount: 1100000, method: "cash", paidOn: "2027-02-01" }, ownerId, "2027-02-01");
+    await setSkip(database.db, pgId, deepa, "2027-02-02", "lunch", true, ownerId);
+    await addAbsence(database.db, pgId, deepa, "2027-02-05", "2027-02-07", ownerId);
+    const before = await c.pgs.findOne({ _id: (await roleInPg(database.db, pgId, ownerId)).pg._id });
+
+    await deleteTenant(database, pgId, deepa);
+    const theirs = { tenantId: new ObjectId(deepa) };
+    for (const records of [c.tenants.countDocuments({ _id: new ObjectId(deepa) }), c.stays.countDocuments(theirs), c.payments.countDocuments(theirs), c.charges.countDocuments(theirs), c.mealSkips.countDocuments(theirs), c.absences.countDocuments(theirs)]) expect(await records).toBe(0);
+    // Ela's stay in the same room is untouched, and Deepa's bed is free again.
+    expect((await staysForPg(database.db, pgId)).filter((st) => st.tenantId === ela)).toHaveLength(1);
+    expect((await listTenants(database.db, pgId, "2027-02-02")).find((t) => t.id === ela)?.status).toBe("current");
+    // Receipt numbers aren't reused.
+    expect((await c.pgs.findOne({ _id: before!._id }))?.receiptCounter).toBe(before!.receiptCounter);
+    expect(receiptNo).toMatch(/^SP-\d{4}$/);
+    await expect(deleteTenant(database, pgId, deepa)).rejects.toBeInstanceOf(StayError);
   });
 });

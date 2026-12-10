@@ -6,6 +6,7 @@ import { roomOn, stayCovers } from "@/domain/stays";
 import type { FoodPlan } from "@/domain/types";
 import { emailKey } from "../email";
 import { toObjectId } from "../ids";
+import type { Database } from "@/server/db";
 import { collections, type PgDoc, type TenantDoc } from "./collections";
 import { staysForPg } from "./stays";
 
@@ -140,11 +141,27 @@ export async function joinPg(db: Db, pg: PgDoc, user: { email: string }, input: 
   return _id.toHexString();
 }
 
-/** Takes someone off the waiting list (they never stayed). */
-export async function dismissTenant(db: Db, pgId: string, tenantId: string): Promise<void> {
-  const tenant = await getTenant(db, pgId, tenantId);
-  if (await collections(db).stays.countDocuments({ tenantId: tenant._id })) throw new StayError("They've stayed here, so they stay on the list.");
-  await collections(db).tenants.updateOne({ _id: tenant._id }, { $set: { dismissedAt: new Date() } });
+/**
+ * Deletes a tenant and everything about them in this PG: stays, meal skips, time away, charges and
+ * payments (owner request, 2026-12-10). One transaction, so nothing is half-deleted. Totals are
+ * calculated from records, so beds, dues, meal counts and reports change as if they were never here.
+ * Receipt numbers aren't reused: the PG's counter stays where it is.
+ */
+export async function deleteTenant(database: Database, pgId: string, tenantId: string): Promise<{ name: string }> {
+  const tenant = await getTenant(database.db, pgId, tenantId);
+  const c = collections(database.db);
+  const mine = { pgId: tenant.pgId, tenantId: tenant._id };
+  await database.client.withSession((session) =>
+    session.withTransaction(async () => {
+      await c.stays.deleteMany(mine, { session });
+      await c.mealSkips.deleteMany(mine, { session });
+      await c.absences.deleteMany(mine, { session });
+      await c.charges.deleteMany(mine, { session });
+      await c.payments.deleteMany(mine, { session });
+      await c.tenants.deleteOne({ _id: tenant._id, pgId: tenant.pgId }, { session });
+    }),
+  );
+  return { name: tenant.name };
 }
 
 /** The tenant record for this email in this PG (a tenant's own access, §8). */

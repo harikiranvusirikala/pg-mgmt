@@ -122,6 +122,8 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
 
 - **Paid at check-in (owner request, 2026-12-10):** `checkInAction` records one payment for the ticked items (`firstRentDue` in `src/domain/rent.ts`). Optional fields say "(optional)" in their label. Don't use example numbers as placeholders, because they read as entered values.
 
+- **Delete a tenant (owner request, 2026-12-10):** `deleteTenant` (one transaction over every collection with a `tenantId`) and `DeleteTenantButton` in `tenants/forms.tsx`. A new collection holding a `tenantId` must be added to `deleteTenant` and to its database test.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

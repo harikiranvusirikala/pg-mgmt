@@ -18,6 +18,7 @@ import { VoidButton } from "@/components/money/money-forms";
 import { TenantMoneyActions } from "./tenant-money";
 import { getTenant } from "@/server/repositories/tenants";
 import { staffPage } from "../../staff-page";
+import { DeleteTenantButton } from "../forms";
 import { roomOptions } from "../room-options";
 import { TenantEditForm, TenantStayActions } from "./tenant-forms";
 
@@ -109,7 +110,6 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
                     }
                   : null
               }
-              canDismiss={!active && past.length === 0 && !tenant.dismissedAt}
             />
           </CardContent>
         </Card>
@@ -225,6 +225,23 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
           </CardContent>
         </Card>
       )}
+
+      {/* Deleting is for mistakes and test entries; someone who left is checked out instead. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4">
+        <p className="text-sm text-muted-foreground">Added by mistake, or a test entry? Deleting removes them{theirs.length ? " and their history" : ""}.</p>
+        <DeleteTenantButton
+          pgId={pgId}
+          tenantId={tenantId}
+          name={tenant.name}
+          goBackAfter
+          history={{
+            stays: theirs.length,
+            stayingIn: active && activeRoom ? roomNo.get(activeRoom) : undefined,
+            receipts: money.payments.filter((p) => !p.voidedAt).map((p) => p.receiptNo),
+            paidIn: money.payments.filter((p) => !p.voidedAt).reduce((n, p) => n + (p.direction === "in" ? p.amount : -p.amount), 0),
+          }}
+        />
+      </div>
     </div>
   );
 }, "manageTenants");

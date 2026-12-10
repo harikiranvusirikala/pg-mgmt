@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TenantRow, TenantStatus } from "@/server/repositories/tenants";
-import { AddTenantDialog, CheckInDialog, DismissButton, JoinLinkCard, type RoomOption } from "./forms";
+import { AddTenantDialog, CheckInDialog, DeleteTenantButton, JoinLinkCard, type RoomOption } from "./forms";
 import type { RentRules } from "@/domain/types";
 
 const TABS: { value: TenantStatus; label: string; empty: string }[] = [
@@ -106,7 +106,7 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
                               {t.status !== "waiting" && (t.due > 0 ? <Money paise={t.due} className="font-semibold text-destructive" /> : <Badge variant="muted">Paid up</Badge>)}
                               {t.status === "waiting" && (
                                 <div className="flex justify-end gap-1">
-                                  <DismissButton pgId={pgId} tenantId={t.id} name={t.name} />
+                                  <DeleteTenantButton pgId={pgId} tenantId={t.id} name={t.name} compact />
                                   <Button size="sm" variant="secondary" onClick={() => setCheckingIn(t)} aria-label={`Check in ${t.name}`}>
                                     Check in
                                   </Button>
