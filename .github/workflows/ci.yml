@@ -16,12 +16,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # Atlas connection string for the CI database user (repo Settings → Secrets → Actions).
-      # Database tests and e2e tests each create and remove their own pg_mgmt_test_* database;
-      # without the secret, the tests that need a database are skipped.
-      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      # A MongoDB 8 inside the runner (started below), not Atlas: GitHub's runners are in the US and
+      # the cluster in Mumbai, so every call took several times longer and the database tests ran
+      # past their time limits. Local is fast, needs no secret, and test data never reaches Atlas.
+      # Database tests and e2e tests each create and remove their own pg_mgmt_test_* database.
+      MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
     steps:
       - uses: actions/checkout@v5
+
+      # A one-node replica set: the app uses transactions, which a standalone server doesn't allow.
+      - name: Start MongoDB
+        timeout-minutes: 3
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          until docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" > /dev/null 2>&1; do sleep 1; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })"
+          until docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; do sleep 1; done
+          echo "MongoDB is ready"
 
       - uses: actions/setup-node@v5
         with:
@@ -33,7 +44,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:db
-        if: env.MONGODB_URI != ''
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

@@ -16,7 +16,7 @@ describe("the demo PG (npm run seed)", () => {
     database = await createTestDatabase();
     await ensureIndexes(database.db);
     pgId = await seedDemoPg(database, (await insertUser(database.db, "Seed Owner")).id, today);
-  });
+  }, 180_000); // a few hundred database calls: about 50 s against Atlas from India
   afterAll(async () => database?.drop());
 
   it("has current, waiting and past tenants, and two people with dues", async () => {

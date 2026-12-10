@@ -49,7 +49,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | `.env.local` (local, git-ignored) | Everything in `.env.example`; `MONGODB_DB=pg_mgmt_dev`, `BETTER_AUTH_URL=http://localhost:3000` |
 | Vercel, Production | `MONGODB_URI`, `MONGODB_DB=pg_mgmt`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` (own value), `BETTER_AUTH_URL=https://pg-manage-easy.vercel.app`, `OAUTH_PROXY_SECRET` (same as Preview), `GTM_ID` (from step 10) |
 | Vercel, Preview | The same, but `MONGODB_DB=pg_mgmt_preview`, a different `BETTER_AUTH_SECRET`, no `BETTER_AUTH_URL` and no `GTM_ID` |
-| GitHub Actions secrets | `MONGODB_URI` (a separate test user, for CI); `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_KEY` (from step 11) |
+| GitHub Actions secrets | `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_KEY` (from step 11). CI needs no database secret: since 2026-12-10 it runs its own MongoDB 8 in the runner (`.github/workflows/ci.yml`), so the old `MONGODB_URI` secret and its Atlas user can be deleted |
 
 Secrets are marked Sensitive in Vercel. Vercel variables reach only new deployments, so redeploy after changing them.
 
