@@ -290,10 +290,10 @@ If the app ever becomes a paid service, Vercel Hobby no longer applies (Pro is a
 Each is settled in the step named, then recorded here and in FEATURES.md Decisions.
 
 1. **Settled 2026-12-10:** production is `https://pg-manage-easy.vercel.app` (`pg-manager`, `pg-mgmt`, `pg-management`, `mypgmanager` and `pg-manager-app` were taken). The region is `bom1`, next to the cluster on AWS Mumbai.
-2. **Built with a default, awaiting the owner's confirmation (2026-12-10):** in `fixedDay` mode the first partial month is prorated by days, to the rupee. Leaving during a period charges the whole period (an admin can add a discount). There's no notice period. (`src/domain/rent.ts`)
-3. **Built with a default, awaiting confirmation:** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
-4. **Built with a default, awaiting confirmation:** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).
-5. **Built with a default, awaiting confirmation:** a food-plan change applies from the first day whose breakfast is still open. Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
+2. **Settled 2026-12-10 (owner confirmed the default):** in `fixedDay` mode the first partial month is prorated by days, to the rupee. Leaving during a period charges the whole period (an admin can add a discount). There's no notice period. (`src/domain/rent.ts`)
+3. **Settled 2026-12-10 (owner confirmed the default):** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
+4. **Settled 2026-12-10 (owner confirmed the default):** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).
+5. **Settled 2026-12-10 (owner confirmed the default):** a food-plan change applies from the first day whose breakfast is still open. Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
 6. **Step 9:** shadcn charts (Recharts) or hand-made SVG.
 7. **Later:** phone OTP sign-in. It needs a paid SMS provider ([IDEAS.md](IDEAS.md)).
 8. **Settled 2026-12-10:** in step 3, the old app's collections in `pg_mgmt` (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`) are dropped and the old Render backend is switched off. It's unused and its data is test-only. The old code stays in the repo until step 12.

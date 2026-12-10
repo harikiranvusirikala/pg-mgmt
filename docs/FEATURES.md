@@ -92,5 +92,11 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Installable** (owner request, 2026-12-10): "Install app" in Chrome and "Add to Home Screen" in Safari, opening full screen with the PG Manager icon. No offline mode.
 - **Google Tag Manager** on the landing page only, and only in production.
 
+### Money and meals details (confirmed 2026-12-10)
+- Fixed-day rent: the first partial month is charged by days, to the rupee. Leaving during a period charges the whole period; an admin can add a discount. No notice period.
+- Receipt numbers: the PG's initials and a running number (`SSR-0042`).
+- A deposit can be paid in parts.
+- A food-plan change applies from the first day whose breakfast is still open. Tenants can skip meals up to 60 days ahead.
+
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.
