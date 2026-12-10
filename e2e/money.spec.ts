@@ -27,7 +27,7 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
   const checkIn = page.getByRole("form", { name: "Check in Neha Gupta" });
   await checkIn.getByLabel("Room").selectOption({ label: "101 (0/2)" });
   await checkIn.getByLabel("Monthly rent (₹)").fill("6000");
-  await checkIn.getByLabel("Deposit (₹)").fill("10000");
+  await checkIn.getByLabel("Deposit (₹, optional)").fill("10000");
   await checkIn.getByRole("button", { name: "Check in" }).click();
   await expect(page.getByText("Checked in.")).toBeVisible();
 
@@ -98,4 +98,40 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
   await rules.getByLabel("Day of the month").fill("5");
   await rules.getByRole("button", { name: "Save rent rules" }).click();
   await expect(rules.getByRole("status")).toHaveText("Saved.");
+});
+
+test("paid at check-in: the first rent and the deposit become one payment with a receipt", async ({ page, signIn }) => {
+  await signIn(page, "Owner Pavan");
+  const pgUrl = await createPgViaUi(page, "Pavan Paying Guest");
+  await addRoomsViaUi(page, pgUrl, "2", "201", 3, "6000"); // the room's rent fills in the rent
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("button", { name: "Add tenant" }).click();
+  const add = page.getByRole("form", { name: "Add tenant" });
+  await add.getByLabel("Name").fill("Ravi Teja");
+  await add.getByRole("button", { name: "Add tenant" }).click();
+  await page.getByRole("button", { name: "Check in" }).click();
+  const checkIn = page.getByRole("form", { name: "Check in Ravi Teja" });
+  await checkIn.getByLabel("Room").selectOption({ label: "201 (0/3)" });
+  await expect(checkIn.getByLabel("Monthly rent (₹)")).toHaveValue("6000");
+  // Required and optional read differently, and nothing greyed out looks like a value.
+  await expect(checkIn.getByLabel("Deposit (₹, optional)")).toHaveValue("");
+  await expect(checkIn.getByLabel("Deposit (₹, optional)")).not.toHaveAttribute("placeholder");
+  await expect(checkIn.getByRole("checkbox", { name: /^Deposit/ })).toBeDisabled(); // nothing to pay yet
+  await checkIn.getByLabel("Deposit (₹, optional)").fill("5000");
+  await checkIn.getByRole("checkbox", { name: /^First month's rent · ₹6,000/ }).click();
+  await checkIn.getByRole("checkbox", { name: /^Deposit · ₹5,000/ }).click();
+  await expect(checkIn.getByRole("status")).toHaveText("₹11,000 recorded as paid, with a receipt");
+  await checkIn.getByLabel("Paid by").selectOption("Cash");
+  await page.screenshot({ path: `test-results/screens/${test.info().project.name}-check-in-paid.png`, animations: "disabled" });
+  await checkIn.getByRole("button", { name: "Check in" }).click();
+  await expect(page.getByText(/^Checked in\. ₹11,000 recorded as paid, receipt PPG-0001\.$/)).toBeVisible();
+
+  // Nothing is owed, and the payment is in the history with its receipt.
+  await page.goto(`${pgUrl}/money`);
+  await expect(page.getByText("Nobody owes anything")).toBeVisible();
+  await page.getByRole("tab", { name: "Payments" }).click();
+  const payments = page.getByRole("list", { name: "Payments" });
+  await expect(payments).toContainText("Ravi Teja");
+  await expect(payments).toContainText("₹11,000");
+  await expect(payments).toContainText("PPG-0001");
 });

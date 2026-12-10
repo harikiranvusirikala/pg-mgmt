@@ -83,6 +83,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Rent due date:** each PG chooses a fixed day of the month or each tenant's joining date. Rent is set per tenant, defaulting from the room.
 - **What's tracked:** partial payments, method (Cash, UPI, Bank or Other), security deposit (collected, then refunded or adjusted at exit), and one-off extra charges and discounts. No late fees for now.
 - **Record-keeping only.** The PG's own UPI QR and a "Pay with UPI app" link send money straight to the owner. No payment gateway.
+- **Paid at check-in** (owner request, 2026-12-10): the first month's rent and the deposit can be marked paid while checking in, as one payment with a receipt. Both start unticked.
 - **Receipts** can be printed or shared on WhatsApp (a `wa.me` link). WhatsApp reminders are written by the app and sent by the admin.
 
 ### Look and tracking

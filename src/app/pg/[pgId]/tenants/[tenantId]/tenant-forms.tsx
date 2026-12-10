@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { updateTenantAction } from "../actions";
 import { ChangeRentDialog, CheckInDialog, CheckOutDialog, ContinuousStayForStay, DismissButton, MoveRoomDialog, TenantFields, type RoomOption } from "../forms";
+import type { RentRules } from "@/domain/types";
 
 export function TenantEditForm({ pgId, tenantId, defaults }: { pgId: string; tenantId: string; defaults: { name: string; phone?: string; email?: string; foodPlan: FoodPlan } }) {
   const { state, pending, formProps } = useActionForm(updateTenantAction.bind(null, pgId, tenantId));
@@ -32,6 +33,7 @@ export function TenantStayActions({
   name,
   rooms,
   today,
+  rentRules,
   stay,
   canDismiss,
 }: {
@@ -40,6 +42,7 @@ export function TenantStayActions({
   name: string;
   rooms: RoomOption[];
   today: string;
+  rentRules: RentRules;
   stay: { id: string; roomId?: string; rent: number; continuousStay: boolean; leavingOn?: string; checkOutDefault: string } | null;
   canDismiss: boolean;
 }) {
@@ -52,7 +55,7 @@ export function TenantStayActions({
           <UserCheckIcon /> Check in
         </Button>
         {canDismiss && <DismissButton pgId={pgId} tenantId={tenantId} name={name} />}
-        <CheckInDialog pgId={pgId} tenantId={tenantId} name={name} rooms={rooms} today={today} open={open === "checkIn"} onOpenChange={close} />
+        <CheckInDialog pgId={pgId} tenantId={tenantId} name={name} rooms={rooms} today={today} rentRules={rentRules} open={open === "checkIn"} onOpenChange={close} />
       </div>
     );
   }

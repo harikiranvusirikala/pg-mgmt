@@ -15,5 +15,5 @@ export default staffPage(async ({ db, pgId, pg }) => {
   const [tenants, stays, dues] = await Promise.all([listTenants(db, pgId, day), staysForPg(db, pgId), duesForPg(db, pgId, pg.rentRules, day)]);
   const dueOf = new Map(dues.map((d) => [d.tenantId, d]));
   const withDues = tenants.map((t) => ({ ...t, due: dueOf.get(t.id)?.due ?? 0, nextDueDate: dueOf.get(t.id)?.nextDueDate ?? undefined }));
-  return <TenantsBoard pgId={pgId} pgName={pg.name} joinToken={pg.joinToken} tenants={withDues} rooms={await roomOptions(db, pgId, stays, day)} today={day} />;
+  return <TenantsBoard pgId={pgId} pgName={pg.name} joinToken={pg.joinToken} tenants={withDues} rooms={await roomOptions(db, pgId, stays, day)} today={day} rentRules={pg.rentRules} />;
 }, "manageTenants");

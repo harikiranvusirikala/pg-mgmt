@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, rentOn, rentPeriods } from "./rent";
+import { addMonths, firstRentDue, rentOn, rentPeriods } from "./rent";
 import type { RentRules } from "./types";
 
 const joining: RentRules = { mode: "joiningDate", dueDay: 1, graceDays: 5 };
@@ -74,5 +74,15 @@ describe("fixed-day periods", () => {
     // Joins 15 Feb 2028 (leap), due on the 1st: 15 of February's 29 days.
     const [first] = rentPeriods(stay("2028-02-15"), fixed(1), "2028-03-01");
     expect(first.amount).toBe(310300);
+  });
+});
+
+describe("the rent due on arrival", () => {
+  it("is a full month on joining-date rent, and the days to the due day on fixed-day rent", () => {
+    expect(firstRentDue("2026-12-10", 650000, { mode: "joiningDate", dueDay: 1, graceDays: 5 })).toBe(650000);
+    // 10 Dec to 1 Jan: 22 of December's 31 days of ₹6,200 = ₹4,400.
+    expect(firstRentDue("2026-12-10", 620000, { mode: "fixedDay", dueDay: 1, graceDays: 5 })).toBe(440000);
+    // Arriving on the due day: a full month.
+    expect(firstRentDue("2027-01-01", 620000, { mode: "fixedDay", dueDay: 1, graceDays: 5 })).toBe(620000);
   });
 });

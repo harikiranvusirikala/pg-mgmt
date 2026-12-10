@@ -96,6 +96,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
               name={tenant.name}
               rooms={rooms}
               today={day}
+              rentRules={pg.rentRules}
               stay={
                 active
                   ? {

@@ -120,6 +120,8 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
 
 - **Rooms by floor (owner request, 2026-12-10):** the Rooms page is a panel per floor with floor buttons. Rooms are added with "Add a floor" or a floor's own "Add rooms" (e2e: `addRoomsViaUi` uses "Add a floor"). Sort floors with `compareFloors`, never plain string order.
 
+- **Paid at check-in (owner request, 2026-12-10):** `checkInAction` records one payment for the ticked items (`firstRentDue` in `src/domain/rent.ts`). Optional fields say "(optional)" in their label. Don't use example numbers as placeholders, because they read as entered values.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

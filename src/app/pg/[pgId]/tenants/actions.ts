@@ -4,13 +4,15 @@ import { z } from "zod";
 import type { FormState } from "@/components/ui/form-message";
 import { today } from "@/domain/dates";
 import { foodPlanEffectiveFrom } from "@/domain/meals";
-import { parseRupees } from "@/domain/money";
+import { formatMoney, parseRupees } from "@/domain/money";
+import { firstRentDue } from "@/domain/rent";
 import { StayError } from "@/domain/stay-ops";
 import { getDatabase } from "@/server/db";
 import { isEmail } from "@/server/email";
 import { InvalidIdError } from "@/server/ids";
 import { noAccessToNull, requireRole } from "@/server/permissions";
 import { pgChanged } from "@/server/pg-changed";
+import { recordPayment } from "@/server/repositories/money";
 import { setLinkToken } from "@/server/repositories/pgs";
 import { changeStayRent, checkIn, checkOutStay, moveStay, setContinuousStay } from "@/server/repositories/stays";
 import { createTenant, dismissTenant, updateTenant } from "@/server/repositories/tenants";
@@ -38,6 +40,8 @@ function rupees(formData: FormData, name: string, label: string, required: boole
   const paise = parseRupees(raw);
   return paise === null ? { ok: false, error: `Enter the ${label} in rupees, like 6500.` } : { ok: true, paise };
 }
+
+const PAYMENT_METHODS = ["cash", "upi", "bank", "other"] as const;
 
 const optionalPhone = z.union([z.literal(""), phoneSchema]);
 
@@ -82,9 +86,26 @@ export async function checkInAction(pgId: string, tenantId: string, _previous: F
   if (!rent.ok) return { error: rent.error };
   const deposit = rupees(formData, "deposit", "deposit", false);
   if (!deposit.ok) return { error: deposit.error };
+  // Paid at check-in: the first rent and/or the deposit, recorded as one payment with a receipt.
+  const paidRent = formData.get("paidRent") === "on";
+  const paidDeposit = formData.get("paidDeposit") === "on" && deposit.paise > 0;
+  const method = PAYMENT_METHODS.find((m) => m === field(formData, "paidMethod")) ?? "cash";
   return attempt(access.pgId, async () => {
-    await checkIn(await getDatabase(), access.pgId, String(tenantId), { roomId, startDate: startDate.data, rent: rent.paise, deposit: deposit.paise }, access.user.id);
-    return { message: "Checked in." };
+    const database = await getDatabase();
+    await checkIn(database, access.pgId, String(tenantId), { roomId, startDate: startDate.data, rent: rent.paise, deposit: deposit.paise }, access.user.id);
+    const amount = (paidRent ? firstRentDue(startDate.data, rent.paise, access.pg.rentRules) : 0) + (paidDeposit ? deposit.paise : 0);
+    if (amount <= 0) return { message: "Checked in." };
+    const day = today();
+    const note = [paidRent && "first rent", paidDeposit && "deposit"].filter(Boolean).join(" and ");
+    try {
+      // Paid on arrival, or today for someone arriving later who paid in advance.
+      const { receiptNo } = await recordPayment(database, access.pgId, { tenantId: String(tenantId), direction: "in", amount, method, paidOn: startDate.data < day ? startDate.data : day, note: `At check-in: ${note}` }, access.user.id, day);
+      return { message: `Checked in. ${formatMoney(amount)} recorded as paid, receipt ${receiptNo}.` };
+    } catch (error) {
+      if (!(error instanceof StayError)) throw error;
+      // The check-in stands; only the payment needs doing again.
+      return { message: `Checked in, but the payment wasn't recorded (${error.message}). Record it on the Money page.` };
+    }
   });
 }
 

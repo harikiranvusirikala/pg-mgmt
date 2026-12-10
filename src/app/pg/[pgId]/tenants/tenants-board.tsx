@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TenantRow, TenantStatus } from "@/server/repositories/tenants";
 import { AddTenantDialog, CheckInDialog, DismissButton, JoinLinkCard, type RoomOption } from "./forms";
+import type { RentRules } from "@/domain/types";
 
 const TABS: { value: TenantStatus; label: string; empty: string }[] = [
   { value: "current", label: "Current", empty: "Nobody is staying yet. Check in someone from Waiting, or add a tenant." },
@@ -22,7 +23,7 @@ const TABS: { value: TenantStatus; label: string; empty: string }[] = [
 
 type Row = TenantRow & { due: number; nextDueDate?: string };
 
-export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }: { pgId: string; pgName: string; joinToken?: string; tenants: Row[]; rooms: RoomOption[]; today: string }) {
+export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, rentRules }: { pgId: string; pgName: string; joinToken?: string; tenants: Row[]; rooms: RoomOption[]; today: string; rentRules: RentRules }) {
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [checkingIn, setCheckingIn] = useState<Row | null>(null);
@@ -160,7 +161,7 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }:
       <JoinLinkCard pgId={pgId} pgName={pgName} token={joinToken} />
       <AddTenantDialog pgId={pgId} open={adding} onOpenChange={setAdding} />
       {checkingIn && (
-        <CheckInDialog key={checkingIn.id} pgId={pgId} tenantId={checkingIn.id} name={checkingIn.name} rooms={rooms} today={today} open onOpenChange={(open) => !open && setCheckingIn(null)} />
+        <CheckInDialog key={checkingIn.id} pgId={pgId} tenantId={checkingIn.id} name={checkingIn.name} rooms={rooms} today={today} rentRules={rentRules} open onOpenChange={(open) => !open && setCheckingIn(null)} />
       )}
     </div>
   );

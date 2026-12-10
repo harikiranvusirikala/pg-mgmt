@@ -74,3 +74,11 @@ export function rentPeriods(stay: Pick<StayFacts, "startDate" | "endDate" | "ren
   }
   return periods;
 }
+
+/**
+ * The rent due on arrival: the first rent period's amount, a full month on joining-date rent, or the
+ * days up to the first due day on fixed-day rent (prorated to the rupee). For "paid at check-in".
+ */
+export function firstRentDue(startDate: IsoDate, monthlyRent: Paise, rules: RentRules): Paise {
+  return rentPeriods({ startDate, endDate: null, rent: [{ from: startDate, amount: monthlyRent }] }, rules, startDate)[0]?.amount ?? 0;
+}

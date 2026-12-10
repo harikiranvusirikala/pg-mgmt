@@ -13,10 +13,12 @@ import { Field } from "@/components/ui/field";
 import { FormMessage, type FormState } from "@/components/ui/form-message";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem, Switch } from "@/components/ui/misc";
+import { Checkbox, RadioGroup, RadioGroupItem, Switch } from "@/components/ui/misc";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
-import { toRupeesInput } from "@/domain/money";
+import { formatMoney, parseRupees, toRupeesInput } from "@/domain/money";
+import { firstRentDue } from "@/domain/rent";
+import type { RentRules } from "@/domain/types";
 import { roomLabel } from "@/domain/stays";
 import { addTenantAction, changeRentAction, checkInAction, checkOutAction, continuousStayAction, dismissAction, moveRoomAction, newJoinLinkAction } from "./actions";
 
@@ -145,10 +147,36 @@ function RoomSelect({ rooms, name = "roomId", label, exclude, onChange }: { room
   );
 }
 
-export function CheckInDialog({ pgId, tenantId, name, rooms, today, open, onOpenChange }: { pgId: string; tenantId: string; name: string; rooms: RoomOption[]; today: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CheckInDialog({
+  pgId,
+  tenantId,
+  name,
+  rooms,
+  today,
+  rentRules,
+  open,
+  onOpenChange,
+}: {
+  pgId: string;
+  tenantId: string;
+  name: string;
+  rooms: RoomOption[];
+  today: string;
+  rentRules: RentRules;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [startDate, setStartDate] = useState(today);
   const [rent, setRent] = useState("");
+  const [deposit, setDeposit] = useState("");
+  const [paidRent, setPaidRent] = useState(false);
+  const [paidDeposit, setPaidDeposit] = useState(false);
+  const rentPaise = parseRupees(rent) ?? 0;
+  const depositPaise = parseRupees(deposit) ?? 0;
+  const firstRent = rentPaise > 0 && startDate ? firstRentDue(startDate, rentPaise, rentRules) : 0;
+  const total = (paidRent ? firstRent : 0) + (paidDeposit && depositPaise > 0 ? depositPaise : 0);
   return (
-    <FormDialog title={`Check in ${name}`} description="The deposit is added to what they owe." open={open} onOpenChange={onOpenChange} action={checkInAction.bind(null, pgId, tenantId)} submit="Check in">
+    <FormDialog title={`Check in ${name}`} description="Rent and the deposit are added to what they owe, unless you mark them paid now." open={open} onOpenChange={onOpenChange} action={checkInAction.bind(null, pgId, tenantId)} submit="Check in">
       <RoomSelect
         rooms={rooms}
         label="Room"
@@ -158,17 +186,44 @@ export function CheckInDialog({ pgId, tenantId, name, rooms, today, open, onOpen
           if (room?.defaultRent !== undefined && !rent) setRent(toRupeesInput(room.defaultRent));
         }}
       />
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid items-start gap-5 sm:grid-cols-3">
         <Field label="Arrives on" htmlFor="startDate">
-          <Input id="startDate" name="startDate" type="date" required defaultValue={today} />
+          <Input id="startDate" name="startDate" type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </Field>
-        <Field label="Monthly rent (₹)" htmlFor="rent">
-          <Input id="rent" name="rent" inputMode="decimal" required value={rent} onChange={(e) => setRent(e.target.value)} placeholder="6500" />
+        {/* No example numbers: greyed-out amounts looked like entered ones. Optional fields say so, as elsewhere. */}
+        <Field label="Monthly rent (₹)" htmlFor="rent" hint="From the room, if set">
+          <Input id="rent" name="rent" inputMode="decimal" required value={rent} onChange={(e) => setRent(e.target.value)} />
         </Field>
-        <Field label="Deposit (₹)" htmlFor="deposit">
-          <Input id="deposit" name="deposit" inputMode="decimal" placeholder="10000" />
+        <Field label="Deposit (₹, optional)" htmlFor="deposit" hint="Leave empty if none">
+          <Input id="deposit" name="deposit" inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} />
         </Field>
       </div>
+      <fieldset className="grid gap-3 rounded-lg border p-3">
+        <legend className="px-1 text-sm font-medium">Paid now</legend>
+        <Label htmlFor="paidRent" className="font-normal">
+          <Checkbox id="paidRent" name="paidRent" checked={paidRent} onCheckedChange={(v) => setPaidRent(v === true)} />
+          First month&apos;s rent{firstRent > 0 && <span className="text-muted-foreground tabular-nums">· {formatMoney(firstRent)}</span>}
+        </Label>
+        <Label htmlFor="paidDeposit" className="font-normal">
+          <Checkbox id="paidDeposit" name="paidDeposit" checked={paidDeposit && depositPaise > 0} disabled={depositPaise <= 0} onCheckedChange={(v) => setPaidDeposit(v === true)} />
+          Deposit{depositPaise > 0 && <span className="text-muted-foreground tabular-nums">· {formatMoney(depositPaise)}</span>}
+        </Label>
+        {total > 0 && (
+          <div className="grid gap-3 border-t pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <Field label="Paid by" htmlFor="paidMethod">
+              <NativeSelect id="paidMethod" name="paidMethod" defaultValue="upi">
+                <option value="upi">UPI</option>
+                <option value="cash">Cash</option>
+                <option value="bank">Bank transfer</option>
+                <option value="other">Other</option>
+              </NativeSelect>
+            </Field>
+            <p role="status" className="text-sm text-muted-foreground sm:pb-2.5">
+              <span className="font-semibold text-foreground tabular-nums">{formatMoney(total)}</span> recorded as paid, with a receipt
+            </p>
+          </div>
+        )}
+      </fieldset>
     </FormDialog>
   );
 }

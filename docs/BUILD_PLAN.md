@@ -21,6 +21,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 10 | Landing page, search engines and Tag Manager | Done 2026-12-10 (unit 204, e2e 76 pass). Live once pushed: Tag Manager loads on production after the deploy (GTM_ID is set). See the step 10 notes |
 | 11 | Backups, hardening and the final check (F12, §11) | Built 2026-12-10 (unit 210, database 24, e2e 80 pass). Waiting for the owner: backup user and secrets, Speed Insights, Dependabot, then the final check on the live site. See the step 11 notes |
 | – | Rooms by floor (owner request, 2026-12-10) | Done 2026-12-10. See "Rooms by floor" after step 11 |
+| – | Paid at check-in, and clearer rent and deposit fields (owner request, 2026-12-10) | Done 2026-12-10. See "Paid at check-in" after step 11 |
 | 12 | Cut-over: remove the old app, shut down Render | Not started |
 
 ## How we work
@@ -334,6 +335,14 @@ The owner asked for rooms to be created by floor and viewed by floor, as in the 
 - **View:** each floor is its own panel (rooms, beds filled and free), and a row of floor buttons (All floors, Floor G, Floor 1…, each with its free beds) replaces the floor dropdown.
 - **Create:** the page's button is "Add a floor", suggesting the next floor number and its first room (floor 2 → 201). Each floor's panel has "Add rooms", with the floor fixed and the range starting after its highest room. Helpers: `nextFloor` and `nextRoomNo` in `src/domain/rooms.ts`.
 - **Floor order bug fixed:** floors sorted digits before letters, so G came after 5. `compareFloors` now orders basements (B2, B1), ground (G, Ground, 0), then 1, 2 … 10, then named floors.
+
+## Paid at check-in (owner request, 2026-12-10)
+
+The owner asked to mark the rent and deposit as paid while checking in, instead of recording a payment afterwards, and pointed out that the required rent and the optional deposit looked the same.
+
+- **Paid now:** the check-in dialog has "First month's rent" and "Deposit" tick boxes (unticked by default), each showing its amount, plus "Paid by". Ticking records one payment with a receipt, dated the arrival day (or today, for an arrival booked ahead). The note reads "At check-in: first rent and deposit". The first rent is `firstRentDue` in `src/domain/rent.ts`: a full month, or prorated to the first due day on fixed-day rent. If the payment fails after the check-in, the check-in stands and the message says to record it on the Money page.
+- **Fields:** "Deposit (₹, optional)" with "Leave empty if none", the app's usual way of marking optional fields. The greyed example amounts are gone: in the owner's screenshot they looked like entered values. Rent is filled in from the room's rent per bed when one is set.
+- **Layout fix:** `Field` gained `content-start`, so in a row of fields with hints of different lengths, each label stays next to its input.
 
 ## Step 12: Cut-over: remove the old app, shut down Render
 

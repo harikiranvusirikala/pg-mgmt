@@ -50,7 +50,7 @@ test("a tenant joins by link, is checked in, gives notice, moves room and checks
   const checkIn = page.getByRole("form", { name: "Check in Tara Singh" });
   await checkIn.getByLabel("Room").selectOption({ label: "501 (0/1)" });
   await expect(checkIn.getByLabel("Monthly rent (₹)")).toHaveValue("6500"); // from the room's rent per bed
-  await checkIn.getByLabel("Deposit (₹)").fill("10000");
+  await checkIn.getByLabel("Deposit (₹, optional)").fill("10000");
   await checkIn.getByRole("button", { name: "Check in" }).click();
   await expect(page.getByText("Checked in.")).toBeVisible();
   await page.getByRole("tab", { name: /Current/ }).click();
