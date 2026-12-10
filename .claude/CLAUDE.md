@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Start here: a rewrite is planned
+
+The app is being rewritten as one Next.js app on Vercel (decided 2026-12-10). Read these before changing anything:
+
+- [docs/BUILD_PLAN.md](../docs/BUILD_PLAN.md): the steps and their Progress table. Expand a step's section and agree it with the owner before building it, build one step at a time, and stop for the owner's OK at the end of each.
+- [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): the blueprint (data model §5, money §6, meals §7, permissions §8, flows §9, environments §12, open questions §15).
+- [docs/FEATURES.md](../docs/FEATURES.md): the owner's requirements, the **parity table** (every feature of the old app must survive the rewrite), and the agreed decisions.
+- [docs/IDEAS.md](../docs/IDEAS.md): candidate features, none agreed.
+
+The parallel project `~/GitHub/Family Tree with AI` uses the same stack and is the reference for patterns: Better Auth, permissions, security headers, the theme script, Tag Manager, backups and tests. Read its code rather than guessing. Its design is not to be copied.
+
+The new app uses the existing Atlas cluster: `pg_mgmt` (production), `pg_mgmt_preview` and `pg_mgmt_dev`. Never commit the `.rtf` notes at the repo root (`mgmt notes.rtf` holds the old OAuth client secret) or the uncommitted `application.properties` (real credentials).
+
+Everything below describes the **old app**, which stays in the repo until build step 12.
+
 ## Overview
 
 PG Manager: a management app for Paying Guest accommodations. It has two independently built and deployed apps:

@@ -1,0 +1,253 @@
+# Build Plan
+
+**Design:** [ARCHITECTURE.md](ARCHITECTURE.md) · **Requirements and decisions:** [FEATURES.md](FEATURES.md) · **Planned:** 2026-12-10
+
+The new app is built in small steps. Each step ends with its tests passing, a check by the owner, and a deploy. Section numbers (§) and flow numbers (F) refer to ARCHITECTURE.md. The old app stays live on Render until step 12.
+
+## Progress
+
+| Step | What | Status |
+|---|---|---|
+| 0 | Prerequisites | In progress. Done 2026-12-10: sandbox allowlist and npm mirror; the existing Atlas cluster chosen (database `pg_mgmt`); the old notes (`.rtf`) copied outside the repo. Cluster region AWS Mumbai (`ap-south-1`), so functions run in `bom1`. Left: new database users, Vercel account |
+| 1 | Project skeleton and auto-deploy | Not started |
+| 2 | The look: design system, themes and app shell | Not started |
+| 3 | Database and Google sign-in (F1) | Not started |
+| 4 | PGs, roles and admins (F2, F3, §8) | Not started |
+| 5 | Rooms (F4) | Not started |
+| 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Not started |
+| 7 | Meals and the Kitchen link (F8, §7) | Not started |
+| 8 | Rent, payments and receipts (F9, §6) | Not started |
+| 9 | Today page and reports (F10) | Not started |
+| 10 | Landing page, search engines and Tag Manager | Not started |
+| 11 | Backups, hardening and the final check (F12, §11) | Not started |
+| 12 | Cut-over: remove the old app, shut down Render | Not started |
+
+## How we work
+
+- **One step at a time.** Before a step starts, its section here is expanded into a full plan with its open questions and agreed with the owner. At the end of the step: all tests run, the owner gets a short "try this" list, and after their OK the step is committed to a `step-N-<name>` branch.
+- **Pushing:** if the sandbox blocks github.com (as on the Family Tree project), the owner pushes the branch. CI runs, Vercel builds a preview against `pg_mgmt_preview`, and the owner checks it and merges to `main`, which deploys production.
+- **Bugs the owner finds** get a test that reproduces them, checked to fail without the fix.
+- **Design changes:** when a step settles a question, ARCHITECTURE.md (the section and §15), FEATURES.md Decisions, `.claude/CLAUDE.md` and the Progress table are updated in that step's commit.
+- **Owner requests outside the plan** get a short section after the step they follow, and a Progress row marked `–`.
+- **Library claims** in a step's plan are checked in the installed `node_modules` source before building, and any deviation is recorded in that step's notes.
+- **Test data:** an invented PG on floor 5, rooms 501–512 with 4 beds each (the layout in the owner's notes), with invented tenants, stays, skips and payments covering:
+  - a room move;
+  - a rent change;
+  - a partial payment;
+  - a deposit refund;
+  - a tenant who left and came back;
+  - a tenant waiting for a room.
+
+  `npm run seed` loads it into `pg_mgmt_dev`.
+
+## Environments and secrets
+
+| Where | Variables |
+|---|---|
+| `.env.local` (local, git-ignored) | Everything in `.env.example`; `MONGODB_DB=pg_mgmt_dev`, `BETTER_AUTH_URL=http://localhost:3000` |
+| Vercel, Production | `MONGODB_URI`, `MONGODB_DB=pg_mgmt`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` (own value), `BETTER_AUTH_URL`, `OAUTH_PROXY_SECRET` (same as Preview), `GTM_ID` (from step 10) |
+| Vercel, Preview | The same, but `MONGODB_DB=pg_mgmt_preview`, a different `BETTER_AUTH_SECRET`, no `BETTER_AUTH_URL` and no `GTM_ID` |
+| GitHub Actions secrets | `MONGODB_URI` (a separate test user, for CI); `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_KEY` (from step 11) |
+
+Secrets are marked Sensitive in Vercel. Vercel variables reach only new deployments, so redeploy after changing them.
+
+## How every step is tested
+
+- **Unit (Vitest, `npm test`):** everything in `src/domain/` (dates, money, occupancy, meals, rent, ledger, roles), validation, proxy rules and security headers. The money and meal functions get the most cases: month ends, leap years, room moves on a period boundary, rent changes mid-period, voided payments.
+- **Database (Vitest + Atlas, `npm run test:db`):** repositories, transactions, PG isolation (no query can read another PG's data), indexes. Each file gets a throwaway database.
+- **End-to-end (Playwright, `npm run test:e2e`):** a production build with a seeded throwaway database, run on a **desktop** and a **phone** project. Signed-in tests use a fixture that creates users and sessions directly (Better Auth `testUtils`), so there's no test-login route in the app. Every test fails on a CSP violation.
+- **CI:** lint, type-check, unit, database and e2e tests on every push.
+- **Every step:** `npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e` pass, CI is green, and the "try this" list passes on the preview.
+
+## Step 0: Prerequisites
+
+- **Owner:**
+  - **The existing Atlas M0 cluster** (`cluster0`), database `pg_mgmt` (owner's choice, 2026-12-10). Still to do:
+    - Done: its region is AWS Mumbai (`ap-south-1`), so `vercel.json` uses `bom1`.
+    - Create two new database users with generated passwords: one read/write for the app, one for CI tests. Don't reuse the old app's user, whose weak password is in the uncommitted `application.properties`.
+    - Allow `0.0.0.0/0` in Network Access, because Vercel's IPs aren't fixed. The strong passwords are what protect the data.
+  - A Vercel account (Hobby) connected to GitHub.
+  - Done: npm registry access for the sandbox (the `.npmrc` mirror set-up from Family Tree), and the sandbox allowlist for the commands that need ports or MongoDB (`npm run build`, `npm run test:e2e`, `npm run test:db`, `npm run db:ping`, `npm run db:setup`, `npm run seed`).
+  - Done: the `.rtf` notes are copied to `~/Documents/untitled folder`. The originals at the repo root are still untracked: delete them, or step 1 adds `*.rtf` to `.gitignore`. `mgmt notes.rtf` holds the old Google OAuth client secret; step 12 deletes that client.
+- **Done when:** `npm run db:ping` reaches the cluster with the new app user (after step 1 adds the script).
+
+## Step 1: Project skeleton and auto-deploy
+
+Expanded 2026-12-10 for the owner's OK. It follows Family Tree's step 1, read from its files; versions are the ones the npm mirror served on 2026-12-10.
+
+- **Owner:**
+  - Before the push: nothing. The step needs no secrets.
+  - After the branch is pushed: Vercel → Add New → Project → import `pg-mgmt`.
+    - Project name `pg-manager` (recommended) or `pg-mgmt` (§15 question 1).
+    - Root Directory: the repo root. Leave Framework as detected; `vercel.json` pins Next.js anyway.
+    - No environment variables yet. Turn on "Automatically expose System Environment Variables" now (step 3 needs it).
+  - Merge to `main` after checking the preview.
+- **Build:**
+  - **Clear the old Maven/Gradle scaffolding from the repo root.** Neither running app uses it (Render builds the old frontend with npm and the backend from its own folder), and its `src/main` and `src/test` would sit inside the new app's `src/`. Removed: root `pom.xml`, `settings.gradle`, `gradle.properties`, `gradlew.bat`, `buildSrc/`, `src/main/`, `src/test/`. `pg-mgmt-backend/` and `pg-mgmt-frontend/` stay until step 12 (asked below).
+  - **Next.js 16.5** from `create-next-app` (TypeScript, App Router, Tailwind v4, ESLint, `src/`, Turbopack). `create-next-app` refuses a folder that has files, so it's generated in a scratch folder and copied in, as on Family Tree. React 19.3, TypeScript as `create-next-app` pins it (Family Tree uses `^5`; TypeScript 7 is left for later), `engines: node >=24`.
+  - **The old apps are invisible to the new tooling:** `tsconfig.json`, ESLint's `globalIgnores` and Vitest's `include` leave out `pg-mgmt-frontend/**` and `pg-mgmt-backend/**`. Otherwise the type check would pick up the Angular code.
+  - **`.npmrc`** copied from Family Tree (`omit-lockfile-registry-resolved=true`, `legacy-peer-deps=false`), so the lockfile has no mirror URLs and CI and Vercel install from the public registry.
+  - **`.gitignore`:** the old Java entries are kept and Next.js's added (`.next/`, `.env*` with `!.env.example`, `.vercel`, Playwright output, `*.tsbuildinfo`), plus `*.rtf` (the owner's notes) and `.claude/worktrees/`.
+  - **`vercel.json`:** `framework: "nextjs"`, `regions: ["bom1"]`.
+  - **`next.config.ts`:** `poweredByHeader: false`, and `headers()` from `src/server/security-headers.ts`. That's Family Tree's file without Cloudinary: CSP `default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri`/`form-action 'self'`, `img-src 'self' data: https://*.googleusercontent.com` (Google photos, step 3), `'unsafe-eval'` only in development; HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. The Tag Manager rule comes in step 10.
+  - **Pages:**
+    - `/`: a plain placeholder ("PG Manager", one sentence, "coming soon"), using the system font stack (`next/font/google` is blocked locally);
+    - `not-found.tsx` and `error.tsx`;
+    - `GET /api/health` answering `{ "status": "ok" }` (no database until step 3; it's for the smoke test).
+
+    The design comes in step 2.
+  - **Scripts:** `dev`, `build`, `start`, `lint`, `typecheck` (`next typegen && tsc --noEmit`), `test` (Vitest), `test:e2e` (Playwright). `test:db`, `db:*` and `seed` arrive in step 3.
+  - **Vitest** (jsdom, React Testing Library) for `src/**/*.test.ts(x)` and `test/**`.
+  - **Playwright** against a production build on port 3100, with two projects: `desktop` (Desktop Chrome) and `phone` (iPhone 13 emulated in Chromium). Locally it uses the installed Chrome (Playwright's download is blocked); CI installs Chromium. An automatic fixture fails any test that sees a CSP violation.
+  - **CI** (`.github/workflows/ci.yml`, Node 24): `npm ci`, lint, typecheck, unit tests, then e2e with the Playwright report uploaded on failure. No secrets until step 3 adds the database.
+  - **`.env.example`** listing every variable in §13, with comments saying which step first needs each one.
+  - **AGENTS.md** from `create-next-app` (Next.js's "read the bundled docs" rules), pulled into `.claude/CLAUDE.md` with `@../AGENTS.md` as on Family Tree.
+  - **`.claude/CLAUDE.md`** gains the new app's commands, layout and invariants (§2), above the old-app notes.
+  - **`README.md`** gets a short note at the top: the app is being rewritten, see `docs/`. The full README comes in step 12.
+- **Tests:**
+  - Unit:
+    - `securityHeaders` and `contentSecurityPolicy`: every header present; no `'unsafe-eval'` outside development; `frame-ancestors 'none'`.
+    - The landing page renders its heading.
+    - The health route answers 200 with `ok`.
+  - E2E, on desktop and phone:
+    - `/` loads with the security headers and no CSP violations;
+    - `/api/health` is 200;
+    - an unknown path shows the not-found page with a 404.
+  - `npm run build` passes, and CI is green on the branch.
+- **Owner checks (on the preview, then production):**
+  - The placeholder opens on a phone and a computer.
+  - `https://<preview>/api/health` says `ok`.
+  - securityheaders.com (or the browser's Network tab) shows the headers.
+  - Vercel → the deployment → Functions shows region `bom1`.
+- **Done when:** a push to `main` updates production at `https://pg-manager.vercel.app` (or the chosen name), and a branch push gets its own preview URL.
+- **Not in this step:** design tokens, shadcn/ui and the theme (step 2); database, sign-in and `test:db` (step 3).
+
+## Step 2: The look: design system, themes and app shell
+
+The owner approves the look here, before any feature screens are built.
+
+- **Build:**
+  - Design tokens as CSS variables: colour palette for Day and Night, type scale, radius, spacing, shadows. Checked for contrast (WCAG AA) in both themes.
+  - The theme: Day, Night and Follow device (the default), stored in `localStorage`, set by an inline script before first paint, and a "Theme" menu.
+  - The shadcn/ui components the app needs, restyled to the tokens: Button, Input, Select, Combobox, Date picker, Dialog, Sheet (drawer), Dropdown menu, Tabs, Table, Card, Badge, Avatar, Toast (sonner), Skeleton, Switch, Tooltip. Plus our own: `PageHeader`, `EmptyState`, `StatCard`, `Money` (₹, tabular figures), `DateText`.
+  - The app shell: header with brand and (placeholder) PG switcher, account menu, theme menu; left sidebar from `lg`; bottom tab bar below `md`; `h-dvh` and safe-area padding; 44 px touch targets.
+  - A `/dev/ui` gallery (dev builds only) showing every component in both themes, on phone and desktop widths, with a mock Today page and a mock tenant list using the test data's shapes.
+- **Tests:** theme script (no flash, follows the device, remembers the choice), a unit test per building block where it has logic, and Playwright screenshots of `/dev/ui` in both themes on desktop and phone.
+- **Owner checks:** the gallery on the preview, on a real phone, in Day and Night. Changes are made here, not after features are built.
+
+## Step 3: Database and Google sign-in (F1)
+
+- **Owner:** a new Google OAuth client with redirect URIs for `localhost:3000` and production; Vercel variables for Production and Preview; publish the OAuth app (Audience). Before merging:
+  - suspend or delete the old Render backend service (§15 question 8);
+  - drop the old collections in `pg_mgmt` (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`);
+  - then run `npm run db:setup` on `pg_mgmt_preview` and `pg_mgmt`.
+- **Build:**
+  - `src/server/db.ts` (shared client, lazy connection), `scripts/db-ping`, `db-setup` (indexes), `seed`.
+  - Better Auth with Google only: `select_account`, unverified emails refused, 30-day sessions, the OAuth proxy for previews, and exact trusted origins.
+  - `src/proxy.ts` (signed-out redirect to `/?returnTo=`), `safeReturnTo`, `requireUser`/`getUser`.
+  - `/dashboard` placeholder with the account menu (Google photo or initials) and Sign out.
+  - The e2e sign-in fixture.
+  - The same patterns as Family Tree's step 4, read from its code and checked against the installed Better Auth version.
+- **Tests:** `safeReturnTo`, `authUrls`, proxy decisions, TTL indexes, the e2e redirect and sign-out flows, and that a garbage cookie doesn't loop.
+- **Owner checks:** a real Google sign-in locally and on production, and on step 4's preview through the proxy.
+
+## Step 4: PGs, roles and admins (F2, F3, §8)
+
+- **Build:**
+  - `pgs`, `memberships` and `invites`; `MIN_ROLE` and `requireRole`; the "no access" page.
+  - The test that every server action checks permissions.
+  - Dashboard: "PGs I manage" and "Invites", plus "Create a PG" (a dialog: name, then optional address).
+  - PG switcher in the header.
+  - Settings → General (name, address, UPI ID and payee name), Admins (invite by Gmail, remove, leave), Ownership (transfer), Danger zone (delete PG, which needs the PG's name typed in).
+  - An empty Today page with the "Get started" checklist.
+- **Tests:** every cell of `MIN_ROLE`; members rules (the owner can't be removed; admins can't transfer ownership); database tests that every repository function is scoped to `pgId`; e2e create PG → invite → accept → transfer → delete, on desktop and phone.
+
+## Step 5: Rooms (F4)
+
+- **Build:**
+  - The Rooms page: floors as sections, a floor filter, and room cards shaded by how full they are (occupants come in step 6; until then, 0).
+  - Add rooms: floor, a comma-separated list with a from–to helper, capacity, default rent. Room numbers use letters, digits and hyphens, and must be unique within the PG.
+  - Edit a room's capacity, comments and default rent; capacity can't drop below its occupants.
+  - Remove a room: refused while occupied; archived once it has history.
+  - `occupancy.ts` (beds per room and date, from stays).
+- **Tests:** room-number parsing and validation (the old app's rules), capacity rules, occupancy over dates, and e2e for adding, editing and removing rooms.
+
+## Step 6: Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7)
+
+- **Build:**
+  - The Join link (`/join/<token>`, shown as a link and a QR, with "Make a new link") and the join form (name, 10-digit phone, food plan).
+  - Tenants list: Current / Waiting / Past, search by name or room, a table on computers and cards on phones.
+  - Add tenant (no Gmail needed). Check in (room picker `501 (3/4)` with full rooms disabled, start date, rent, deposit). Move room, change rent, continuous stay and planned leaving date, check out (settlement waits for step 8's ledger), dismiss a waiting tenant.
+  - The tenant's own page `/me/<pg>`: photo, name and email, room, stay dates, continuous stay switch, phone and food plan.
+  - The dashboard's "Where I stay" section.
+  - Occupancy now comes from stays, so the Rooms page shows who's in each bed.
+- **Tests:** stay rules (no overlapping stays, room capacity on every date of a move, moves and rent changes ordered); tenant access by email (a changed email removes access); e2e join → check in → move → give notice → check out, and a tenant who can't see another tenant.
+
+## Step 7: Meals and the Kitchen link (F8, §7)
+
+- **Settle first:** §15 question 5 (when a food-plan change takes effect; how far ahead skips can be set).
+- **Build:**
+  - Meal cut-offs in Settings.
+  - `meals.ts` (who eats, counts, cut-off status).
+  - The tenant's meal planner (today, tomorrow and the next days, tap to skip; Away from–to; Pause meals).
+  - The Meals page (today and tomorrow counts; who's skipping, who's away, who has paused; mark for anyone).
+  - The Kitchen link (`/k/<token>`, counts only, refreshes every minute, `noindex`, "Make a new link").
+- **Tests:** meal counts across food plans, skips, absences (open-ended and dated), stays starting or ending that day, and cut-offs either side of midnight IST; e2e for a tenant skip changing the Kitchen page's count, a skip refused after the cut-off, and an old Kitchen link failing after a new one is made.
+
+## Step 8: Rent, payments and receipts (F9, §6)
+
+- **Settle first:** §15 questions 2–4 (prorating and leaving mid-period, the receipt number format, a deposit paid in parts).
+- **Build:**
+  - Rent rules in Settings.
+  - `rent.ts` and `ledger.ts`.
+  - Money page: dues (who, how much, overdue since, Remind on WhatsApp), record payment, add charge or discount, void with a reason, and payment history (filter by month, method, tenant).
+  - Receipts (a printable page, Share on WhatsApp).
+  - The tenant's ledger on their page in the admin's view, and on `/me` (dues, history, receipts, the UPI QR and a "Pay with UPI app" link).
+  - Check-out settlement (deposit refund or adjustment).
+  - Next due date on the tenants list.
+- **Tests:** rent periods in both modes across month ends, February and leap years, rent changes, mid-period check-in and check-out; the ledger with partial, voided and refund payments; receipt numbers unique under concurrent payments (database test); e2e for recording a payment → dues fall → receipt; and a tenant sees only their own.
+
+## Step 9: Today page and reports (F10)
+
+- **Settle first:** §15 question 6 (chart library).
+- **Build:**
+  - Today: stat cards (beds total, filled, vacant; today's meals), dues total and the overdue list, Waiting for a room, Leaving soon, and recent payments.
+  - Reports:
+    - Room Allocation Trend (allocated and vacant beds);
+    - Meal Trend (total, Veg and Non-Veg per meal);
+    - Collections per month;
+    - ranges of 30 or 90 days, or 12 months.
+  - Charts follow the theme and have readable tables for screen readers.
+- **Tests:** the time-series functions on the test data (known totals), and e2e for Today and Reports on desktop and phone.
+
+## Step 10: Landing page, search engines and Tag Manager
+
+- **Owner:** create the Google Tag Manager container (and a GA4 property behind it) and set `GTM_ID` in Vercel Production only; optionally verify the site in Google Search Console.
+- **Build:**
+  - A public landing page: what the app does, screenshots from the test data in both themes, an FAQ, and Sign in with Google.
+  - Metadata, Open Graph image, icons; `robots.txt` and `sitemap.xml` on production only.
+  - Tag Manager on `/` only, skipped when the address has `returnTo`, with its CSP sources on `/` only.
+- **Tests:** metadata and description length, robots per environment, that Tag Manager is absent on every other page and when `GTM_ID` is unset, and no CSP violations.
+
+## Step 11: Backups, hardening and the final check (F12, §11)
+
+- **Owner:** a read-only backup user, the GitHub secrets, and Dependabot alerts.
+- **Build:**
+  - The nightly encrypted backup with a trial restore, and `npm run restore` (ported from Family Tree).
+  - The production smoke test, run on each production deployment.
+  - A CSP and headers review; rate limits on the Join and Kitchen pages.
+  - An accessibility pass (keyboard, labels, contrast) and a phone pass on a real device.
+  - Performance: loading skeletons everywhere, and Speed Insights.
+- **Final check (owner, on the live site):** every row of [FEATURES.md → Parity with the old app](FEATURES.md#parity-with-the-old-app), on a phone and a computer, with a second Google account as a tenant and the Kitchen link on another phone.
+
+## Step 12: Cut-over: remove the old app, shut down Render
+
+- **Owner:**
+  - Delete both Render services and the UptimeRobot monitor.
+  - Delete the old Google OAuth client and the old app's database user (whose password sits in the uncommitted `application.properties`). The cluster stays: it holds `pg_mgmt`.
+  - Hand the app to the PG manager.
+- **Build:**
+  - Remove `pg-mgmt-backend/`, `pg-mgmt-frontend/`, `buildSrc/`, the root `src/main`, `pom.xml`, `settings.gradle`, `gradle.properties`, `gradlew.bat` and `render.yaml`.
+  - A new README (what it is, screenshots, how to run your own copy).
+  - `.claude/CLAUDE.md` drops the old-app notes.
+- **Done when:** the repo holds only the new app, and production is the only deployment.
