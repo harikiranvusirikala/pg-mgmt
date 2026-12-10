@@ -151,7 +151,6 @@ The owner approves the look here, before any feature screens are built.
   - **The gallery is public** (`/dev/ui` and `/dev/app`, invented data only, `noindex`): work goes straight to `main`, so production is where the owner reviews it. The mock app's links to real pages (`/dashboard`, `/pg/…`) arrive in steps 3–4.
   - e2e saves full-page screenshots of the gallery in both themes on desktop and phone to `test-results/screens/`, for review. They aren't compared with stored pictures, because fonts differ between macOS and CI.
 
-
 ## Step 3: Database and Google sign-in (F1)
 
 - **Owner:** a new Google OAuth client with redirect URIs for `localhost:3000` and production; Vercel variables for Production and Preview; publish the OAuth app (Audience). Before merging:
