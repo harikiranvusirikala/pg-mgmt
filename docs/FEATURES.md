@@ -66,7 +66,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **shadcn/ui + Tailwind v4** for the UI kit, rather than hand-building every component as Family Tree did.
 - **Drop Prometheus and Grafana.**
 - **No migration.** The old database holds only test data.
-- **The same repo.** The new app lives at the root; the old app's folders are deleted in step 12, after the parity check.
+- **The same repo.** The new app lives at the root; the old app's folders were deleted in step 12 (2026-12-10) and its code is on the `legacy-angular-spring` branch.
 
 ### People and access
 - **Several PGs per account**, with roles Owner, Admin and Tenant ([ARCHITECTURE §8](ARCHITECTURE.md#8-permissions)). Admins can do everything except transfer ownership and delete the PG.

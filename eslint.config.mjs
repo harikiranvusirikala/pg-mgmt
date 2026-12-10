@@ -17,9 +17,6 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Parallel sessions' worktrees: each holds a whole checkout.
     ".claude/worktrees/**",
-    // The old Angular + Spring Boot app, removed in build step 12:
-    "pg-mgmt-frontend/**",
-    "pg-mgmt-backend/**",
   ]),
 ]);
 

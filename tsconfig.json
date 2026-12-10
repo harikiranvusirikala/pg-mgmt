@@ -40,8 +40,6 @@
     "**/*.mts"
   ],
   "exclude": [
-    "node_modules",
-    "pg-mgmt-frontend",
-    "pg-mgmt-backend"
+    "node_modules"
   ]
 }

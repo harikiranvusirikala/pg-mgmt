@@ -30,23 +30,11 @@ e2e-server.log
 *.pem
 npm-debug.log*
 
-# --- Old app (Angular + Spring Boot), removed in build step 12 ---
-HELP.md
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-.apt_generated
-.classpath
-.factorypath
+# Editors
 .project
 .settings
-.springBeans
-.sts4-cache
-bin/
+.classpath
+.factorypath
 .idea
-*.iws
-*.iml
-*.ipr
-out/
-/dist/
 .vscode/
+*.iml

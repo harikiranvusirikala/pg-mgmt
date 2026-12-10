@@ -1,6 +1,6 @@
 # PG Manager — Architecture
 
-**Status:** planned, nothing built yet. The rewrite replaces the Angular + Spring Boot app in `pg-mgmt-frontend/` and `pg-mgmt-backend/`, which stays live on Render until the last step · **Requirements:** [FEATURES.md](FEATURES.md) · **Build plan:** [BUILD_PLAN.md](BUILD_PLAN.md) · **Later ideas:** [IDEAS.md](IDEAS.md) · **Last updated:** 2026-12-10
+**Status:** built and live (steps 1–12, 2026-12-10). It replaced the Angular + Spring Boot app, which is kept on the `legacy-angular-spring` branch · **Requirements:** [FEATURES.md](FEATURES.md) · **Build plan:** [BUILD_PLAN.md](BUILD_PLAN.md) · **Later ideas:** [IDEAS.md](IDEAS.md) · **Last updated:** 2026-12-10
 
 A web app for running paying-guest (PG) accommodation. A PG's owner and admins manage rooms, tenants, rent and meals. Tenants check their stay, skip meals and see their dues. The cook opens a link that shows today's meal count. One Google account can run several PGs, and each PG is private to its own staff and tenants.
 

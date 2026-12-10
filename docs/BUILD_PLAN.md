@@ -23,7 +23,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | – | Rooms by floor (owner request, 2026-12-10) | Done 2026-12-10. See "Rooms by floor" after step 11 |
 | – | Paid at check-in, and clearer rent and deposit fields (owner request, 2026-12-10) | Done 2026-12-10. See "Paid at check-in" after step 11 |
 | – | Delete a tenant (owner request, 2026-12-10) | Done 2026-12-10. See "Delete a tenant" after step 11 |
-| 12 | Cut-over: remove the old app, shut down Render | Not started |
+| 12 | Cut-over: remove the old app, shut down Render | Code done 2026-12-10. Waiting for the owner: delete the Render services, the UptimeRobot monitor, the old OAuth client and the old database user. See the step 12 notes |
 
 ## How we work
 
@@ -365,3 +365,10 @@ The owner asked for a way to delete a tenant. Before this, only someone who neve
   - A new README (what it is, screenshots, how to run your own copy).
   - `.claude/CLAUDE.md` drops the old-app notes.
 - **Done when:** the repo holds only the new app, and production is the only deployment.
+
+- **Step 12 notes (2026-12-10):**
+  - **Removed:** `pg-mgmt-backend/`, `pg-mgmt-frontend/`, `render.yaml` and `assets/` (the old README's screenshots). The root Maven/Gradle scaffolding had already gone in step 1. The old app's code is on the `legacy-angular-spring` branch.
+  - **Kept safe:** the old backend's uncommitted config files with real credentials (`application.properties`, `application-actuator.yml`, `prometheus.yml`) were copied to `~/Documents/pg-mgmt-old-app-local-config/` first. They're only needed until the old database user is deleted.
+  - **Tooling:** the old folders' exclusions are gone from `tsconfig.json`, ESLint and Vitest, and `.gitignore` keeps only the editor entries from the old app's section.
+  - **README** rewritten for the new app; `.claude/CLAUDE.md` drops the old-app notes.
+  - **Done early:** the owner had been checking the live site and reporting gaps (rooms by floor, the Join page, paying at check-in, deleting tenants), so the code part didn't wait for the formal parity check. That check still decides when the app is handed to the PG manager.
