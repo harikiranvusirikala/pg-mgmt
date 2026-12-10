@@ -19,8 +19,11 @@ export interface SessionUser {
  * useSession() does that through /api/auth/get-session.
  */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
+  // The request's headers first: a request-time API, so prerendering (at build time, with no
+  // environment variables) stops here and never reaches the database.
+  const requestHeaders = await headers();
   await getDatabase(); // connects again after a failed connection, which Better Auth's queries never do
-  const session = await getAuth().api.getSession({ headers: await headers(), query: { disableRefresh: true } });
+  const session = await getAuth().api.getSession({ headers: requestHeaders, query: { disableRefresh: true } });
   if (!session) return null;
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };
