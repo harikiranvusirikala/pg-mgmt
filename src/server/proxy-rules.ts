@@ -22,7 +22,7 @@ const PUBLIC_PATHS = [
   /^\/k\/[^/]+$/, // the Kitchen link: no sign-in, by design (§7)
   /^\/dev(\/|$)/, // the design gallery (invented data only)
   /^\/_next\//,
-  /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|html)$/i, // static files in public/, robots.txt, sitemap.xml
+  /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest)$/i, // static files, robots.txt, sitemap.xml
 ];
 
 export function isPublicPath(pathname: string): boolean {

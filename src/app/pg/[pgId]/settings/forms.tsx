@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/field";
 import { FormMessage, type FormState } from "@/components/ui/form-message";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useActionForm } from "@/components/ui/use-action-form";
 import {
   deletePgAction,
   inviteAdminAction,
@@ -23,9 +24,9 @@ import {
 } from "./actions";
 
 export function GeneralForm({ pgId, name, address, upiId, payeeName }: { pgId: string; name: string; address?: string; upiId?: string; payeeName?: string }) {
-  const [state, action] = useActionState(updateGeneralAction.bind(null, pgId), {} as FormState);
+  const { state, pending, formProps } = useActionForm(updateGeneralAction.bind(null, pgId));
   return (
-    <form action={action} className="grid gap-5" aria-label="General">
+    <form {...formProps} className="grid gap-5" aria-label="General">
       <Field label="PG name" htmlFor="name">
         <Input id="name" name="name" defaultValue={name} required maxLength={80} />
       </Field>
@@ -41,7 +42,9 @@ export function GeneralForm({ pgId, name, address, upiId, payeeName }: { pgId: s
         </Field>
       </div>
       <div className="flex items-center gap-3">
-        <SubmitButton pendingText="Saving…">Save</SubmitButton>
+        <SubmitButton pending={pending} pendingText="Saving…">
+          Save
+        </SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>
@@ -49,14 +52,16 @@ export function GeneralForm({ pgId, name, address, upiId, payeeName }: { pgId: s
 }
 
 export function InviteAdminForm({ pgId }: { pgId: string }) {
-  const [state, action] = useActionState(inviteAdminAction.bind(null, pgId), {} as FormState);
+  const { state, pending, formProps } = useActionForm(inviteAdminAction.bind(null, pgId), { resetOnSuccess: true });
   return (
-    <form action={action} className="grid gap-3" aria-label="Invite an admin">
+    <form {...formProps} className="grid gap-3" aria-label="Invite an admin">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <Field label="Invite an admin" htmlFor="invite-email" className="flex-1">
           <Input id="invite-email" name="email" type="email" placeholder="their.name@gmail.com" required autoCapitalize="none" />
         </Field>
-        <SubmitButton pendingText="Inviting…">Send invite</SubmitButton>
+        <SubmitButton pending={pending} pendingText="Inviting…">
+          Send invite
+        </SubmitButton>
       </div>
       <FormMessage state={state} />
     </form>
@@ -129,7 +134,13 @@ function ConfirmByName({
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   children?: React.ReactNode;
 }) {
-  const [state, formAction] = useActionState(action, {} as FormState);
+  // Success is a toast, shown as soon as the server answers: after a transfer, the section holding
+  // this dialog is gone (the old owner is now an admin), so it couldn't show a message itself.
+  const { state, pending, formProps } = useActionForm(async (previous, formData) => {
+    const result = await action(previous, formData);
+    if (result.message) toast.success(result.message);
+    return result;
+  });
   const [typed, setTyped] = useState("");
   return (
     <Dialog>
@@ -137,7 +148,7 @@ function ConfirmByName({
         <Button variant="destructive-outline">{trigger}</Button>
       </DialogTrigger>
       <DialogContent>
-        <form action={formAction} className="grid gap-5" aria-label={title}>
+        <form {...formProps} className="grid gap-5" aria-label={title}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
@@ -148,7 +159,7 @@ function ConfirmByName({
           </Field>
           <FormMessage state={state} />
           <DialogFooter>
-            <SubmitButton variant="destructive" disabled={typed.trim() !== pgName}>
+            <SubmitButton variant="destructive" pending={pending} disabled={typed.trim() !== pgName}>
               {submit}
             </SubmitButton>
           </DialogFooter>

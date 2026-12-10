@@ -66,8 +66,14 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
   - **Database and auth:** `src/server/db.ts` (`lazyDatabase` and `getDatabase`), `auth-options.ts` (shared with the e2e fixture, so no `server-only`), `session.ts` (`getUser` and `requireUser`), `permissions.ts` (`requireRole(pgId, action)`, which returns `{ user, role, pg, db, pgId }`).
   - **Repositories:** `src/server/repositories/` (`collections.ts` has the document types, plus `pgs.ts`, `members.ts` and `indexes.ts`). Every function takes a `pgId`.
   - **Validation:** inputs are parsed with zod in `src/server/validation.ts`. Bound ids are untrusted: go through `toObjectId`, and catch `InvalidIdError`.
-  - **Pages:** a PG page is `export default staffPage(async (ctx) => …, action)`. Actions return `FormState` (`{ error | saved | message }`) for `useActionState`, then call `refresh()`.
+  - **Pages:** a PG page is `export default staffPage(async (ctx) => …, action)`. Every nav link must lead to a real page: a 404 prefetch made the router reload pages mid-action.
+  - **Actions:** they return `FormState` (`{ error | saved | message }`) and call `pgChanged(pgId)` (`src/server/pg-changed.ts`, `revalidatePath`) after a change. **Never `refresh()`:** under Cache Components it made the action's response hang.
+  - **Forms:** use `useActionForm(action, { resetOnSuccess })` (`src/components/ui/use-action-form.ts`) with `<form {...formProps}>` and `<SubmitButton pending={pending}>`. Plain `<form action>` lets React 19 wipe every field after the action, even on an error. `SubmitButton` stays disabled until hydration.
+  - **Success after the form disappears** (for example, a transfer removes the Ownership section): show a toast from the action wrapper, before React swaps the page.
   - **Tests:** `hasDatabase` in `e2e/fixtures.ts` skips tests that need MongoDB. `signIn(page, name, { email })` makes a fresh user.
+  - **E2E browser:** e2e uses Playwright's own Chromium (revision 1255, already in `~/Library/Caches/ms-playwright`), as CI does. The owner's managed Google Chrome crashed mid-test. Set `E2E_CHROME=1` to use Chrome anyway.
+  - **E2E server log:** the test server's output is copied to `e2e-server.log` (git-ignored). Read it after a failure: the tool output cuts the middle of long runs.
+  - **Building needs no environment variables** (the first Vercel deploy had none): Better Auth is created on first use (`getAuth()`), and `getUser()` reads the request headers before touching the database, so prerendering stops there.
   - **Domain:** `src/domain/` holds the pure logic for every later step. Ranges are half-open, money is paise, dates are `YYYY-MM-DD` in IST.
 
 Everything below describes the **old app**, which stays in the repo until build step 12.

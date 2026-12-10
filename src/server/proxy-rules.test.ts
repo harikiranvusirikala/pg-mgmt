@@ -6,7 +6,7 @@ const signedOut = (pathname: string, more: Partial<ProxyRequest> = {}) =>
   proxyDecision({ pathname, search: "", method: "GET", hasSessionCookie: false, ...more });
 
 describe("proxyDecision", () => {
-  test.each(["/", "/api/auth/callback/google", "/api/auth/get-session", "/api/health", "/join/abc123", "/k/xyz789", "/dev/ui", "/dev/app/tenants", "/_next/data/x.json", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/hello_world.html"])(
+  test.each(["/", "/api/auth/callback/google", "/api/auth/get-session", "/api/health", "/join/abc123", "/k/xyz789", "/dev/ui", "/dev/app/tenants", "/_next/data/x.json", "/favicon.ico", "/robots.txt", "/sitemap.xml"])(
     "%s is public",
     (pathname) => {
       expect(signedOut(pathname)).toEqual({ action: "continue" });

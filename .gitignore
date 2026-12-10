@@ -16,6 +16,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+e2e-server.log
 
 # Owner's notes (one holds an old OAuth client secret): never committed
 *.rtf

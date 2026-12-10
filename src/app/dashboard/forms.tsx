@@ -2,6 +2,7 @@
 
 import { PlusIcon } from "lucide-react";
 import { useActionState, useState } from "react";
+import { useActionForm } from "@/components/ui/use-action-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -13,7 +14,7 @@ import { acceptInviteAction, createPgAction, declineInviteAction } from "./actio
 /** "Create a PG" (F2): a name, and optionally an address. Opens by itself with ?create=1. */
 export function CreatePgDialog({ defaultOpen = false, trigger }: { defaultOpen?: boolean; trigger?: "card" | "button" }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [state, action] = useActionState(createPgAction, {} as FormState);
+  const { state, pending, formProps } = useActionForm(createPgAction);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -32,7 +33,7 @@ export function CreatePgDialog({ defaultOpen = false, trigger }: { defaultOpen?:
         )}
       </DialogTrigger>
       <DialogContent>
-        <form action={action} className="grid gap-5" aria-label="Create a PG">
+        <form {...formProps} className="grid gap-5" aria-label="Create a PG">
           <DialogHeader>
             <DialogTitle>Create a PG</DialogTitle>
             <DialogDescription>You&apos;ll be its owner. You can invite admins and add rooms next.</DialogDescription>
@@ -48,7 +49,9 @@ export function CreatePgDialog({ defaultOpen = false, trigger }: { defaultOpen?:
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <SubmitButton pendingText="Creating…">Create PG</SubmitButton>
+            <SubmitButton pending={pending} pendingText="Creating…">
+              Create PG
+            </SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

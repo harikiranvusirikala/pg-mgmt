@@ -48,7 +48,8 @@ test.describe("with the database", () => {
 
   test("a garbage session cookie ends on the landing page once, without a loop", async ({ page, context }) => {
     await context.addCookies([{ name: "better-auth.session_token", value: "garbage", url: "http://localhost:3100" }]);
-    await page.goto("/dashboard");
+    // The page's dynamic part redirects while it streams, so wait for the response only, then for "/".
+    await page.goto("/dashboard", { waitUntil: "commit" });
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
   });

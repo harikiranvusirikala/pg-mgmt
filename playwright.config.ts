@@ -14,9 +14,10 @@ process.env.E2E_MONGODB_DB ??= `pg_mgmt_test_${Date.now().toString(36)}_e2e`; //
 // accept. A fresh secret per run: `next start` refuses Better Auth's default, and CI has none.
 process.env.E2E_BASE_URL ??= `http://localhost:${PORT}`;
 process.env.E2E_AUTH_SECRET ??= randomBytes(32).toString("base64");
-// Locally, use the installed Google Chrome (Playwright's own browser download is blocked on the
-// owner's network). CI installs Playwright's Chromium.
-const channel = isCI ? undefined : "chrome";
+// Playwright's own Chromium, locally as on CI. The owner's installed Google Chrome is centrally
+// managed and crashed mid-test under parallel runs; Playwright's build (revision 1255) is already in
+// ~/Library/Caches/ms-playwright. Set E2E_CHROME=1 to use the installed Chrome instead.
+const channel = process.env.E2E_CHROME === "1" ? "chrome" : undefined;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -40,7 +41,8 @@ export default defineConfig({
   ],
   webServer: {
     // Test against a production build, as the Next.js testing guide recommends.
-    command: `npm run build && npm run start -- --port ${PORT}`,
+    // The server's output also goes to e2e-server.log (git-ignored), for reading after a failed run.
+    command: `npm run build && npm run start -- --port ${PORT} 2>&1 | tee e2e-server.log`,
     url: process.env.E2E_BASE_URL,
     reuseExistingServer: false, // a running server would point at another database
     timeout: 300_000,

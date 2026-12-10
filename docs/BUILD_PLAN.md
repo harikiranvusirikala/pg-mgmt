@@ -11,8 +11,8 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 0 | Prerequisites | In progress. Done 2026-12-10: sandbox allowlist and npm mirror; the existing Atlas cluster chosen (database `pg_mgmt`); the old notes (`.rtf`) copied outside the repo. Cluster region AWS Mumbai (`ap-south-1`), so functions run in `bom1`. Left: new database users, Vercel account |
 | 1 | Project skeleton and auto-deploy | Built 2026-12-10 on `main` (lint, typecheck, 6 unit and 6 e2e tests pass). Waiting for the owner: push, Vercel project. See the step 1 notes |
 | 2 | The look: design system, themes and app shell | Built 2026-12-10 on `main` (70 unit and 31 e2e tests pass). Waiting for the owner's approval of the look at `/dev/ui` and `/dev/app`. See the step 2 notes |
-| 3 | Database and Google sign-in (F1) | Code built 2026-12-10 on `main` (unit tests pass; database and signed-in e2e tests written, skipped until `.env.local` exists). Waiting for the owner: database users, Google OAuth client, `.env.local`, Vercel and GitHub variables |
-| 4 | PGs, roles and admins (F2, F3, §8) | Code built 2026-12-10 on `main` (repositories, `requireRole`, dashboard, create PG, settings: general and UPI, admins and invites, transfer, delete, leave). Database and e2e tests written, waiting for the database |
+| 3 | Database and Google sign-in (F1) | Done 2026-12-10. Live at https://pg-manage-easy.vercel.app with real Google sign-in; database and e2e tests pass against Atlas |
+| 4 | PGs, roles and admins (F2, F3, §8) | Done 2026-12-10 (unit 168, database 7, e2e 49 pass). See the step 3–4 notes |
 | 5 | Rooms (F4) | Not started |
 | 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Not started |
 | 7 | Meals and the Kitchen link (F8, §7) | Not started |
@@ -185,6 +185,14 @@ The owner approves the look here, before any feature screens are built.
   - **Pages:** each PG page is `staffPage(render, action)` (`src/app/pg/[pgId]/staff-page.tsx`). It checks `requireRole` inside `<Suspense>` and draws the shell, with no layout-level checks.
   - **Emails are matched by `emailKey`:** lower case, and Gmail without dots or `+tag`.
   - **Delete PG** removes every document with its `pgId` in one transaction. A ported test (`test/server-checks.test.ts`) fails if an exported server action skips `requireUser`, `requireRole` or `requireTenantSelf`.
+
+- **Found by running against Atlas (2026-12-10):**
+  - MongoDB rejects `$exists: false` in a partial index, so rooms have an explicit `archived` flag.
+  - React 19 wiped every form field after an action, even on an error. Fixed with `useActionForm`.
+  - `refresh()` hung server actions. Replaced by `revalidatePath` (`pgChanged`).
+  - Nav links to pages not built yet 404'd on prefetch and reloaded the page mid-action. They're now placeholder pages.
+  - The owner's managed Chrome crashed under parallel e2e runs. e2e now uses Playwright's Chromium.
+  - The first Vercel build failed with no environment variables. Better Auth is now lazy, and the headers are read before the database.
 
 ## Step 5: Rooms (F4)
 

@@ -37,7 +37,8 @@ test("create a PG, invite an admin who accepts, transfer ownership, then delete 
   await transfer.getByLabel("New owner").selectOption({ label: "Admin Arjun" });
   await transfer.getByLabel("Type Uma Residency to confirm").fill("Uma Residency");
   await transfer.getByRole("button", { name: "Transfer ownership" }).click();
-  await expect(page.getByRole("status")).toContainText("Ownership transferred");
+  await expect(page.getByText("Ownership transferred. You're now an admin.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ownership" })).toHaveCount(0);
 
   // The new owner deletes it; the old owner (now an admin) loses access.
   await adminPage.goto(`${pgUrl}/settings`);

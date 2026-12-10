@@ -1,10 +1,10 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form-message";
 import { getDatabase } from "@/server/db";
+import { pgChanged } from "@/server/pg-changed";
 import { isEmail } from "@/server/email";
 import { InvalidIdError } from "@/server/ids";
 import { noAccessToNull, requireRole } from "@/server/permissions";
@@ -35,7 +35,7 @@ export async function updateGeneralAction(pgId: string, _previous: FormState, fo
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { name, address, upiId: id, payeeName } = parsed.data;
   await updatePgGeneral(access.db, access.pg._id.toHexString(), { name, address, upi: id && payeeName ? { id, payeeName } : undefined });
-  refresh();
+  pgChanged(access.pgId);
   return { saved: true };
 }
 
@@ -46,7 +46,7 @@ export async function inviteAdminAction(pgId: string, _previous: FormState, form
   if (!isEmail(email)) return { error: "Enter their Gmail address." };
   const result = await guard(() => inviteAdmin(access.db, access.pgId, email, access.user.id));
   if (result && typeof result === "object" && "error" in result) return result;
-  refresh();
+  pgChanged(access.pgId);
   return { message: `Invited ${email}. They'll see it on their PGs page after signing in.` };
 }
 
@@ -54,7 +54,7 @@ export async function revokeInviteAction(pgId: string, inviteId: string): Promis
   const access = await requireRole(String(pgId), "manageAdmins").catch(noAccessToNull);
   if (!access) return NO_ACCESS;
   const result = await guard(() => revokeInvite(access.db, access.pgId, String(inviteId)));
-  refresh();
+  pgChanged(access.pgId);
   return result ?? {};
 }
 
@@ -62,7 +62,7 @@ export async function removeMemberAction(pgId: string, userId: string): Promise<
   const access = await requireRole(String(pgId), "manageAdmins").catch(noAccessToNull);
   if (!access) return NO_ACCESS;
   const result = await guard(() => removeMember(access.db, access.pgId, { userId: access.user.id, role: access.role }, String(userId)));
-  refresh();
+  pgChanged(access.pgId);
   return result ?? {};
 }
 
@@ -71,6 +71,7 @@ export async function leavePgAction(pgId: string): Promise<FormState> {
   if (!access) return NO_ACCESS;
   const result = await guard(() => leavePg(access.db, access.pgId, { userId: access.user.id, role: access.role }));
   if (result) return result;
+  pgChanged(access.pgId);
   redirect("/dashboard");
 }
 
@@ -86,7 +87,7 @@ export async function transferOwnershipAction(pgId: string, _previous: FormState
     if (error instanceof Error && /new owner must be an admin/.test(error.message)) return { error: "The new owner must be an admin of this PG." };
     throw error;
   }
-  refresh();
+  pgChanged(access.pgId);
   return { message: "Ownership transferred. You're now an admin." };
 }
 
@@ -95,5 +96,6 @@ export async function deletePgAction(pgId: string, _previous: FormState, formDat
   if (!access) return { error: "Only the owner can delete the PG." };
   if (field(formData, "confirm").trim() !== access.pg.name) return { error: `Type the PG's name, ${access.pg.name}, to confirm.` };
   await deletePg(await getDatabase(), access.pgId);
+  pgChanged(access.pgId);
   redirect("/dashboard");
 }
