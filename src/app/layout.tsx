@@ -7,6 +7,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "PG Manager", template: "%s · PG Manager" },
   description: "Run your paying-guest accommodation: rooms, tenants, rent and the cook's daily meal count.",
+  applicationName: "PG Manager",
+  // Added to an iPhone's home screen, it opens full screen like an app (with src/app/apple-icon.png).
+  appleWebApp: { title: "PG Manager", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

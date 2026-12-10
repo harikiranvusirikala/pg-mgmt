@@ -44,7 +44,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center", className)}>
       {Icon && (
-        <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+        <span className="flex size-11 items-center justify-center rounded-full bg-brand-soft text-primary">
           <Icon className="size-5" aria-hidden />
         </span>
       )}
@@ -83,7 +83,11 @@ export function StatCard({
     <div className={cn("flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs", className)}>
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{label}</span>
-        {Icon && <Icon className="size-4" aria-hidden />}
+        {Icon && (
+          <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-primary">
+            <Icon className="size-4" aria-hidden />
+          </span>
+        )}
       </div>
       <div className={cn("text-2xl font-semibold tabular-nums tracking-tight", toneClass)}>{value}</div>
       {detail && <div className="text-xs text-muted-foreground">{detail}</div>}

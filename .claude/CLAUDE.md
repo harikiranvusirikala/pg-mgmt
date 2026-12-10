@@ -76,6 +76,10 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
   - **Building needs no environment variables** (the first Vercel deploy had none): Better Auth is created on first use (`getAuth()`), and `getUser()` reads the request headers before touching the database, so prerendering stops there.
   - **Domain:** `src/domain/` holds the pure logic for every later step. Ranges are half-open, money is paise, dates are `YYYY-MM-DD` in IST.
 
+- **Gradients and installable app (owner requests, 2026-12-10):**
+  - **Brand gradient:** tokens `--brand-from` and `--brand-to` (teal to ocean blue), with utilities `bg-brand` (primary buttons and the logo), `bg-brand-soft` (secondary buttons, the active nav item, icon chips), `bg-brand-wash` (the sidebar) and `text-brand` (gradient lettering). A soft glow sits in the body background. `tokens.test.ts` checks text against both gradient ends.
+  - **Installable app:** `src/app/manifest.ts` (start URL `/dashboard`, standalone), `appleWebApp` in the root layout, and icons from `npm run icons` (`scripts/app-icons.mts`, sharp, which draws the building on the gradient). There's deliberately no service worker, so signed-in data is never stale offline.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

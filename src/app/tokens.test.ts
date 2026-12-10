@@ -58,6 +58,9 @@ const TEXT: [string, string][] = [
   ["primary", "card"],
   ["primary", "background"],
   ["destructive", "card"],
+  // Text on the brand gradient, at both ends.
+  ["primary-foreground", "brand-from"],
+  ["primary-foreground", "brand-to"],
 ];
 
 /** Graphics that carry meaning (focus ring, food marks): 3:1 (WCAG 1.4.11). */

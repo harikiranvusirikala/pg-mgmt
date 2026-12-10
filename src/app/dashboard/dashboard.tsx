@@ -22,7 +22,7 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ crea
       <header className="sticky top-0 z-40 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-4">
           <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1 font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-primary-foreground shadow-sm">
               <Building2Icon className="size-4.5" aria-hidden />
             </span>
             PG Manager
@@ -77,7 +77,7 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ crea
                   className="group flex min-h-32 flex-col justify-between gap-3 rounded-xl border bg-card p-5 shadow-xs outline-none transition-colors hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                    <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-primary">
                       <Building2Icon className="size-5" aria-hidden />
                     </span>
                     <Badge variant={pg.role === "owner" ? "default" : "secondary"}>{pg.role === "owner" ? "Owner" : "Admin"}</Badge>

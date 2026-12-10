@@ -37,6 +37,9 @@
   /* India's food marks (FSSAI): a green dot for vegetarian, a brown triangle for non-vegetarian. */
   --veg: oklch(0.52 0.15 145);
   --nonveg: oklch(0.45 0.12 40);
+  /* The brand gradient (teal to ocean blue): primary buttons, the logo, the active page. */
+  --brand-from: oklch(0.47 0.095 185);
+  --brand-to: oklch(0.46 0.13 250);
 }
 
 .dark {
@@ -67,6 +70,8 @@
   --ring: oklch(0.7 0.1 185);
   --veg: oklch(0.72 0.17 145);
   --nonveg: oklch(0.7 0.14 40);
+  --brand-from: oklch(0.76 0.11 185);
+  --brand-to: oklch(0.72 0.13 250);
 }
 
 @theme inline {
@@ -103,6 +108,25 @@
   --color-ring: var(--ring);
   --color-veg: var(--veg);
   --color-nonveg: var(--nonveg);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+}
+
+/* Gradients (an owner request, 2026-12-10). Text on bg-brand uses primary-foreground, which the
+   tokens test checks against both ends. */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+}
+@utility bg-brand-soft {
+  background-image: linear-gradient(135deg, color-mix(in oklch, var(--brand-from) 16%, transparent), color-mix(in oklch, var(--brand-to) 16%, transparent));
+}
+@utility bg-brand-wash {
+  background-image: linear-gradient(180deg, color-mix(in oklch, var(--brand-from) 9%, var(--card)), color-mix(in oklch, var(--brand-to) 7%, var(--card)));
+}
+@utility text-brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  background-clip: text;
+  color: transparent;
 }
 
 @layer base {
@@ -111,6 +135,11 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    /* A soft glow of the brand colours at the top of every page. */
+    background-image:
+      radial-gradient(60rem 28rem at 15% -8rem, color-mix(in oklch, var(--brand-from) 20%, transparent), transparent 70%),
+      radial-gradient(50rem 24rem at 90% -10rem, color-mix(in oklch, var(--brand-to) 16%, transparent), transparent 70%);
+    background-repeat: no-repeat;
   }
 }
 

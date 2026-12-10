@@ -88,6 +88,8 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 ### Look and tracking
 - **Designed fresh, phone first.** The owner approves the look in step 2 before feature screens are built.
 - **Day, Night and Follow device** themes.
+- **Gradient look** (owner request, 2026-12-10): a teal to ocean-blue brand gradient on primary buttons, the logo and the active page, with soft tints and a glow behind each page.
+- **Installable** (owner request, 2026-12-10): "Install app" in Chrome and "Add to Home Screen" in Safari, opening full screen with the PG Manager icon. No offline mode.
 - **Google Tag Manager** on the landing page only, and only in production.
 
 ### Open

@@ -29,7 +29,7 @@ export function AppShell({
   const pathname = usePathname();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-card px-3 py-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-brand-wash px-3 py-4 lg:flex">
         <Brand />
         <div className="px-1">{switcher}</div>
         <nav aria-label="PG pages" className="grid gap-0.5">
@@ -42,7 +42,7 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  active && "bg-secondary text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground",
+                  active && "bg-brand-soft text-foreground hover:bg-brand-soft hover:text-foreground [&>svg]:text-primary",
                 )}
               >
                 <item.icon className="size-4" aria-hidden />
@@ -82,7 +82,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       href="/dashboard"
       className="flex items-center gap-2 rounded-md px-2 py-1 font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-primary-foreground shadow-sm">
         <Building2Icon className="size-4.5" aria-hidden />
       </span>
       <span className={cn(compact && "sr-only")}>PG Manager</span>
