@@ -96,3 +96,9 @@ export function cutoffLabel(meal: MealName, cutoffs: MealCutoffs): string {
   const { dayOffset, time } = cutoffs[meal];
   return dayOffset === -1 ? `${formatTime(time)} the day before` : formatTime(time);
 }
+
+/** The meal the day is "on" in India, for Today's headline: breakfast until 10:00, lunch until 15:00, then dinner. */
+export function mealAround(now: Date): MealName {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(now));
+  return hour < 10 ? "breakfast" : hour < 15 ? "lunch" : "dinner";
+}

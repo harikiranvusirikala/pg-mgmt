@@ -17,7 +17,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Done 2026-12-10 (unit 184, database 15, e2e 57 pass). See the step 6 notes |
 | 7 | Meals and the Kitchen link (F8, §7) | Done 2026-12-10 (unit 185, database 17, e2e 60 pass). See the step 7 notes |
 | 8 | Rent, payments and receipts (F9, §6) | Done 2026-12-10 (unit 188, database 21, e2e 62 pass). See the step 8 notes |
-| 9 | Today page and reports (F10) | Not started |
+| 9 | Today page and reports (F10) | Done 2026-12-10 (unit 190, e2e 64 pass). See the step 9 notes |
 | 10 | Landing page, search engines and Tag Manager | Not started |
 | 11 | Backups, hardening and the final check (F12, §11) | Not started |
 | 12 | Cut-over: remove the old app, shut down Render | Not started |
@@ -281,6 +281,12 @@ The owner approves the look here, before any feature screens are built.
     - ranges of 30 or 90 days, or 12 months.
   - Charts follow the theme and have readable tables for screen readers.
 - **Tests:** the time-series functions on the test data (known totals), and e2e for Today and Reports on desktop and phone.
+
+- **Step 9 notes (2026-12-10):**
+  - **Charts:** hand-made SVG (§15 question 6). `src/components/charts/`: `LineChart` (legend for two or more series, labels at the line ends, an optional dashed reference line, crosshair tooltip), `BarChart` and `ChartTable`. `useWidth` measures the container, and `niceTicks` gives whole-number steps.
+  - **Data:** `src/server/repositories/reports.ts` (`reportData`) feeds `allocationSeries`, `mealSeries` and `collectionsByMonth` from `src/domain/reports.ts`. Nothing is stored.
+  - **Pages:** `/pg/<pg>/reports` (30 days) and `/reports/90`, in `reports/[[...range]]`. Today (`/pg/<pg>`) has a Get started checklist, stat tiles, the five oldest dues with Remind, today's meals, Leaving soon (31 days), Waiting for a room and Recent payments.
+  - **Phones:** a chart's wrappers need `min-w-0` and `w-full`, or a grid sizes it to its own SVG and the page widens.
 
 ## Step 10: Landing page, search engines and Tag Manager
 

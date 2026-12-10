@@ -43,8 +43,8 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 | **Tenants list**: search by name or room; meal status, name, phone, food preference, room, renewal date, continuous stay, payment due; cards on phones | Tenants: the same columns (next due date replaces renewal date, and dues are an amount), filters Current / Waiting / Past, cards on phones | 6, 8 |
 | **Tenants → assign room** from a dropdown (`501 (3/4)`, full rooms disabled, or Unassigned) | Check in and Move room, with the same picker. "Unassigned" becomes check-out | 6 |
 | **Tenants → renewal date** (not in the past, clearable; setting it cleared "due") | Next due date, calculated from rent periods and payments. Recording a payment moves it | 8 |
-| **Report → Room Allocation Trend** (allocated and vacant beds, a 04:00 snapshot) | Reports → allocation: calculated for any range, so no snapshot can be missed | 9 |
-| **Report → Meal Preference Trend** (total, Veg and Non-Veg at 05:00, 11:00 and 18:00) | Reports → meals: calculated per meal for any range | 9 |
+| **Report → Room Allocation Trend** (allocated and vacant beds, a 04:00 snapshot) | Reports → Beds filled, against the beds you have: calculated, so no snapshot can be missed | 9 |
+| **Report → Meal Preference Trend** (total, Veg and Non-Veg at 05:00, 11:00 and 18:00) | Reports → Meals (each meal) and Veg and Non-Veg, calculated for 30 or 90 days | 9 |
 | **Tenant profile**: photo or initial, name, email, Active/Inactive chip | My stay (`/me/<pg>`): the same header | 6 |
 | **Tenant → Meal status switch** (pauses all meals) | **Pause meals**, plus per-meal skips and "Away from X to Y" | 7 |
 | **Tenant → Continuous stay switch** | The same switch. Turning it off shows the planned leaving date | 6 |
@@ -97,6 +97,11 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - Receipt numbers: the PG's initials and a running number (`SSR-0042`).
 - A deposit can be paid in parts.
 - A food-plan change applies from the first day whose breakfast is still open. Tenants can skip meals up to 60 days ahead.
+
+### Today and reports (step 9, 2026-12-10)
+- **Charts are hand-made SVG**, with no chart library: lighter on phones, and every chart has a hover tooltip and a "Show as a table" view.
+- **Reports:** Beds filled (against capacity), Meals (Breakfast, Lunch, Dinner), Veg and Non-Veg, and Collections per month. 30 or 90 days; money covers 12 months. Averages count only the days the PG had beds.
+- **Today** shows the meal of the moment: breakfast until 10:00, lunch until 15:00, then dinner.
 
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.

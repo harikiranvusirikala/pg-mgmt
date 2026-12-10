@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutoffLabel, cutoffMoment, formatTime, eaters, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, mealCounts, tenantCanChange, type MealFacts } from "./meals";
+import { cutoffLabel, cutoffMoment, formatTime, mealAround, eaters, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, mealCounts, tenantCanChange, type MealFacts } from "./meals";
 import { DEFAULT_CUTOFFS, type StayFacts, type TenantFacts } from "./types";
 
 const ist = (local: string) => new Date(`${local}+05:30`);
@@ -97,4 +97,11 @@ describe("cut-off labels", () => {
     expect(cutoffLabel("breakfast", DEFAULT_CUTOFFS)).toBe("10:00 PM the day before");
     expect(cutoffLabel("dinner", DEFAULT_CUTOFFS)).toBe("4:00 PM");
   });
+});
+
+it("knows which meal the day is on, in India", () => {
+  expect(mealAround(ist("2026-12-10T07:30"))).toBe("breakfast");
+  expect(mealAround(ist("2026-12-10T12:00"))).toBe("lunch");
+  expect(mealAround(ist("2026-12-10T19:00"))).toBe("dinner");
+  expect(mealAround(new Date("2026-12-10T03:00:00Z"))).toBe("breakfast"); // 08:30 IST
 });

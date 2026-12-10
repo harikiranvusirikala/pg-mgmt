@@ -40,6 +40,10 @@
   /* The brand gradient (teal to ocean blue): primary buttons, the logo, the active page. */
   --brand-from: oklch(0.47 0.095 185);
   --brand-to: oklch(0.46 0.13 250);
+  /* Chart series (the dataviz reference palette's first three slots, validated for CVD in both modes). */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
 }
 
 .dark {
@@ -72,6 +76,9 @@
   --nonveg: oklch(0.7 0.14 40);
   --brand-from: oklch(0.76 0.11 185);
   --brand-to: oklch(0.72 0.13 250);
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
 }
 
 @theme inline {

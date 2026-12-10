@@ -1,5 +1,5 @@
 import { expect, hasDatabase, test } from "./fixtures";
-import { addAndCheckIn, addRoomsViaUi, createPgViaUi } from "./helpers";
+import { addRoomsViaUi, createPgViaUi } from "./helpers";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
 

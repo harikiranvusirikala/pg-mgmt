@@ -56,7 +56,7 @@ flowchart LR
 |---|---|---|
 | Language and framework | TypeScript, Next.js 16 (App Router, server components, server actions), React 19 | Same as Family Tree, so its patterns and code carry over |
 | UI | Tailwind CSS v4 + shadcn/ui-style components written in `src/components/ui/` on `radix-ui` (the shadcn registry is blocked locally) + `lucide-react` icons + `sonner` toasts | This is a forms-and-tables app. shadcn gives accessible dialogs, menus, selects, date pickers, sheets (drawers), tabs and toasts, which is cheaper than building them by hand as Family Tree did |
-| Charts | shadcn's chart component (Recharts) | Matches the UI kit; decided in step 9 against hand-made SVG ([§15](#15-open-questions)) |
+| Charts | Hand-made SVG (`src/components/charts/`) | Two small components cover every chart, with no library to load; decided in step 9 ([§15](#15-open-questions)) |
 | Sign-in | Better Auth, Google only; OAuth proxy plugin for previews | Proven in Family Tree, and phone OTP can be added later with its phone-number plugin |
 | Database | MongoDB Atlas M0 (the existing cluster, AWS Mumbai `ap-south-1`), official `mongodb` driver, transactions | Free, and already set up |
 | Validation | zod, shared by forms and server actions | |
@@ -213,7 +213,7 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
   - Check-out sets `endDate` and shows the final settlement: dues, deposit held, refund or adjustment.
 - **F8. Meals:** a tenant taps a meal to skip it, sets "Away from X to Y", or flips "Pause meals" (the old Meal status switch). Admins do the same for anyone, at any time. The Meals page and the Kitchen link update on their next load.
 - **F9. Record a payment:** amount (defaults to the dues), method, date and reference. A receipt number is issued in the same transaction, with Print and Share on WhatsApp.
-- **F10. Reports:** the old two charts, Room Allocation Trend (allocated and vacant beds) and Meal Preference Trend (total, Veg and Non-Veg at each meal), now calculated for any range, plus collections per month. Ranges are 30 or 90 days, or 12 months for money.
+- **F10. Reports:** the old two charts, Room Allocation Trend (beds filled against the beds you have) and Meal Preference Trend (each meal, and Veg against Non-Veg), now calculated for any range, plus collections per month. Ranges are 30 or 90 days (`/reports`, `/reports/90`), and 12 months for money.
 - **F11. Deploy:** a push to a branch builds a preview against `pg_mgmt_preview`; `main` deploys production.
 - **F12. Nightly backup:** GitHub Actions dumps the production database, encrypts it and trial-restores it.
 
@@ -294,6 +294,6 @@ Each is settled in the step named, then recorded here and in FEATURES.md Decisio
 3. **Settled 2026-12-10 (owner confirmed the default):** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
 4. **Settled 2026-12-10 (owner confirmed the default):** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).
 5. **Settled 2026-12-10 (owner confirmed the default):** a food-plan change applies from the first day whose breakfast is still open. Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
-6. **Step 9:** shadcn charts (Recharts) or hand-made SVG.
+6. **Settled 2026-12-10:** hand-made SVG charts (`src/components/charts/`), no chart library. Four charts need only a line and a bar chart. Drawing them at the container's measured width keeps text readable on a phone, and saves about 100 KB of Recharts on every Reports visit. Each has a hover tooltip and a "Show as a table" view, and uses the `--chart-1..3` tokens (validated for colour blindness in both themes).
 7. **Later:** phone OTP sign-in. It needs a paid SMS provider ([IDEAS.md](IDEAS.md)).
 8. **Settled 2026-12-10:** in step 3, the old app's collections in `pg_mgmt` (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`) are dropped and the old Render backend is switched off. It's unused and its data is test-only. The old code stays in the repo until step 12.

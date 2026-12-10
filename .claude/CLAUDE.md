@@ -96,6 +96,11 @@ npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines l
   - **Code:** money is in `src/server/repositories/money.ts`. Pages are `/pg/<pg>/money` (Dues, Payments) and `/receipts/<id>`, plus the money card on the tenant page and Rent on `/me`. Rent rules are set in Settings.
   - **Shared pieces:** dialogs and buttons are in `src/components/money/` (`RecordPaymentDialog` and `AddChargeDialog`, which take a fixed `tenantId` or a tenant picker, plus `VoidButton`, `PayWithUpi` and `LedgerList`).
 
+- **Step 9 (2026-12-10):**
+  - **Charts:** hand-made SVG in `src/components/charts/` (`LineChart`, `BarChart`, `ChartTable`, `useWidth`, `niceTicks`). No chart library. Series colours are `var(--chart-1..3)` (one series uses `var(--primary)`). A server page can't pass a `format` function to them, so wrap the chart in a small client component (`reports/money-axis.tsx`).
+  - **Code:** report data is in `src/server/repositories/reports.ts`. Pages are `/pg/<pg>` (Today) and `/pg/<pg>/reports[/90]` (`[[...range]]`: a Next.js page file can't have extra exports).
+  - **Phones:** give a chart's figure and wrapper `min-w-0` and `w-full`, or the page widens.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview
