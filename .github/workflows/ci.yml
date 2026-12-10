@@ -15,6 +15,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Atlas connection string for the CI database user (repo Settings → Secrets → Actions).
+      # Database tests and e2e tests each create and remove their own pg_mgmt_test_* database;
+      # without the secret, the tests that need a database are skipped.
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
     steps:
       - uses: actions/checkout@v5
 
@@ -27,6 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:db
+        if: env.MONGODB_URI != ''
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

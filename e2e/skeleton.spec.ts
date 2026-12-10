@@ -19,8 +19,9 @@ test("the health check answers ok", async ({ request }) => {
   expect(await response.json()).toEqual({ status: "ok" });
 });
 
+// A public path: signed-out visits to other unknown paths go to sign-in first (src/proxy.ts).
 test("an unknown page shows the not-found page", async ({ page }) => {
-  const response = await page.goto("/no-such-page");
+  const response = await page.goto("/dev/no-such-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Go to the home page" }).click();
