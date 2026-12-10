@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { UserAvatar } from "@/components/shell/account-menu";
 import { NoAccess } from "@/components/shell/no-access";
 import { SimpleHeader } from "@/components/shell/simple-header";
-import { Badge } from "@/components/ui/badge";
 import { DateText, EmptyState, FoodMark, Money } from "@/components/ui/blocks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,12 +52,12 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SimpleHeader user={user} />
-      <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 pb-16">
+      <main className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 px-4 py-8 pb-16">
         <div className="flex items-center gap-4">
           <UserAvatar user={user} className="size-14 text-base" />
-          <div className="grid gap-1">
+          <div className="grid min-w-0 gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">{tenant.name}</h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground wrap-anywhere">
               {pg.name} · {user.email}
             </p>
           </div>
@@ -111,8 +110,8 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
         <Card>
           <CardHeader>
             <CardTitle>My details</CardTitle>
-            <CardDescription className="flex items-center gap-2">
-              Food now: <FoodMark plan={foodPlanOn(tenant, day)} label /> <Badge variant="muted">changes apply from the next open breakfast</Badge>
+            <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              Food now: <FoodMark plan={foodPlanOn(tenant, day)} label /> <span className="basis-full">A change applies from the next breakfast that is still open.</span>
             </CardDescription>
           </CardHeader>
           <CardContent>

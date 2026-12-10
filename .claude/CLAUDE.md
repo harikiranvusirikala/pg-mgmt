@@ -38,6 +38,7 @@ npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines l
 npm run test:db             # database tests against Atlas (throwaway pg_mgmt_test_* databases)
 npm run test:smoke          # the live site, signed out (SMOKE_URL to point elsewhere)
 npm run seed                # the demo PG into pg_mgmt_dev (sign in locally first)
+npm run screenshots         # the README pictures (docs/screenshots/), from the demo PG; or `screenshots` in .e2e-focus
 npm run backup / restore    # see BUILD_PLAN step 11 notes
 ```
 
@@ -122,5 +123,7 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
 - **Paid at check-in (owner request, 2026-12-10):** `checkInAction` records one payment for the ticked items (`firstRentDue` in `src/domain/rent.ts`). Optional fields say "(optional)" in their label. Don't use example numbers as placeholders, because they read as entered values.
 
 - **Delete a tenant (owner request, 2026-12-10):** `deleteTenant` (one transaction over every collection with a `tenantId`) and `DeleteTenantButton` in `tenants/forms.tsx`. A new collection holding a `tenantId` must be added to `deleteTenant` and to its database test.
+
+- **README screenshots (owner request, 2026-12-10):** `e2e/screenshots.spec.ts` skips itself unless `E2E_SCREENSHOTS=1` or a focused run lists it. Retake them after a visible change to a pictured page.
 
 The old Angular + Spring Boot app was removed in step 12 (2026-12-10). Its code is on the `legacy-angular-spring` branch.

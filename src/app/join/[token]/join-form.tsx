@@ -31,7 +31,7 @@ export function JoinForm({ token, defaultName, email }: { token: string; default
           ))}
         </RadioGroup>
       </fieldset>
-      <p className="text-xs text-muted-foreground">Signed in as {email}.</p>
+      <p className="text-xs text-muted-foreground wrap-anywhere">Signed in as {email}.</p>
       <FormMessage state={state} />
       <SubmitButton pending={pending} pendingText="Joining…">
         Join

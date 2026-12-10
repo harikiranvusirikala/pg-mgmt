@@ -117,7 +117,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
-            <CardDescription>{tenant.email ? `Signs in as ${tenant.email}` : "No Gmail: they can't sign in yet"}</CardDescription>
+            <CardDescription className="wrap-anywhere">{tenant.email ? `Signs in as ${tenant.email}` : "No Gmail: they can't sign in yet"}</CardDescription>
           </CardHeader>
           <CardContent>
             <TenantEditForm pgId={pgId} tenantId={tenantId} defaults={{ name: tenant.name, phone: tenant.phone, email: tenant.email, foodPlan: foodPlanOn(tenant, day) }} />

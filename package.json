@@ -21,6 +21,7 @@
     "seed": "node --import tsx --env-file-if-exists=.env.local scripts/seed.mts",
     "icons": "node --import tsx scripts/app-icons.mts",
     "test:e2e:focus": "E2E_FOCUS=1 playwright test",
+    "screenshots": "E2E_SCREENSHOTS=1 playwright test screenshots",
     "test:smoke": "playwright test --config playwright.smoke.config.ts",
     "backup": "node --import tsx --env-file-if-exists=.env.local scripts/backup.mts",
     "restore": "node --import tsx --env-file-if-exists=.env.local scripts/restore.mts"

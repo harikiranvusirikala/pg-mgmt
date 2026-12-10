@@ -4,6 +4,42 @@ Run a paying-guest accommodation from your phone: rooms and beds, tenants who jo
 
 **Live:** https://pg-manage-easy.vercel.app
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-today-dark.png">
+  <img src="docs/screenshots/desktop-today.png" alt="The Today page on a computer: beds filled, tonight's dinner count, dues, people waiting for a room, today's meals with Veg and Non-Veg counts, and who is leaving soon." width="100%">
+</picture>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/phone-today.png" alt="Today on a phone" width="200"></td>
+    <td><img src="docs/screenshots/phone-rooms.png" alt="Rooms by floor, with beds filled and who is in each room" width="200"></td>
+    <td><img src="docs/screenshots/phone-tenants.png" alt="Tenants: current, waiting and past, with who has paid" width="200"></td>
+    <td><img src="docs/screenshots/phone-money.png" alt="Money: what is owed, collected this month and overdue" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">Today</td>
+    <td align="center">Rooms by floor</td>
+    <td align="center">Tenants</td>
+    <td align="center">Money</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/phone-meals.png" alt="Meals: breakfast, lunch and dinner counts for today and tomorrow" width="200"></td>
+    <td><img src="docs/screenshots/phone-kitchen.png" alt="The cook's Kitchen link: counts only, no names" width="200"></td>
+    <td><img src="docs/screenshots/phone-tenant.png" alt="A tenant's own page: their room, rent owed, the PG's UPI QR and their receipts" width="200"></td>
+    <td><img src="docs/screenshots/phone-today-dark.png" alt="Today in the Night theme" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">Meals</td>
+    <td align="center">The cook's Kitchen link</td>
+    <td align="center">A tenant's own page</td>
+    <td align="center">Night theme</td>
+  </tr>
+</table>
+
+<img src="docs/screenshots/desktop-reports.png" alt="Reports over 90 days: average occupancy, meals a day, money collected in 12 months, and a chart of beds filled against beds available." width="100%">
+
+The pictures show the demo PG (invented people) and are made by `npm run screenshots`.
+
 ## What it does
 
 - **Several PGs per Google account.** The owner invites admins (a manager, a partner) and can hand over ownership. Each PG's data is seen only by its staff, and each tenant sees only their own stay.
@@ -43,6 +79,7 @@ npm test                 # unit tests
 npm run test:db          # database tests, each in a throwaway pg_mgmt_test_* database
 npm run test:e2e         # Playwright on a production build, on a computer and a phone, with WCAG 2.1 AA checks
 npm run test:smoke       # the live site, signed out
+npm run screenshots      # retakes the pictures above (needs MONGODB_URI)
 ```
 
 GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`, with its own MongoDB), a smoke test after each production deployment, and a nightly encrypted backup with a trial restore.
