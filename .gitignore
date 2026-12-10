@@ -1,11 +1,38 @@
+# --- New app (Next.js) ---
+/node_modules
+/.next/
+/out/
+/coverage
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# env files; the template is safe to commit
+.env*
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Owner's notes (one holds an old OAuth client secret): never committed
+*.rtf
+
+# Parallel Claude Code sessions' worktrees
+.claude/worktrees/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# --- Old app (Angular + Spring Boot), removed in build step 12 ---
 HELP.md
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -14,27 +41,10 @@ build/
 .springBeans
 .sts4-cache
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
 *.ipr
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
 /dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
 .vscode/
-
-# System files
-.DS_Store

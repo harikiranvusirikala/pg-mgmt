@@ -1,5 +1,7 @@
 # PG Manager 🏠
 
+> **Being rewritten (December 2026)** as one Next.js app on Vercel, with several PGs per account, rent and payment tracking, and a daily meal count for the cook. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) for progress and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design. The Angular + Spring Boot app described below is kept on the `legacy-angular-spring` branch, and its folders stay in `main` until the rewrite is complete.
+
 **A comprehensive web-based management system for Paying Guest accommodations**
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge&logo=render)](https://pgmanager.onrender.com)

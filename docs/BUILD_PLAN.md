@@ -9,7 +9,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | Step | What | Status |
 |---|---|---|
 | 0 | Prerequisites | In progress. Done 2026-12-10: sandbox allowlist and npm mirror; the existing Atlas cluster chosen (database `pg_mgmt`); the old notes (`.rtf`) copied outside the repo. Cluster region AWS Mumbai (`ap-south-1`), so functions run in `bom1`. Left: new database users, Vercel account |
-| 1 | Project skeleton and auto-deploy | Not started |
+| 1 | Project skeleton and auto-deploy | Built 2026-12-10 on `main` (lint, typecheck, 6 unit and 6 e2e tests pass). Waiting for the owner: push, Vercel project. See the step 1 notes |
 | 2 | The look: design system, themes and app shell | Not started |
 | 3 | Database and Google sign-in (F1) | Not started |
 | 4 | PGs, roles and admins (F2, F3, §8) | Not started |
@@ -24,8 +24,8 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 
 ## How we work
 
-- **One step at a time.** Before a step starts, its section here is expanded into a full plan with its open questions and agreed with the owner. At the end of the step: all tests run, the owner gets a short "try this" list, and after their OK the step is committed to a `step-N-<name>` branch.
-- **Pushing:** if the sandbox blocks github.com (as on the Family Tree project), the owner pushes the branch. CI runs, Vercel builds a preview against `pg_mgmt_preview`, and the owner checks it and merges to `main`, which deploys production.
+- **Updated 2026-12-10 (owner):** all work goes on `main` (the old app is kept on the `legacy-angular-spring` branch), committed after every coherent set of changes with all checks passing. The plan is completed in as few stops as possible without lowering quality: work stops only for what needs the owner (accounts, secrets, dashboard settings, the step 2 design approval, questions only they can answer), batched together. The owner pushes to GitHub; Vercel deploys `main` to production.
+- Each step's section below is expanded (and its open questions settled) before it's built, and its notes record deviations and bugs found.
 - **Bugs the owner finds** get a test that reproduces them, checked to fail without the fix.
 - **Design changes:** when a step settles a question, ARCHITECTURE.md (the section and §15), FEATURES.md Decisions, `.claude/CLAUDE.md` and the Progress table are updated in that step's commit.
 - **Owner requests outside the plan** get a short section after the step they follow, and a Progress row marked `–`.
@@ -121,6 +121,12 @@ Expanded 2026-12-10 for the owner's OK. It follows Family Tree's step 1, read fr
   - Vercel → the deployment → Functions shows region `bom1`.
 - **Done when:** a push to `main` updates production at `https://pg-manager.vercel.app` (or the chosen name), and a branch push gets its own preview URL.
 - **Not in this step:** design tokens, shadcn/ui and the theme (step 2); database, sign-in and `test:db` (step 3).
+- **Step 1 notes (2026-12-10):**
+  - `create-next-app` 16.5.1 picked `eslint ^10`, but its plugins still declare ESLint ≤9 and npm overrode their peer ranges with warnings. Pinned `^9`, as on Family Tree; the install is clean.
+  - A stray `pnpm-lock.yaml` in the owner's home folder made Next.js guess the wrong root, so `next.config.ts` sets `turbopack.root` and `outputFileTracingRoot`.
+  - `export const dynamic` isn't allowed with Cache Components. `/api/health` calls `connection()` to run per request.
+  - The first `npm run test:e2e` hit "Operation not permitted" binding a port (the command wasn't the exact allowlisted text); run exactly as written, it passed.
+  - The owner had already committed Family Tree's `package.json`, lockfile and `vercel.json` to `main` to prepare Vercel. They're replaced with this app's own, and `legacy-angular-spring` points at the last old-app commit (`c1a6937`).
 
 ## Step 2: The look: design system, themes and app shell
 

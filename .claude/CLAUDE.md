@@ -2,11 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Start here: a rewrite is planned
+@../AGENTS.md
+
+## Start here: the rewrite
 
 The app is being rewritten as one Next.js app on Vercel (decided 2026-12-10). Read these before changing anything:
 
-- [docs/BUILD_PLAN.md](../docs/BUILD_PLAN.md): the steps and their Progress table. Expand a step's section and agree it with the owner before building it, build one step at a time, and stop for the owner's OK at the end of each.
+- [docs/BUILD_PLAN.md](../docs/BUILD_PLAN.md): the steps and their Progress table.
 - [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): the blueprint (data model §5, money §6, meals §7, permissions §8, flows §9, environments §12, open questions §15).
 - [docs/FEATURES.md](../docs/FEATURES.md): the owner's requirements, the **parity table** (every feature of the old app must survive the rewrite), and the agreed decisions.
 - [docs/IDEAS.md](../docs/IDEAS.md): candidate features, none agreed.
@@ -14,6 +16,39 @@ The app is being rewritten as one Next.js app on Vercel (decided 2026-12-10). Re
 The parallel project `~/GitHub/Family Tree with AI` uses the same stack and is the reference for patterns: Better Auth, permissions, security headers, the theme script, Tag Manager, backups and tests. Read its code rather than guessing. Its design is not to be copied.
 
 The new app uses the existing Atlas cluster: `pg_mgmt` (production), `pg_mgmt_preview` and `pg_mgmt_dev`. Never commit the `.rtf` notes at the repo root (`mgmt notes.rtf` holds the old OAuth client secret) or the uncommitted `application.properties` (real credentials).
+
+## Working agreement with the owner (2026-12-10)
+
+- **Work on `main` only.** The old app is preserved on the branch `legacy-angular-spring`. Commit after every coherent set of changes, with all checks passing. Stage explicit paths: never `git add -A` or `git add .` (the credential files above are modified but must stay uncommitted).
+- **Get through the plan in as few stops as possible, without lowering quality.** Stop only when something needs the owner: an account, a secret, a dashboard setting, a design approval (step 2's look), or a question only they can answer. Batch those requests together.
+- **Pushing:** the owner pushes to GitHub, unless they ask otherwise.
+- When a step settles a design question, update ARCHITECTURE.md (the section and §15), FEATURES.md Decisions, this file and the BUILD_PLAN Progress table in the same commit.
+
+## Commands (new app)
+
+```
+npm run dev                 # http://localhost:3000
+npm run lint
+npm run typecheck           # next typegen && tsc --noEmit
+npm test                    # Vitest, unit tests (src/**/*.test.ts(x), test/**)
+npx vitest run src/server/security-headers.test.ts    # one file
+npm run build
+npm run test:e2e            # Playwright on a production build (port 3100), desktop and phone projects
+npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one project
+```
+
+- **Sandbox:** commands that open ports or reach MongoDB are allowlisted as `exact_match` and must be run exactly as written, with no `cd`, pipes or extra flags: `npm run build`, `npm run test:e2e`, `npm run test:db`, `npm run db:ping`, `npm run db:setup`, `npm run seed`, `npm run dev`. Even `next build` opens a local port (Turbopack's CSS step).
+- `eslint` is pinned to `^9`: `eslint-config-next`'s plugins don't declare ESLint 10 yet, and `^10` made npm override their peer ranges.
+
+## New app: as built
+
+- **Step 1 (2026-12-10):**
+  - Next.js 16.5 (App Router, Cache Components, Partial Prefetching, Turbopack), React 19.3, Tailwind 4.
+  - `next.config.ts` pins `turbopack.root` and `outputFileTracingRoot` to this folder, because a stray `pnpm-lock.yaml` in the owner's home folder confused root detection.
+  - Security headers are in `src/server/security-headers.ts`. A new origin (scripts, images, connections) must be added there, with its unit test. Every e2e test fails on a CSP violation (`e2e/fixtures.ts`).
+  - `/api/health` calls `connection()` so it runs per request. Under Cache Components a route without request-time data is prerendered at build time, and `export const dynamic` isn't allowed.
+  - The old apps (`pg-mgmt-frontend/`, `pg-mgmt-backend/`) are excluded from `tsconfig.json`, ESLint and Vitest until step 12.
+  - System fonts only: `next/font/google` is blocked on the owner's machine.
 
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
