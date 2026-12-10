@@ -1,12 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
-/** A link token (Join and Kitchen links, §7): 32 random bytes. Only its hash is stored. */
+/** A link token (Join and Kitchen links, §7): 32 random bytes, unguessable. */
 export function newLinkToken(): string {
   return randomBytes(32).toString("base64url");
-}
-
-export function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
 }
 
 /** Whether a string could be a link token, checked before it reaches a query. */

@@ -88,13 +88,13 @@ export async function updateMealCutoffs(db: Db, pgId: string, cutoffs: MealCutof
   await collections(db).pgs.updateOne({ _id: toObjectId(pgId) }, { $set: { mealCutoffs: cutoffs } });
 }
 
-/** Sets (or replaces) a link's token hash: the old link stops working at once. */
-export async function setLinkToken(db: Db, pgId: string, link: "join" | "kitchen", tokenHash: string): Promise<void> {
-  await collections(db).pgs.updateOne({ _id: toObjectId(pgId) }, { $set: { [link === "join" ? "joinTokenHash" : "kitchenTokenHash"]: tokenHash } });
+/** Sets (or replaces) a link's token: the old link stops working at once. */
+export async function setLinkToken(db: Db, pgId: string, link: "join" | "kitchen", token: string): Promise<void> {
+  await collections(db).pgs.updateOne({ _id: toObjectId(pgId) }, { $set: { [link === "join" ? "joinToken" : "kitchenToken"]: token } });
 }
 
-export async function pgByLinkToken(db: Db, link: "join" | "kitchen", tokenHash: string): Promise<PgDoc | null> {
-  return collections(db).pgs.findOne({ [link === "join" ? "joinTokenHash" : "kitchenTokenHash"]: tokenHash, deletedAt: { $exists: false } });
+export async function pgByLinkToken(db: Db, link: "join" | "kitchen", token: string): Promise<PgDoc | null> {
+  return collections(db).pgs.findOne({ [link === "join" ? "joinToken" : "kitchenToken"]: token, deletedAt: { $exists: false } });
 }
 
 /** The Owner hands the PG to an admin and becomes an admin themselves, in one transaction. */

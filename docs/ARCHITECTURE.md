@@ -118,7 +118,7 @@ All collections except Better Auth's carry `pgId`, and every repository function
 | Collection | Fields (main ones) | Notes |
 |---|---|---|
 | `users`, `sessions`, `accounts`, `verifications` | Better Auth's | TTL indexes on `expiresAt` |
-| `pgs` | `name`, `address?`, `timeZone` (`Asia/Kolkata`), `rentRules` {`mode`: `fixedDay` \| `joiningDate`, `dueDay` 1–28, `graceDays`}, `mealCutoffs` {breakfast, lunch, dinner: {`dayOffset`, `time`}}, `upi` {`id`, `payeeName`}?, `joinTokenHash?`, `kitchenTokenHash?`, `receiptCounter`, `createdAt`, `deletedAt?` | Two links, each replaceable: the tenants' Join link and the cook's Kitchen link |
+| `pgs` | `name`, `address?`, `timeZone` (`Asia/Kolkata`), `rentRules` {`mode`: `fixedDay` \| `joiningDate`, `dueDay` 1–28, `graceDays`}, `mealCutoffs` {breakfast, lunch, dinner: {`dayOffset`, `time`}}, `upi` {`id`, `payeeName`}?, `joinToken?`, `kitchenToken?`, `receiptCounter`, `createdAt`, `deletedAt?` | Two links, each replaceable: the tenants' Join link and the cook's Kitchen link |
 | `memberships` | `pgId`, `userId`, `role`: `owner` \| `admin` | Staff only. Unique (`pgId`, `userId`); exactly one owner per PG |
 | `invites` | `pgId`, `email` (normalised), `role`: `admin`, `invitedBy`, `expiresAt` | An admin invite, matched to the email at sign-in |
 | `rooms` | `pgId`, `roomNo` (letters, digits, hyphens), `floor`, `capacity` (beds, at least 1), `defaultRent?`, `comments?`, `archivedAt?` | Unique (`pgId`, `roomNo`) among unarchived rooms |
@@ -167,7 +167,7 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 - **`mealCounts(date)`** returns, for each meal, Veg, Non-Veg and total, plus whether its cut-off has passed (final) or not (may still change).
 - **The Kitchen link** `/k/<token>` shows today's and tomorrow's counts. It shows no names, phone numbers or money.
   - It needs no sign-in, carries `noindex`, and never loads Tag Manager.
-  - The token is 32 random bytes; only its SHA-256 hash is stored. "Make a new link" replaces it, and the old link stops working at once. The Join link works the same way.
+  - The token is 32 random bytes. It's stored (decided in step 6) so admins can show or print the link again; neither link grants much (the Join link only puts someone in "waiting for a room", the Kitchen link shows counts). "Make a new link" replaces it, and the old link stops working at once. The Join link works the same way.
   - The page refreshes itself every minute.
 - **History** (the old app's meal-count charts) is the same function run over past dates. The old 05:00, 11:00 and 18:00 snapshot jobs aren't needed.
 

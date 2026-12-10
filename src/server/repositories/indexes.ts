@@ -16,8 +16,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
   await c.invites.createIndex({ pgId: 1, emailKey: 1 }, { name: "pg_email", unique: true });
   await c.invites.createIndex({ emailKey: 1 }, { name: "email" });
   await c.invites.createIndex({ expiresAt: 1 }, { name: "ttl_expiresAt", expireAfterSeconds: 0 });
-  await c.pgs.createIndex({ joinTokenHash: 1 }, { name: "join_token", unique: true, partialFilterExpression: { joinTokenHash: { $type: "string" } } });
-  await c.pgs.createIndex({ kitchenTokenHash: 1 }, { name: "kitchen_token", unique: true, partialFilterExpression: { kitchenTokenHash: { $type: "string" } } });
+  await c.pgs.createIndex({ joinToken: 1 }, { name: "join_token", unique: true, partialFilterExpression: { joinToken: { $type: "string" } } });
+  await c.pgs.createIndex({ kitchenToken: 1 }, { name: "kitchen_token", unique: true, partialFilterExpression: { kitchenToken: { $type: "string" } } });
   await c.rooms.createIndex({ pgId: 1, roomNo: 1 }, { name: "pg_roomNo", unique: true, partialFilterExpression: { archived: false } });
   await c.tenants.createIndex({ pgId: 1, emailKey: 1 }, { name: "pg_email", unique: true, partialFilterExpression: { emailKey: { $type: "string" } } });
   await c.tenants.createIndex({ emailKey: 1 }, { name: "email", partialFilterExpression: { emailKey: { $type: "string" } } });

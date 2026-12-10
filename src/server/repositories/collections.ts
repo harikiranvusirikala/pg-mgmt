@@ -22,8 +22,9 @@ export interface PgDoc {
   upi?: { id: string; payeeName: string };
   receiptCode: string;
   receiptCounter: number;
-  joinTokenHash?: string;
-  kitchenTokenHash?: string;
+  /** The Join and Kitchen links' tokens (§7). Stored, so admins can show a link again; a new token retires the old link. */
+  joinToken?: string;
+  kitchenToken?: string;
   createdAt: Date;
   createdBy: ObjectId;
   deletedAt?: Date;
@@ -61,6 +62,8 @@ export interface RoomDoc {
   /** Always present: MongoDB's partial indexes can't test for a missing field (`$exists: false`). */
   archived: boolean;
   archivedOn?: IsoDate;
+  /** Written by check-ins and moves inside their transaction, so two of them for the last bed conflict. */
+  touchedAt?: Date;
   createdAt: Date;
 }
 
