@@ -3,7 +3,7 @@ import { addRoomsViaUi, createPgViaUi } from "./helpers";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
 
-test("a tenant joins by link, is checked in, gives notice, moves room and checks out", async ({ browser, page, signIn }) => {
+test("a tenant joins by link, is checked in, gives notice, moves room and checks out", async ({ openPage, page, signIn }) => {
   await signIn(page, "Owner Om");
   const pgUrl = await createPgViaUi(page, "Om Residency");
   await addRoomsViaUi(page, pgUrl, "5", "501", 1, "6500");
@@ -18,8 +18,7 @@ test("a tenant joins by link, is checked in, gives notice, moves room and checks
   const joinUrl = new URL(await linkBox.inputValue()).pathname;
 
   // The tenant opens it signed out, signs in, and joins.
-  const tenantContext = await browser.newContext();
-  const tenantPage = await tenantContext.newPage();
+  const tenantPage = await openPage();
   await tenantPage.goto(joinUrl);
   await expect(tenantPage.getByRole("heading", { name: "Join Om Residency" })).toBeVisible();
   await expect(tenantPage.getByRole("button", { name: "Continue with Google" })).toBeVisible();
@@ -77,7 +76,6 @@ test("a tenant joins by link, is checked in, gives notice, moves room and checks
   const out = page.getByRole("form", { name: "Check out Tara Singh" });
   await out.getByRole("button", { name: "Check out" }).click();
   await expect(page.getByText("Checked out.")).toBeVisible();
-  await tenantContext.close();
 });
 
 test("add a tenant without a Gmail, check them in, and full rooms can't be chosen", async ({ page, signIn }) => {

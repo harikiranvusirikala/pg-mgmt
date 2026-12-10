@@ -1,14 +1,57 @@
-import { UtensilsIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui/blocks";
+import { MealCounts } from "@/components/meals/meal-counts";
+import { DateText, PageHeader } from "@/components/ui/blocks";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { addDays, today } from "@/domain/dates";
+import { absenceCovers, foodPlanOn, mealCounts } from "@/domain/meals";
+import { stayCovers } from "@/domain/stays";
+import { MEALS } from "@/domain/types";
+import { mealFacts } from "@/server/repositories/meals";
 import { staffPage } from "../staff-page";
+import { KitchenLinkCard, MealBoard, type MealRow } from "./meal-board";
 
 export const metadata: Metadata = { title: "Meals" };
 
-/** Placeholder until build step 7, so the navigation never links to a missing page. */
-export default staffPage(() => (
-  <div className="grid gap-6">
-    <PageHeader title="Meals" />
-    <EmptyState icon={UtensilsIcon} title="Coming soon" description="Today's meal counts, skips and the Kitchen link for the cook arrive in the next update." />
-  </div>
-));
+/** Today's and tomorrow's counts, who eats which meal, and the Kitchen link (§7, F8). */
+export default staffPage(async ({ db, pgId, pg }) => {
+  const now = new Date();
+  const day = today(now);
+  const tomorrow = addDays(day, 1);
+  const facts = await mealFacts(db, pgId, day, tomorrow);
+  const rowsFor = (date: string): MealRow[] =>
+    facts.tenants
+      .filter((t) => facts.stays.some((s) => s.tenantId === t.id && stayCovers(s, date)))
+      .map((t) => {
+        const away = facts.absences.find((a) => a.tenantId === t.id && absenceCovers(a, date));
+        return {
+          tenantId: t.id,
+          name: t.name,
+          plan: foodPlanOn(t, date),
+          away: away ? (away.to ? ("away" as const) : ("paused" as const)) : null,
+          skipped: MEALS.filter((meal) => facts.skips.some((s) => s.tenantId === t.id && s.date === date && s.meal === meal)),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <div className="grid gap-6">
+      <PageHeader title="Meals" description="Tenants eat unless they skip. You can change anyone's meals at any time." />
+      <div className="grid gap-6 lg:grid-cols-2">
+        {[day, tomorrow].map((date) => (
+          <Card key={date}>
+            <CardHeader>
+              <CardTitle>{date === day ? "Today" : "Tomorrow"}</CardTitle>
+              <CardDescription>
+                <DateText date={date} weekday />
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MealCounts date={date} counts={mealCounts(facts, date)} cutoffs={pg.mealCutoffs} now={now} />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <MealBoard pgId={pgId} days={[{ date: day, label: "Today", rows: rowsFor(day) }, { date: tomorrow, label: "Tomorrow", rows: rowsFor(tomorrow) }]} />
+      <KitchenLinkCard pgId={pgId} token={pg.kitchenToken} />
+    </div>
+  );
+}, "manageMeals");

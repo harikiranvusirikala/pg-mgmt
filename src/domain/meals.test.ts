@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutoffMoment, eaters, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, mealCounts, tenantCanChange, type MealFacts } from "./meals";
+import { cutoffLabel, cutoffMoment, formatTime, eaters, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, mealCounts, tenantCanChange, type MealFacts } from "./meals";
 import { DEFAULT_CUTOFFS, type StayFacts, type TenantFacts } from "./types";
 
 const ist = (local: string) => new Date(`${local}+05:30`);
@@ -85,5 +85,16 @@ describe("meal counts", () => {
     expect(eaters(facts, "2026-12-11", "lunch").map((e) => e.tenant.id)).toContain("nv1");
     expect(eaters(facts, "2027-03-01", "lunch").map((e) => e.tenant.id)).not.toContain("nv1");
     expect(eaters(facts, "2026-12-11", "lunch").map((e) => e.tenant.id)).toContain("nv2"); // back from a dated absence
+  });
+});
+
+describe("cut-off labels", () => {
+  it("say when choices close", () => {
+    expect(formatTime("16:00")).toBe("4:00 PM");
+    expect(formatTime("09:30")).toBe("9:30 AM");
+    expect(formatTime("00:15")).toBe("12:15 AM");
+    expect(formatTime("12:00")).toBe("12:00 PM");
+    expect(cutoffLabel("breakfast", DEFAULT_CUTOFFS)).toBe("10:00 PM the day before");
+    expect(cutoffLabel("dinner", DEFAULT_CUTOFFS)).toBe("4:00 PM");
   });
 });

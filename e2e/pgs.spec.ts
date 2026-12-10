@@ -2,7 +2,8 @@ import { expect, hasDatabase, test } from "./fixtures";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
 
-test("create a PG, invite an admin who accepts, transfer ownership, then delete it", async ({ browser, page, signIn }) => {
+test("create a PG, invite an admin who accepts, transfer ownership, then delete it", async ({ openPage, page, signIn }) => {
+  test.setTimeout(120_000); // two people and a dozen saves against the remote cluster, with other tests running
   const owner = await signIn(page, "Owner Uma");
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Create a PG" }).first().click();
@@ -21,8 +22,7 @@ test("create a PG, invite an admin who accepts, transfer ownership, then delete 
   await expect(page.getByRole("status")).toContainText(`Invited ${adminEmail}`);
   await expect(page.getByRole("list", { name: "Invites waiting" })).toContainText(adminEmail);
 
-  const adminContext = await browser.newContext();
-  const adminPage = await adminContext.newPage();
+  const adminPage = await openPage();
   await signIn(adminPage, "Admin Arjun", { email: adminEmail });
   await adminPage.goto("/dashboard");
   await adminPage.getByRole("button", { name: "Accept the invite to Uma Residency" }).click();
@@ -51,10 +51,9 @@ test("create a PG, invite an admin who accepts, transfer ownership, then delete 
   await page.goto(pgUrl);
   await expect(page.getByText("You don't have access to this PG")).toBeVisible();
   expect(owner.name).toBe("Owner Uma");
-  await adminContext.close();
 });
 
-test("a stranger sees the same no-access page for someone else's PG and for none", async ({ page, signIn, browser }) => {
+test("a stranger sees the same no-access page for someone else's PG and for none", async ({ page, signIn, openPage }) => {
   await signIn(page, "Owner Vik");
   await page.goto("/dashboard?create=1");
   await page.getByLabel("PG name").fill("Vik House");
@@ -62,14 +61,12 @@ test("a stranger sees the same no-access page for someone else's PG and for none
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
   const pgUrl = new URL(page.url()).pathname;
 
-  const other = await browser.newContext();
-  const strangerPage = await other.newPage();
+  const strangerPage = await openPage();
   await signIn(strangerPage, "Stranger Sam");
   for (const url of [pgUrl, `${pgUrl}/settings`, "/pg/0123456789abcdef01234567", "/pg/not-an-id"]) {
     await strangerPage.goto(url);
     await expect(strangerPage.getByText("You don't have access to this PG")).toBeVisible();
   }
-  await other.close();
 });
 
 test("settings: rename the PG and add a UPI ID", async ({ page, signIn }) => {

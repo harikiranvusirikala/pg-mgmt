@@ -34,7 +34,7 @@ npm test                    # Vitest, unit tests (src/**/*.test.ts(x), test/**)
 npx vitest run src/server/security-headers.test.ts    # one file
 npm run build
 npm run test:e2e            # Playwright on a production build (port 3100), desktop and phone projects
-npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one project
+npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines like `meals` or `meals:phone`); no rebuild if src/ is unchanged
 ```
 
 - **Sandbox:** commands that open ports or reach MongoDB are allowlisted as `exact_match` and must be run exactly as written, with no `cd`, pipes or extra flags: `npm run build`, `npm run test:e2e`, `npm run test:db`, `npm run db:ping`, `npm run db:setup`, `npm run seed`, `npm run dev`. Even `next build` opens a local port (Turbopack's CSS step).
@@ -86,6 +86,11 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
   - **Logic:** stay rules are in `src/domain/stay-ops.ts`. The repositories are `tenants.ts` (`listTenants` gives Current/Waiting/Past, plus `joinPg`, `tenanciesForEmail`) and `stays.ts` (`checkIn`, `moveStay`, `changeStayRent`, `setContinuousStay`, `checkOutStay`).
   - **Pages:** `/pg/<pg>/tenants` with its detail page `[tenantId]`, `/join/<token>` (public) and `/me/<pg>` (`requireTenantSelf`).
   - **Shared pieces:** `staffPage<P>(render(ctx, params))` passes the route's params. `SimpleHeader` heads the dashboard and the tenant's page. `FormState.id` returns a created record's id.
+
+- **Step 7 (2026-12-10):**
+  - **Code:** meals logic is in `src/domain/meals.ts`, with the repository `meals.ts`. Pages are `/pg/<pg>/meals`, `/k/<token>` and the planner on `/me/<pg>`. Cut-offs are set in Settings.
+  - **Phones:** pages must fit a 390 px phone (`e2e/phone-fit.spec.ts`). Give grids holding long text `grid-cols-1` (or `minmax(0,1fr)` columns).
+  - **Tests:** use `openPage()` for a second person in e2e, never `browser.newContext()`. While fixing, run focused specs, then the full suite once before committing.
 
 Everything below describes the **old app**, which stays in the repo until build step 12.
 

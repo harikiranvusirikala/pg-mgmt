@@ -9,8 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { DateText, EmptyState, FoodMark, Money } from "@/components/ui/blocks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { today } from "@/domain/dates";
-import { foodPlanOn } from "@/domain/meals";
+import { addDays, today } from "@/domain/dates";
+import { absenceCovers, cutoffLabel, foodPlanOn, tenantCanChange } from "@/domain/meals";
+import { MEALS, type MealCutoffs } from "@/domain/types";
+import type { Db } from "mongodb";
+import { absencesFor, mealFacts } from "@/server/repositories/meals";
+import { MealPlanner, type PlannerDay } from "./meal-planner";
 import { rentOn } from "@/domain/rent";
 import { currentStay } from "@/domain/stay-ops";
 import { roomOn } from "@/domain/stays";
@@ -85,6 +89,18 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
           <EmptyState icon={HourglassIcon} title="Waiting for a room" description={`${pg.name} has your details and will give you a room. This page shows it once they do.`} />
         )}
 
+        {stay && foodPlanOn(tenant, day) !== "none" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>My meals</CardTitle>
+              <CardDescription>You eat unless you skip. Tap a meal to skip it, or tap again to eat.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MealPlannerSection pgId={pgId} tenantId={tenant._id.toHexString()} cutoffs={pg.mealCutoffs} db={db} />
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
             <CardTitle>My details</CardTitle>
@@ -99,4 +115,24 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
       </main>
     </div>
   );
+}
+
+async function MealPlannerSection({ pgId, tenantId, cutoffs, db }: { pgId: string; tenantId: string; cutoffs: MealCutoffs; db: Db }) {
+  const now = new Date();
+  const day = today(now);
+  const last = addDays(day, 6);
+  const [facts, absences] = await Promise.all([mealFacts(db, pgId, day, last), absencesFor(db, pgId, tenantId, day)]);
+  const mine = facts.skips.filter((s) => s.tenantId === tenantId);
+  let firstOpen = day;
+  while (!tenantCanChange(firstOpen, "dinner", cutoffs, now)) firstOpen = addDays(firstOpen, 1);
+  const days: PlannerDay[] = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(day, i);
+    return {
+      date,
+      away: absences.some((a) => absenceCovers(a, date)),
+      meals: MEALS.map((meal) => ({ meal, skipped: mine.some((s) => s.date === date && s.meal === meal), open: tenantCanChange(date, meal, cutoffs, now) })),
+    };
+  });
+  const note = `Choices close: breakfast at ${cutoffLabel("breakfast", cutoffs)}, lunch at ${cutoffLabel("lunch", cutoffs)}, dinner at ${cutoffLabel("dinner", cutoffs)}.`;
+  return <MealPlanner pgId={pgId} days={days} absences={absences} paused={absences.some((a) => !a.to)} firstOpenDay={firstOpen} cutoffNote={note} />;
 }

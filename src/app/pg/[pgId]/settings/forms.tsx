@@ -13,6 +13,8 @@ import { FormMessage, type FormState } from "@/components/ui/form-message";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
+import { updateCutoffsAction } from "../meals/actions";
+import { MEALS, MEAL_LABEL, type MealCutoffs } from "@/domain/types";
 import {
   deletePgAction,
   inviteAdminAction,
@@ -229,5 +231,32 @@ export function LeavePg({ pgId, pgName }: { pgId: string; pgName: string }) {
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** When each meal's choices close for tenants (§7). Admins can still change meals after. */
+export function CutoffsForm({ pgId, cutoffs }: { pgId: string; cutoffs: MealCutoffs }) {
+  const { state, pending, formProps } = useActionForm(updateCutoffsAction.bind(null, pgId));
+  return (
+    <form {...formProps} className="grid gap-4" aria-label="Meal cut-offs">
+      {MEALS.map((meal) => (
+        <div key={meal} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]">
+          <span className="col-span-2 text-sm font-medium sm:col-span-1 sm:pb-2">{MEAL_LABEL[meal]}</span>
+          <Field label="Closes at" htmlFor={`${meal}-time`}>
+            <Input id={`${meal}-time`} name={`${meal}-time`} type="time" required defaultValue={cutoffs[meal].time} />
+          </Field>
+          <Field label="On" htmlFor={`${meal}-day`}>
+            <NativeSelect id={`${meal}-day`} name={`${meal}-day`} defaultValue={String(cutoffs[meal].dayOffset)}>
+              <option value="0">the same day</option>
+              <option value="-1">the day before</option>
+            </NativeSelect>
+          </Field>
+        </div>
+      ))}
+      <div className="flex items-center gap-3">
+        <SubmitButton pending={pending}>Save cut-offs</SubmitButton>
+        <FormMessage state={state} />
+      </div>
+    </form>
   );
 }

@@ -130,6 +130,24 @@
 }
 
 @layer base {
+  /* Anything scrolled into view (a focused field, #general, the next form) stays clear of the sticky
+     header and, below lg, the bottom tab bar. */
+  /* Nothing scrolls sideways on a phone. Something briefly wider while a page streams in made phones
+     widen the whole layout (444 px on a 390 px screen) and taps landed in the wrong place. `clip`,
+     unlike `hidden`, keeps the sticky header working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }

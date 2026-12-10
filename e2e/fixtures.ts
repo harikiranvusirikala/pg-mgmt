@@ -23,6 +23,11 @@ interface Fixtures {
    * so the tests check that the policy blocks nothing the app uses.
    */
   policyViolations: string[];
+  /**
+   * Another person's page (a tenant, a second admin, the cook): a new browser context on the same
+   * device as the test's project (a phone run gets a phone), watched for CSP violations, closed at the end.
+   */
+  openPage: () => Promise<Page>;
   /** Signs `page` in as a brand-new user, created directly in this run's database. */
   signIn: (page: Page, name: string, options?: { email?: string; image?: string }) => Promise<TestUser>;
 }
@@ -64,6 +69,19 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   page: async ({ page, policyViolations }, provide) => {
     watchPolicyViolations(page, policyViolations);
     await provide(page);
+  },
+
+  openPage: async ({ browser, policyViolations }, provide, testInfo) => {
+    const contexts: import("@playwright/test").BrowserContext[] = [];
+    const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
+    await provide(async () => {
+      const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
+      contexts.push(context);
+      const page = await context.newPage();
+      watchPolicyViolations(page, policyViolations);
+      return page;
+    });
+    for (const context of contexts) await context.close();
   },
 
   database: [

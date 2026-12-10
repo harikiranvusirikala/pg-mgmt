@@ -19,7 +19,8 @@
     "db:ping": "node --import tsx --env-file-if-exists=.env.local scripts/db-ping.mts",
     "db:setup": "node --import tsx --env-file-if-exists=.env.local scripts/db-setup.mts",
     "seed": "node --import tsx --env-file-if-exists=.env.local scripts/seed.mts",
-    "icons": "node --import tsx scripts/app-icons.mts"
+    "icons": "node --import tsx scripts/app-icons.mts",
+    "test:e2e:focus": "E2E_FOCUS=1 playwright test"
   },
   "dependencies": {
     "better-auth": "^1.7.30",

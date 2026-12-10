@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { canRemoveMember } from "@/domain/roles";
 import { listInvites, listMembers } from "@/server/repositories/members";
 import { staffPage } from "../staff-page";
-import { DeletePg, GeneralForm, InviteAdminForm, LeavePg, MemberRow, RevokeInviteButton, TransferOwnership } from "./forms";
+import { CutoffsForm, DeletePg, GeneralForm, InviteAdminForm, LeavePg, MemberRow, RevokeInviteButton, TransferOwnership } from "./forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -12,7 +12,7 @@ export default staffPage(async ({ db, pg, pgId, role, user }) => {
   const [members, invites] = await Promise.all([listMembers(db, pgId), listInvites(db, pgId)]);
   const isOwner = role === "owner";
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader title="Settings" description={pg.name} />
 
       <Card id="general">
@@ -24,19 +24,29 @@ export default staffPage(async ({ db, pg, pgId, role, user }) => {
         </CardContent>
       </Card>
 
+      <Card id="meals">
+        <CardHeader>
+          <CardTitle>Meal cut-offs</CardTitle>
+          <CardDescription>After these times tenants can&apos;t change that meal, so the cook&apos;s count is final. Admins still can.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CutoffsForm pgId={pgId} cutoffs={pg.mealCutoffs} />
+        </CardContent>
+      </Card>
+
       <Card id="admins">
         <CardHeader>
           <CardTitle>Admins</CardTitle>
           <CardDescription>Admins can do everything except transfer ownership and delete the PG.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5">
+        <CardContent className="grid grid-cols-1 gap-5">
           <ul className="divide-y" aria-label="People">
             {members.map((m) => (
               <MemberRow key={m.userId} pgId={pgId} member={m} isMe={m.userId === user.id} canRemove={canRemoveMember({ userId: user.id, role }, m)} />
             ))}
           </ul>
           {invites.length > 0 && (
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <h3 className="text-sm font-medium text-muted-foreground">Invites waiting</h3>
               <ul className="divide-y rounded-lg border" aria-label="Invites waiting">
                 {invites.map((i) => (

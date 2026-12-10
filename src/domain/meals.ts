@@ -84,3 +84,15 @@ export function mealCounts(facts: MealFacts, date: IsoDate): MealCount[] {
     return { meal, veg, nonVeg: list.length - veg, total: list.length };
   });
 }
+
+/** "4:00 PM" from "16:00". */
+export function formatTime(time: string): string {
+  const [h, m] = time.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** When a meal's choices close, in words: "4:00 PM", or "10:00 PM the day before". */
+export function cutoffLabel(meal: MealName, cutoffs: MealCutoffs): string {
+  const { dayOffset, time } = cutoffs[meal];
+  return dayOffset === -1 ? `${formatTime(time)} the day before` : formatTime(time);
+}

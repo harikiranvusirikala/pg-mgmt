@@ -22,3 +22,21 @@ export async function addRoomsViaUi(page: Page, pgUrl: string, floor: string, ro
   await add.getByRole("button", { name: "Add rooms" }).click();
   await expect(page.getByText(/^Added \d+ rooms?\.$/)).toBeVisible();
 }
+
+/** Adds a tenant on the Tenants page and checks them in to `roomLabel` (e.g. "101 (0/2)"). Leaves the page on the tenant. */
+export async function addAndCheckIn(page: Page, pgUrl: string, name: string, roomLabel: string, options: { email?: string; foodPlan?: "Veg" | "Non-Veg" | "No food" } = {}): Promise<void> {
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("button", { name: "Add tenant" }).click();
+  const add = page.getByRole("form", { name: "Add tenant" });
+  await add.getByLabel("Name").fill(name);
+  if (options.email) await add.getByLabel("Gmail (optional)").fill(options.email);
+  if (options.foodPlan) await add.getByRole("radio", { name: options.foodPlan, exact: true }).click();
+  await add.getByRole("button", { name: "Add tenant" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await page.getByRole("button", { name: "Check in" }).click();
+  const checkIn = page.getByRole("form", { name: `Check in ${name}` });
+  await checkIn.getByLabel("Room").selectOption({ label: roomLabel });
+  await checkIn.getByLabel("Monthly rent (₹)").fill("5000");
+  await checkIn.getByRole("button", { name: "Check in" }).click();
+  await expect(page.getByText("Checked in.")).toBeVisible();
+}

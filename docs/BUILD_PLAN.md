@@ -15,7 +15,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 4 | PGs, roles and admins (F2, F3, §8) | Done 2026-12-10 (unit 168, database 7, e2e 49 pass). See the step 3–4 notes |
 | 5 | Rooms (F4) | Done 2026-12-10 (unit 175, database 11, e2e 53 pass). See the step 5 notes |
 | 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Done 2026-12-10 (unit 184, database 15, e2e 57 pass). See the step 6 notes |
-| 7 | Meals and the Kitchen link (F8, §7) | Not started |
+| 7 | Meals and the Kitchen link (F8, §7) | Done 2026-12-10 (unit 185, database 17, e2e 60 pass). See the step 7 notes |
 | 8 | Rent, payments and receipts (F9, §6) | Not started |
 | 9 | Today page and reports (F10) | Not started |
 | 10 | Landing page, search engines and Tag Manager | Not started |
@@ -238,6 +238,15 @@ The owner approves the look here, before any feature screens are built.
   - The Meals page (today and tomorrow counts; who's skipping, who's away, who has paused; mark for anyone).
   - The Kitchen link (`/k/<token>`, counts only, refreshes every minute, `noindex`, "Make a new link").
 - **Tests:** meal counts across food plans, skips, absences (open-ended and dated), stays starting or ending that day, and cut-offs either side of midnight IST; e2e for a tenant skip changing the Kitchen page's count, a skip refused after the cut-off, and an old Kitchen link failing after a new one is made.
+
+- **Step 7 notes (2026-12-10):**
+  - **Meals:** the repository is `src/server/repositories/meals.ts` (`mealFacts` feeds `mealCounts`; `setSkip`, `addAbsence` with an optional end, `resumeMeals`). The counts card is `src/components/meals/meal-counts.tsx`, shared by the Meals page and the Kitchen page.
+  - **Who can change what:** admins skip anyone's meal at any time. Tenants change their own only before the cut-off and within 60 days, and can remove only away dates that haven't begun.
+  - **The Kitchen page** (`/k/<token>`) is public and `noindex`, shows counts only, and refreshes every minute while visible.
+  - **Phones:** the e2e found Settings wider than a 390 px phone (an unsized CSS grid column grew to fit a long email), so taps landed in the wrong place.
+    - Fixes: `grid-cols-1` on those grids, `overflow-x: clip` on the page, and `scroll-padding` for the sticky header and tab bar.
+    - `e2e/phone-fit.spec.ts` checks every page against the phone's screen width.
+  - **Tests:** `openPage()` (in `e2e/fixtures.ts`) opens other people on the same device as the test. `npm run test:e2e:focus` runs only the specs listed in `.e2e-focus` and skips the rebuild when `src/` is unchanged; it needs an `exact_match` allowlist entry.
 
 ## Step 8: Rent, payments and receipts (F9, §6)
 
