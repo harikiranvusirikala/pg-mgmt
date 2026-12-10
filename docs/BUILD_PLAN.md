@@ -14,7 +14,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 3 | Database and Google sign-in (F1) | Done 2026-12-10. Live at https://pg-manage-easy.vercel.app with real Google sign-in; database and e2e tests pass against Atlas |
 | 4 | PGs, roles and admins (F2, F3, §8) | Done 2026-12-10 (unit 168, database 7, e2e 49 pass). See the step 3–4 notes |
 | 5 | Rooms (F4) | Done 2026-12-10 (unit 175, database 11, e2e 53 pass). See the step 5 notes |
-| 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Not started |
+| 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Done 2026-12-10 (unit 184, database 15, e2e 57 pass). See the step 6 notes |
 | 7 | Meals and the Kitchen link (F8, §7) | Not started |
 | 8 | Rent, payments and receipts (F9, §6) | Not started |
 | 9 | Today page and reports (F10) | Not started |
@@ -219,6 +219,14 @@ The owner approves the look here, before any feature screens are built.
   - The dashboard's "Where I stay" section.
   - Occupancy now comes from stays, so the Rooms page shows who's in each bed.
 - **Tests:** stay rules (no overlapping stays, room capacity on every date of a move, moves and rent changes ordered); tenant access by email (a changed email removes access); e2e join → check in → move → give notice → check out, and a tenant who can't see another tenant.
+
+- **Step 6 notes (2026-12-10):**
+  - **Link tokens are stored, not hashed**, so admins can show, copy or print the Join link again (the QR is drawn in the browser with `qrcode`). A new link still retires the old one.
+  - **Check-in and moves** touch the room inside their transaction, so two check-ins for its last bed conflict and the retry sees it full. The deposit becomes a `charges` document.
+  - **Join flow:** a signed-out visitor sees the PG's name and "Continue with Google". `SignInButton` takes a fixed `returnTo`, so they come back to the Join link. Staff are sent to the PG, and existing tenants to `/me/<pg>`.
+  - **Tenants see only their own record** (`requireTenantSelf`, matched by `emailKey`). They can edit their phone, food plan and continuous stay, but not their name or email, which stay with the PG.
+  - **Food-plan changes** apply from the first open breakfast (`foodPlanEffectiveFrom`), so past meal counts stay exact.
+  - **Phones too:** the e2e caught that the phone cards didn't show "Leaving"; they now do.
 
 ## Step 7: Meals and the Kitchen link (F8, §7)
 

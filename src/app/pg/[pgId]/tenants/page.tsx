@@ -1,14 +1,16 @@
-import { UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui/blocks";
+import { today } from "@/domain/dates";
+import { staysForPg } from "@/server/repositories/stays";
+import { listTenants } from "@/server/repositories/tenants";
 import { staffPage } from "../staff-page";
+import { roomOptions } from "./room-options";
+import { TenantsBoard } from "./tenants-board";
 
 export const metadata: Metadata = { title: "Tenants" };
 
-/** Placeholder until build step 6, so the navigation never links to a missing page. */
-export default staffPage(() => (
-  <div className="grid gap-6">
-    <PageHeader title="Tenants" />
-    <EmptyState icon={UsersIcon} title="Coming soon" description="Tenants, the Join link, check-in and check-out arrive in the next update." />
-  </div>
-));
+/** Current, waiting and past tenants (F5–F7), and the PG's Join link. */
+export default staffPage(async ({ db, pgId, pg }) => {
+  const day = today();
+  const [tenants, stays] = await Promise.all([listTenants(db, pgId, day), staysForPg(db, pgId)]);
+  return <TenantsBoard pgId={pgId} pgName={pg.name} joinToken={pg.joinToken} tenants={tenants} rooms={await roomOptions(db, pgId, stays, day)} today={day} />;
+}, "manageTenants");

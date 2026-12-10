@@ -1,0 +1,102 @@
+import { BedDoubleIcon, HourglassIcon } from "lucide-react";
+import { ObjectId } from "mongodb";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { UserAvatar } from "@/components/shell/account-menu";
+import { NoAccess } from "@/components/shell/no-access";
+import { SimpleHeader } from "@/components/shell/simple-header";
+import { Badge } from "@/components/ui/badge";
+import { DateText, EmptyState, FoodMark, Money } from "@/components/ui/blocks";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { today } from "@/domain/dates";
+import { foodPlanOn } from "@/domain/meals";
+import { rentOn } from "@/domain/rent";
+import { currentStay } from "@/domain/stay-ops";
+import { roomOn } from "@/domain/stays";
+import { noAccessToNull, requireTenantSelf } from "@/server/permissions";
+import { collections } from "@/server/repositories/collections";
+import { staysForPg } from "@/server/repositories/stays";
+import { MyDetailsForm, MyContinuousStay } from "./me-forms";
+
+export const metadata: Metadata = { title: "My stay" };
+
+/** A tenant's own page (the old profile page): their stay, details and, from steps 7–8, meals and dues. */
+export default function MyStayPage({ params }: PageProps<"/me/[pgId]">) {
+  return (
+    <Suspense fallback={<Skeleton className="m-6 h-96" />}>
+      <MyStay params={params} />
+    </Suspense>
+  );
+}
+
+async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
+  const { pgId } = await params;
+  const access = await requireTenantSelf(pgId).catch(noAccessToNull);
+  if (!access) return <NoAccess />;
+  const { user, tenant, pg, db } = access;
+  const day = today();
+  const stays = (await staysForPg(db, pgId)).filter((s) => s.tenantId === tenant._id.toHexString());
+  const stay = currentStay(stays, tenant._id.toHexString(), day) ?? stays.find((s) => s.startDate > day);
+  const roomId = stay ? roomOn(stay, stay.startDate > day ? stay.startDate : day) : null;
+  const room = roomId ? await collections(db).rooms.findOne({ _id: new ObjectId(roomId), pgId: pg._id }) : null;
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SimpleHeader user={user} />
+      <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 pb-16">
+        <div className="flex items-center gap-4">
+          <UserAvatar user={user} className="size-14 text-base" />
+          <div className="grid gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight">{tenant.name}</h1>
+            <p className="text-sm text-muted-foreground">
+              {pg.name} · {user.email}
+            </p>
+          </div>
+        </div>
+
+        {stay ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BedDoubleIcon className="size-5 text-primary" aria-hidden /> Room {room?.roomNo ?? "—"}
+              </CardTitle>
+              <CardDescription>{stay.startDate > day ? "Your stay starts soon" : "Your stay"}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-5">
+              <dl className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Since</dt>
+                  <dd className="font-medium">
+                    <DateText date={stay.startDate} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Monthly rent</dt>
+                  <dd className="font-medium">
+                    <Money paise={rentOn(stay.rent, day < stay.startDate ? stay.startDate : day)} />
+                  </dd>
+                </div>
+              </dl>
+              <MyContinuousStay pgId={pgId} on={stay.continuousStay} leavingOn={stay.plannedEndDate ?? undefined} />
+            </CardContent>
+          </Card>
+        ) : (
+          <EmptyState icon={HourglassIcon} title="Waiting for a room" description={`${pg.name} has your details and will give you a room. This page shows it once they do.`} />
+        )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>My details</CardTitle>
+            <CardDescription className="flex items-center gap-2">
+              Food now: <FoodMark plan={foodPlanOn(tenant, day)} label /> <Badge variant="muted">changes apply from the next open breakfast</Badge>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MyDetailsForm pgId={pgId} phone={tenant.phone} foodPlan={foodPlanOn(tenant, day)} />
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}

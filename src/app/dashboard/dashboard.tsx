@@ -1,14 +1,13 @@
-import { Building2Icon, ChevronRightIcon, MailIcon } from "lucide-react";
+import { Building2Icon, ChevronRightIcon, HomeIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
-import { SignOutItem } from "@/components/auth/sign-out-item";
-import { AccountMenu } from "@/components/shell/account-menu";
-import { ThemeMenu } from "@/components/theme/theme-menu";
+import { SimpleHeader } from "@/components/shell/simple-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, PageHeader } from "@/components/ui/blocks";
 import { Card, CardContent } from "@/components/ui/card";
 import { getDatabase } from "@/server/db";
 import { invitesForEmail } from "@/server/repositories/members";
 import { pgsForUser } from "@/server/repositories/pgs";
+import { tenanciesForEmail } from "@/server/repositories/tenants";
 import { requireUser } from "@/server/session";
 import { CreatePgDialog, InviteActions } from "./forms";
 
@@ -16,27 +15,12 @@ import { CreatePgDialog, InviteActions } from "./forms";
 export async function Dashboard({ searchParams }: { searchParams: Promise<{ create?: string }> }) {
   const user = await requireUser();
   const { db } = await getDatabase();
-  const [pgs, invites, { create }] = await Promise.all([pgsForUser(db, user.id), invitesForEmail(db, user.email), searchParams]);
+  const [pgs, invites, stays, { create }] = await Promise.all([pgsForUser(db, user.id), invitesForEmail(db, user.email), tenanciesForEmail(db, user.email), searchParams]);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-4">
-          <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1 font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-primary-foreground shadow-sm">
-              <Building2Icon className="size-4.5" aria-hidden />
-            </span>
-            PG Manager
-          </Link>
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeMenu />
-            <AccountMenu user={user}>
-              <SignOutItem />
-            </AccountMenu>
-          </div>
-        </div>
-      </header>
+      <SimpleHeader user={user} />
       <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-8 pb-16">
-        <PageHeader title={`Welcome, ${user.name.split(" ")[0]}`} description="Your PGs, and invites waiting for you." />
+        <PageHeader title={`Welcome, ${user.name.split(" ")[0]}`} description="The PGs you run, where you stay, and invites waiting for you." />
 
         {invites.length > 0 && (
           <section aria-labelledby="invites" className="grid gap-3">
@@ -54,6 +38,29 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ crea
                 </CardContent>
               </Card>
             ))}
+          </section>
+        )}
+
+        {stays.length > 0 && (
+          <section aria-labelledby="where-i-stay" className="grid gap-3">
+            <h2 id="where-i-stay" className="text-lg font-semibold">
+              Where I stay
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {stays.map((s) => (
+                <Link
+                  key={s.tenantId}
+                  href={`/me/${s.pgId}`}
+                  className="group flex items-center gap-3 rounded-xl border bg-card p-5 shadow-xs outline-none transition-colors hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-primary">
+                    <HomeIcon className="size-5" aria-hidden />
+                  </span>
+                  <span className="flex-1 font-semibold">{s.pgName}</span>
+                  <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              ))}
+            </div>
           </section>
         )}
 

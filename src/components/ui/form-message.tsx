@@ -19,4 +19,6 @@ export interface FormState {
   error?: string;
   saved?: boolean;
   message?: string;
+  /** The id of something just created, for opening it. */
+  id?: string;
 }

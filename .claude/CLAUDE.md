@@ -82,6 +82,11 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
 
 - **Step 5 (2026-12-10):** `src/server/repositories/rooms.ts` (`addRooms`, `updateRoom`, `removeRoom`, `listRooms`, `sortRooms`) and `stays.ts` (`staysForPg`, `toStayFacts`). The Rooms page is `src/app/pg/[pgId]/rooms/` (a server page plus the client `RoomsBoard`). The e2e helper `createPgViaUi` is in `e2e/helpers.ts`.
 
+- **Step 6 (2026-12-10):**
+  - **Logic:** stay rules are in `src/domain/stay-ops.ts`. The repositories are `tenants.ts` (`listTenants` gives Current/Waiting/Past, plus `joinPg`, `tenanciesForEmail`) and `stays.ts` (`checkIn`, `moveStay`, `changeStayRent`, `setContinuousStay`, `checkOutStay`).
+  - **Pages:** `/pg/<pg>/tenants` with its detail page `[tenantId]`, `/join/<token>` (public) and `/me/<pg>` (`requireTenantSelf`).
+  - **Shared pieces:** `staffPage<P>(render(ctx, params))` passes the route's params. `SimpleHeader` heads the dashboard and the tenant's page. `FormState.id` returns a created record's id.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

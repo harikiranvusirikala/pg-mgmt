@@ -16,22 +16,23 @@ export type StaffContext = Awaited<ReturnType<typeof requireRole>>;
  * A PG's staff page (§8): checks the role inside <Suspense> (every page checks for itself, never a
  * layout), then draws the shell around `render`'s content. No access looks the same for every case.
  */
-export function staffPage(render: (ctx: StaffContext) => ReactNode | Promise<ReactNode>, action: StaffAction = "viewPg") {
-  return function StaffPage({ params }: { params: Promise<{ pgId: string }> }) {
+export function staffPage<P extends { pgId: string } = { pgId: string }>(render: (ctx: StaffContext, params: P) => ReactNode | Promise<ReactNode>, action: StaffAction = "viewPg") {
+  return function StaffPage({ params }: { params: Promise<P> }) {
     return (
       <Suspense fallback={<PageLoading />}>
-        <Frame params={params} action={action} render={render} />
+        <Frame params={params} action={action} render={render as (ctx: StaffContext, params: { pgId: string }) => ReactNode | Promise<ReactNode>} />
       </Suspense>
     );
   };
 }
 
-async function Frame({ params, action, render }: { params: Promise<{ pgId: string }>; action: StaffAction; render: (ctx: StaffContext) => ReactNode | Promise<ReactNode> }) {
-  const { pgId } = await params;
+async function Frame({ params, action, render }: { params: Promise<{ pgId: string }>; action: StaffAction; render: (ctx: StaffContext, params: { pgId: string }) => ReactNode | Promise<ReactNode> }) {
+  const resolved = await params;
+  const { pgId } = resolved;
   const access = await requireRole(pgId, action).catch(noAccessToNull);
   if (!access) return <NoAccess />;
   const ctx: StaffContext = access;
-  const [pgs, content] = await Promise.all([pgsForUser(access.db, access.user.id), render(ctx)]);
+  const [pgs, content] = await Promise.all([pgsForUser(access.db, access.user.id), render(ctx, resolved)]);
   return (
     <AppShell
       basePath={`/pg/${pgId}`}

@@ -12,7 +12,7 @@ import { safeReturnTo } from "./return-to";
  * `label` is one of the wordings Google's guidelines allow ("Continue with Google" at the landing
  * page's end, so its two buttons have different names).
  */
-export function SignInButton({ label = "Sign in with Google" }: { label?: string }) {
+export function SignInButton({ label = "Sign in with Google", returnTo: fixedReturnTo }: { label?: string; /** Where to come back to; otherwise the page's ?returnTo=. */ returnTo?: string }) {
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -20,7 +20,7 @@ export function SignInButton({ label = "Sign in with Google" }: { label?: string
   async function signIn() {
     setPending(true);
     setFailed(false);
-    const returnTo = safeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
+    const returnTo = safeReturnTo(fixedReturnTo ?? new URLSearchParams(window.location.search).get("returnTo"));
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: returnTo,

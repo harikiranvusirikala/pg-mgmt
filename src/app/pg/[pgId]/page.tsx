@@ -14,9 +14,9 @@ export default staffPage(async ({ db, pg, pgId }) => {
   const rooms = await collections(db).rooms.countDocuments({ pgId: pg._id, archived: false });
   const steps = [
     { done: rooms > 0, label: "Add your rooms", href: `/pg/${pgId}/rooms` },
-    { done: !!pg.joinTokenHash, label: "Share the Join link with tenants", href: `/pg/${pgId}/tenants` },
+    { done: !!pg.joinToken, label: "Share the Join link with tenants", href: `/pg/${pgId}/tenants` },
     { done: !!pg.upi, label: "Add your UPI ID for rent", href: `/pg/${pgId}/settings#general` },
-    { done: !!pg.kitchenTokenHash, label: "Give the cook the Kitchen link", href: `/pg/${pgId}/meals` },
+    { done: !!pg.kitchenToken, label: "Give the cook the Kitchen link", href: `/pg/${pgId}/meals` },
   ];
   return (
     <div className="grid gap-6">
