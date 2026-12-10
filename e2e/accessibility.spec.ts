@@ -43,6 +43,7 @@ test("signed-in pages meet WCAG 2.1 AA", async ({ page, signIn, openPage }) => {
   await signIn(page, "Access Owner");
   const pgUrl = await createPgViaUi(page, "Access Residency");
   await addRoomsViaUi(page, pgUrl, "5", "501, 502", 2, "6500");
+  await addRoomsViaUi(page, pgUrl, "G", "G-1", 3); // two floors: the floor buttons are checked too
   const tenantEmail = `asha.${Date.now()}@example.com`;
   await addAndCheckIn(page, pgUrl, "Asha Access", "501 (0/2)", { email: tenantEmail, foodPlan: "Veg" });
   const tenantUrl = new URL(page.url()).pathname;

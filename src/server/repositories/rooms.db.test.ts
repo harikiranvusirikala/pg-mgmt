@@ -37,7 +37,7 @@ describe("rooms", () => {
   it("adds rooms on a floor, in reading order, and refuses numbers already used", async () => {
     expect(await addRooms(database.db, pgId, { floor: "5", roomNos: ["510", "501", "502"], capacity: 4, defaultRent: 600000 }, "2026-12-10")).toBe(3);
     await addRooms(database.db, pgId, { floor: "G", roomNos: ["G-1"], capacity: 2 }, "2026-12-10");
-    expect((await listRooms(database.db, pgId)).map((r) => r.roomNo)).toEqual(["501", "502", "510", "G-1"]);
+    expect((await listRooms(database.db, pgId)).map((r) => r.roomNo)).toEqual(["G-1", "501", "502", "510"]); // ground floor first
     await expect(addRooms(database.db, pgId, { floor: "5", roomNos: ["503", "501"], capacity: 4 }, "2026-12-10")).rejects.toThrow("Already added: 501.");
   });
 

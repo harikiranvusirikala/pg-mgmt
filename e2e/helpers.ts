@@ -13,8 +13,8 @@ export async function createPgViaUi(page: Page, name: string): Promise<string> {
 /** Adds rooms through the Rooms page (F4). */
 export async function addRoomsViaUi(page: Page, pgUrl: string, floor: string, roomNos: string, beds: number, rent?: string): Promise<void> {
   await page.goto(`${pgUrl}/rooms`);
-  await page.getByRole("button", { name: "Add rooms" }).first().click();
-  const add = page.getByRole("form", { name: "Add rooms" });
+  await page.getByRole("button", { name: "Add a floor" }).first().click();
+  const add = page.getByRole("form", { name: "Add a floor" });
   await add.getByLabel("Floor").fill(floor);
   await add.getByLabel("Beds in each room").fill(String(beds));
   await add.getByLabel("Room numbers").fill(roomNos);

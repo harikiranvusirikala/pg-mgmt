@@ -36,9 +36,9 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 | **Home → Allocation Status**: total capacity, allocated beds, vacant beds | Today → beds: total, filled, vacant | 5, 9 |
 | **Home → Payment Due Tenants** (room, renewal date, name) | Today → dues: room, name, amount, overdue since | 8, 9 |
 | **Home → Upcoming Room Vacancies** (continuous stay off; room, vacate date, name) | Today → **Leaving soon**: room, name, planned leaving date | 6, 9 |
-| **Rooms**: grouped by floor, floor filter, room cards with capacity, occupied and comments, shaded by how full | Rooms page: the same, plus who is in each bed | 5, 6 |
+| **Rooms**: grouped by floor, floor filter, room cards with capacity, occupied and comments, shaded by how full | Rooms page: a panel per floor (rooms, beds filled and free), floor buttons with free beds, and who is in each bed | 5, 6, owner request |
 | **Setup → Update capacity and comments** (capacity can't go below allocated) | Room → Edit, with the same rule | 5 |
-| **Setup → Add rooms**: floor, comma-separated room numbers (letters, digits, hyphens), capacity at least 1 | Add rooms: the same form, plus a from–to helper | 5 |
+| **Setup → Add rooms**: floor, comma-separated room numbers (letters, digits, hyphens), capacity at least 1 | "Add a floor" (next floor suggested), or "Add rooms" on a floor's panel; the same form, plus a from–to helper starting at the next room number | 5, owner request |
 | **Setup → Delete room** (refused while tenants are allocated) | Remove room: refused while occupied, and archived (not deleted) once it has history | 5 |
 | **Tenants list**: search by name or room; meal status, name, phone, food preference, room, renewal date, continuous stay, payment due; cards on phones | Tenants: the same columns (next due date replaces renewal date, and dues are an amount), filters Current / Waiting / Past, cards on phones | 6, 8 |
 | **Tenants → assign room** from a dropdown (`501 (3/4)`, full rooms disabled, or Unassigned) | Check in and Move room, with the same picker. "Unassigned" becomes check-out | 6 |
@@ -112,6 +112,9 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Nightly encrypted backup**, trial-restored and kept 90 days, as in Family Tree. Sign-in sessions aren't backed up: after a restore, everyone signs in again.
 - **No extra rate limit on the Join and Kitchen links:** their 256-bit tokens can't be guessed ([ARCHITECTURE §11](ARCHITECTURE.md#11-security-and-privacy)).
 - **Speed Insights** measures real visitors' page speed (Vercel's free tier).
+
+### Rooms by floor (owner request, 2026-12-10)
+- Rooms are added floor by floor and shown floor by floor, as in the old app. Floors run basements, ground (G), then 1, 2, 3…
 
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.

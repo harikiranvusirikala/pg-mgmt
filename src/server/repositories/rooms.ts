@@ -1,7 +1,7 @@
 import { MongoServerError, ObjectId, type Db } from "mongodb";
 import type { IsoDate } from "@/domain/dates";
 import type { Paise } from "@/domain/money";
-import { compareRoomNos } from "@/domain/rooms";
+import { compareFloors, compareRoomNos } from "@/domain/rooms";
 import { peakOccupancy } from "@/domain/stays";
 import type { RoomFacts } from "@/domain/types";
 import { toObjectId } from "../ids";
@@ -28,9 +28,9 @@ function toRoom(doc: RoomDoc): RoomView {
   };
 }
 
-/** Floors in order ("G", "1", "2", … "10"), and rooms in order within each. */
+/** Floors in building order (B1, G, 1, 2 … 10), and rooms in order within each. */
 export function sortRooms<T extends Pick<RoomFacts, "floor" | "roomNo">>(rooms: T[]): T[] {
-  return [...rooms].sort((a, b) => compareRoomNos(a.floor, b.floor) || compareRoomNos(a.roomNo, b.roomNo));
+  return [...rooms].sort((a, b) => compareFloors(a.floor, b.floor) || compareRoomNos(a.roomNo, b.roomNo));
 }
 
 export async function listRooms(db: Db, pgId: string, { includeArchived = false } = {}): Promise<RoomView[]> {

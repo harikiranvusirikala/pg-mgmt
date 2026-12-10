@@ -20,6 +20,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 9 | Today page and reports (F10) | Done 2026-12-10 (unit 190, e2e 64 pass). See the step 9 notes |
 | 10 | Landing page, search engines and Tag Manager | Done 2026-12-10 (unit 204, e2e 76 pass). Live once pushed: Tag Manager loads on production after the deploy (GTM_ID is set). See the step 10 notes |
 | 11 | Backups, hardening and the final check (F12, §11) | Built 2026-12-10 (unit 210, database 24, e2e 80 pass). Waiting for the owner: backup user and secrets, Speed Insights, Dependabot, then the final check on the live site. See the step 11 notes |
+| – | Rooms by floor (owner request, 2026-12-10) | Done 2026-12-10. See "Rooms by floor" after step 11 |
 | 12 | Cut-over: remove the old app, shut down Render | Not started |
 
 ## How we work
@@ -324,6 +325,14 @@ The owner approves the look here, before any feature screens are built.
   - **Rate limits:** decided against our own (ARCHITECTURE §11).
   - **Accessibility:** `e2e/accessibility.spec.ts` runs axe (WCAG 2.1 A and AA) on every page in both themes. It found and fixed: room buttons whose visible text wasn't in their name (WCAG 2.5.3), loading placeholders labelled without a role, and full-page messages (a link that doesn't work, no access, tenant not found) with no heading. The audit waits for theme transitions to finish, since mid-fade colours gave false contrast failures.
   - **Loading:** every page already had a skeleton inside `Suspense`.
+
+## Rooms by floor (owner request, 2026-12-10)
+
+The owner asked for rooms to be created by floor and viewed by floor, as in the old app's Rooms page.
+
+- **View:** each floor is its own panel (rooms, beds filled and free), and a row of floor buttons (All floors, Floor G, Floor 1…, each with its free beds) replaces the floor dropdown.
+- **Create:** the page's button is "Add a floor", suggesting the next floor number and its first room (floor 2 → 201). Each floor's panel has "Add rooms", with the floor fixed and the range starting after its highest room. Helpers: `nextFloor` and `nextRoomNo` in `src/domain/rooms.ts`.
+- **Floor order bug fixed:** floors sorted digits before letters, so G came after 5. `compareFloors` now orders basements (B2, B1), ground (G, Ground, 0), then 1, 2 … 10, then named floors.
 
 ## Step 12: Cut-over: remove the old app, shut down Render
 
