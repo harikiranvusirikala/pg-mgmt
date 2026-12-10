@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 import { authUrls } from "./auth-urls";
 
 const vercel = {
-  VERCEL_URL: "pg-manager-abc123-team.vercel.app",
-  VERCEL_BRANCH_URL: "pg-manager-git-step-5-team.vercel.app",
-  VERCEL_PROJECT_PRODUCTION_URL: "pg-manager.vercel.app",
+  VERCEL_URL: "pg-manage-easy-abc123-team.vercel.app",
+  VERCEL_BRANCH_URL: "pg-manage-easy-git-step-5-team.vercel.app",
+  VERCEL_PROJECT_PRODUCTION_URL: "pg-manage-easy.vercel.app",
 };
 
 describe("authUrls", () => {
@@ -21,29 +21,29 @@ describe("authUrls", () => {
   });
 
   test("production uses BETTER_AUTH_URL and runs the proxy for previews", () => {
-    expect(authUrls({ ...vercel, VERCEL_ENV: "production", BETTER_AUTH_URL: "https://pg-manager.vercel.app" })).toEqual({
-      baseURL: "https://pg-manager.vercel.app",
-      trustedOrigins: ["https://pg-manager.vercel.app"],
-      productionURL: "https://pg-manager.vercel.app",
+    expect(authUrls({ ...vercel, VERCEL_ENV: "production", BETTER_AUTH_URL: "https://pg-manage-easy.vercel.app" })).toEqual({
+      baseURL: "https://pg-manage-easy.vercel.app",
+      trustedOrigins: ["https://pg-manage-easy.vercel.app"],
+      productionURL: "https://pg-manage-easy.vercel.app",
     });
   });
 
   test("a preview trusts exactly its branch and deployment URLs, and signs in through production", () => {
     expect(authUrls({ ...vercel, VERCEL_ENV: "preview" })).toEqual({
-      baseURL: "https://pg-manager-git-step-5-team.vercel.app",
-      trustedOrigins: ["https://pg-manager-git-step-5-team.vercel.app", "https://pg-manager-abc123-team.vercel.app"],
-      productionURL: "https://pg-manager.vercel.app",
+      baseURL: "https://pg-manage-easy-git-step-5-team.vercel.app",
+      trustedOrigins: ["https://pg-manage-easy-git-step-5-team.vercel.app", "https://pg-manage-easy-abc123-team.vercel.app"],
+      productionURL: "https://pg-manage-easy.vercel.app",
     });
   });
 
   test("a preview ignores BETTER_AUTH_URL if it was set there by mistake", () => {
-    const urls = authUrls({ ...vercel, VERCEL_ENV: "preview", BETTER_AUTH_URL: "https://pg-manager.vercel.app" });
-    expect(urls.trustedOrigins).not.toContain("https://pg-manager.vercel.app");
+    const urls = authUrls({ ...vercel, VERCEL_ENV: "preview", BETTER_AUTH_URL: "https://pg-manage-easy.vercel.app" });
+    expect(urls.trustedOrigins).not.toContain("https://pg-manage-easy.vercel.app");
   });
 
   test("a preview without a branch URL (deployed from the CLI) uses its deployment URL", () => {
     const noBranch = { ...vercel, VERCEL_BRANCH_URL: undefined };
-    expect(authUrls({ ...noBranch, VERCEL_ENV: "preview" }).trustedOrigins).toEqual(["https://pg-manager-abc123-team.vercel.app"]);
+    expect(authUrls({ ...noBranch, VERCEL_ENV: "preview" }).trustedOrigins).toEqual(["https://pg-manage-easy-abc123-team.vercel.app"]);
   });
 
   test("never trusts a wildcard origin", () => {

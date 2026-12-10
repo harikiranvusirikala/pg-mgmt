@@ -251,7 +251,7 @@ Designed fresh for this app, not copied from either the old app or Family Tree.
 |---|---|---|---|
 | Local | `npm run dev` | `http://localhost:3000` | `pg_mgmt_dev` |
 | Preview | Push to any branch other than `main` | a `*.vercel.app` URL per branch | `pg_mgmt_preview` |
-| Production | Push to `main` | `https://pg-manager.vercel.app` or `https://pg-mgmt.vercel.app` (settled at step 1, subject to availability) | `pg_mgmt` |
+| Production | Push to `main` | `https://pg-manage-easy.vercel.app` | `pg_mgmt` |
 | End-to-end tests | `npm run test:e2e` | `http://localhost:3100` (a production build) | `pg_mgmt_test_<time>_e2e`, seeded and removed per run |
 
 - **The existing Atlas M0 cluster** (`cluster0`, the old app's), one database per environment. Production uses `pg_mgmt`, which still holds the old app's test collections (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`). `tenants` and `rooms` clash with the new app's, so in step 3 the old collections are dropped and the old Render backend is switched off (§15 question 8, settled 2026-12-10).
@@ -289,7 +289,7 @@ If the app ever becomes a paid service, Vercel Hobby no longer applies (Pro is a
 
 Each is settled in the step named, then recorded here and in FEATURES.md Decisions.
 
-1. **Step 1:** the Vercel project name, `pg-manager` or `pg-mgmt`, which sets the URL. (The region is settled: `bom1`, next to the cluster on AWS Mumbai.)
+1. **Settled 2026-12-10:** production is `https://pg-manage-easy.vercel.app` (`pg-manager`, `pg-mgmt`, `pg-management`, `mypgmanager` and `pg-manager-app` were taken). The region is `bom1`, next to the cluster on AWS Mumbai.
 2. **Built with a default, awaiting the owner's confirmation (2026-12-10):** in `fixedDay` mode the first partial month is prorated by days, to the rupee. Leaving during a period charges the whole period (an admin can add a discount). There's no notice period. (`src/domain/rent.ts`)
 3. **Built with a default, awaiting confirmation:** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
 4. **Built with a default, awaiting confirmation:** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).

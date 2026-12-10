@@ -3,11 +3,11 @@ export interface AuthUrlEnv {
   BETTER_AUTH_URL?: string;
   /** Set by Vercel: "production", "preview" or "development". Unset locally and in tests. */
   VERCEL_ENV?: string;
-  /** Set by Vercel: this deployment's own host, e.g. pg-manager-abc123-team.vercel.app. */
+  /** Set by Vercel: this deployment's own host, e.g. pg-manage-easy-abc123-team.vercel.app. */
   VERCEL_URL?: string;
   /** Set by Vercel on git deployments: the branch's stable host. */
   VERCEL_BRANCH_URL?: string;
-  /** Set by Vercel: the production host, e.g. pg-manager.vercel.app. */
+  /** Set by Vercel: the production host, e.g. pg-manage-easy.vercel.app. */
   VERCEL_PROJECT_PRODUCTION_URL?: string;
 }
 

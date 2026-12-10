@@ -45,7 +45,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | Where | Variables |
 |---|---|
 | `.env.local` (local, git-ignored) | Everything in `.env.example`; `MONGODB_DB=pg_mgmt_dev`, `BETTER_AUTH_URL=http://localhost:3000` |
-| Vercel, Production | `MONGODB_URI`, `MONGODB_DB=pg_mgmt`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` (own value), `BETTER_AUTH_URL`, `OAUTH_PROXY_SECRET` (same as Preview), `GTM_ID` (from step 10) |
+| Vercel, Production | `MONGODB_URI`, `MONGODB_DB=pg_mgmt`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` (own value), `BETTER_AUTH_URL=https://pg-manage-easy.vercel.app`, `OAUTH_PROXY_SECRET` (same as Preview), `GTM_ID` (from step 10) |
 | Vercel, Preview | The same, but `MONGODB_DB=pg_mgmt_preview`, a different `BETTER_AUTH_SECRET`, no `BETTER_AUTH_URL` and no `GTM_ID` |
 | GitHub Actions secrets | `MONGODB_URI` (a separate test user, for CI); `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_KEY` (from step 11) |
 
@@ -78,7 +78,7 @@ Expanded 2026-12-10 for the owner's OK. It follows Family Tree's step 1, read fr
 - **Owner:**
   - Before the push: nothing. The step needs no secrets.
   - After the branch is pushed: Vercel → Add New → Project → import `pg-mgmt`.
-    - Project name `pg-manager` (recommended) or `pg-mgmt` (§15 question 1).
+    - Project name `pg-manage-easy`, so production is `https://pg-manage-easy.vercel.app` (§15 question 1, settled 2026-12-10).
     - Root Directory: the repo root. Leave Framework as detected; `vercel.json` pins Next.js anyway.
     - No environment variables yet. Turn on "Automatically expose System Environment Variables" now (step 3 needs it).
   - Merge to `main` after checking the preview.
@@ -119,7 +119,7 @@ Expanded 2026-12-10 for the owner's OK. It follows Family Tree's step 1, read fr
   - `https://<preview>/api/health` says `ok`.
   - securityheaders.com (or the browser's Network tab) shows the headers.
   - Vercel → the deployment → Functions shows region `bom1`.
-- **Done when:** a push to `main` updates production at `https://pg-manager.vercel.app` (or the chosen name), and a branch push gets its own preview URL.
+- **Done when:** a push to `main` updates production at `https://pg-manage-easy.vercel.app`, and a branch push gets its own preview URL.
 - **Not in this step:** design tokens, shadcn/ui and the theme (step 2); database, sign-in and `test:db` (step 3).
 - **Step 1 notes (2026-12-10):**
   - `create-next-app` 16.5.1 picked `eslint ^10`, but its plugins still declare ESLint ≤9 and npm overrode their peer ranges with warnings. Pinned `^9`, as on Family Tree; the install is clean.

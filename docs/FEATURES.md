@@ -62,7 +62,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Rewrite as one Next.js app on Vercel Hobby** (option C). Vercel can't run Spring Boot, and Family Tree's features carry over directly in React and Tailwind.
 - **MongoDB Atlas M0: the existing cluster**, database `pg_mgmt` (with `pg_mgmt_preview` and `pg_mgmt_dev`), on AWS Mumbai (`ap-south-1`), with Vercel functions in `bom1`.
 - **The old app's collections in `pg_mgmt` are dropped in step 3**, and its Render backend is switched off then. It's unused and holds only test data.
-- **Brand "PG Manager"**; Vercel project `pg-manager` or `pg-mgmt` (settled at step 1).
+- **Brand "PG Manager"** at `https://pg-manage-easy.vercel.app` (2026-12-10). A custom domain can be added later.
 - **shadcn/ui + Tailwind v4** for the UI kit, rather than hand-building every component as Family Tree did.
 - **Drop Prometheus and Grafana.**
 - **No migration.** The old database holds only test data.
