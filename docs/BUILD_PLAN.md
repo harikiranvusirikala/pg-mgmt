@@ -10,7 +10,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 |---|---|---|
 | 0 | Prerequisites | In progress. Done 2026-12-10: sandbox allowlist and npm mirror; the existing Atlas cluster chosen (database `pg_mgmt`); the old notes (`.rtf`) copied outside the repo. Cluster region AWS Mumbai (`ap-south-1`), so functions run in `bom1`. Left: new database users, Vercel account |
 | 1 | Project skeleton and auto-deploy | Built 2026-12-10 on `main` (lint, typecheck, 6 unit and 6 e2e tests pass). Waiting for the owner: push, Vercel project. See the step 1 notes |
-| 2 | The look: design system, themes and app shell | Not started |
+| 2 | The look: design system, themes and app shell | Built 2026-12-10 on `main` (70 unit and 31 e2e tests pass). Waiting for the owner's approval of the look at `/dev/ui` and `/dev/app`. See the step 2 notes |
 | 3 | Database and Google sign-in (F1) | Not started |
 | 4 | PGs, roles and admins (F2, F3, §8) | Not started |
 | 5 | Rooms (F4) | Not started |
@@ -140,6 +140,16 @@ The owner approves the look here, before any feature screens are built.
   - A `/dev/ui` gallery (dev builds only) showing every component in both themes, on phone and desktop widths, with a mock Today page and a mock tenant list using the test data's shapes.
 - **Tests:** theme script (no flash, follows the device, remembers the choice), a unit test per building block where it has logic, and Playwright screenshots of `/dev/ui` in both themes on desktop and phone.
 - **Owner checks:** the gallery on the preview, on a real phone, in Day and Night. Changes are made here, not after features are built.
+
+- **Step 2 notes (2026-12-10):**
+  - The shadcn registry (`ui.shadcn.com`) is blocked by the sandbox, so the components are written in the repo in shadcn's style on `radix-ui`, `class-variance-authority`, `tailwind-merge`, `lucide-react` and `sonner`. They live in `src/components/ui/` and are ours to change.
+  - **Native `<select>` and `<input type="date">`** instead of custom pickers: phones open their own pickers, which are easier to use, and options can be disabled (a full room, `502 (4/4), full`).
+  - **Breakpoints:** the bottom tab bar (Today, Tenants, Meals, Money, More) shows below `lg` (1024 px), so tablets in portrait get it too; the sidebar shows from `lg`. The theme button is in the header from `md`, and in More below it.
+  - **Food marks** follow India's FSSAI symbols (green dot for Veg, brown triangle for Non-Veg); `FoodMark` has an accessible name.
+  - **Contrast:** `src/app/tokens.test.ts` reads the tokens from `globals.css` and checks WCAG AA (4.5:1 for text, 3:1 for the focus ring and food marks) in both themes.
+  - Radix names a menu after its trigger (`aria-labelledby`). `DropdownMenuContent` drops that when it's given an `aria-label`, so the PG switcher's menu is "Your PGs" rather than the PG's name.
+  - **The gallery is public** (`/dev/ui` and `/dev/app`, invented data only, `noindex`): work goes straight to `main`, so production is where the owner reviews it. The mock app's links to real pages (`/dashboard`, `/pg/…`) arrive in steps 3–4.
+  - e2e saves full-page screenshots of the gallery in both themes on desktop and phone to `test-results/screens/`, for review. They aren't compared with stored pictures, because fonts differ between macOS and CI.
 
 ## Step 3: Database and Google sign-in (F1)
 

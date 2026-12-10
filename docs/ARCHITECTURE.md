@@ -55,7 +55,7 @@ flowchart LR
 | Layer | Choice | Why |
 |---|---|---|
 | Language and framework | TypeScript, Next.js 16 (App Router, server components, server actions), React 19 | Same as Family Tree, so its patterns and code carry over |
-| UI | Tailwind CSS v4 + shadcn/ui (Radix primitives, copied into `src/components/ui/`) + `lucide-react` icons | This is a forms-and-tables app. shadcn gives accessible dialogs, menus, selects, date pickers, sheets (drawers), tabs and toasts, which is cheaper than building them by hand as Family Tree did |
+| UI | Tailwind CSS v4 + shadcn/ui-style components written in `src/components/ui/` on `radix-ui` (the shadcn registry is blocked locally) + `lucide-react` icons + `sonner` toasts | This is a forms-and-tables app. shadcn gives accessible dialogs, menus, selects, date pickers, sheets (drawers), tabs and toasts, which is cheaper than building them by hand as Family Tree did |
 | Charts | shadcn's chart component (Recharts) | Matches the UI kit; decided in step 9 against hand-made SVG ([§15](#15-open-questions)) |
 | Sign-in | Better Auth, Google only; OAuth proxy plugin for previews | Proven in Family Tree, and phone OTP can be added later with its phone-number plugin |
 | Database | MongoDB Atlas M0 (the existing cluster, AWS Mumbai `ap-south-1`), official `mongodb` driver, transactions | Free, and already set up |
@@ -218,7 +218,10 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 
 Designed fresh for this app, not copied from either the old app or Family Tree.
 
-- **Phone first:** below `md` (768 px) the PG pages use a bottom tab bar (Today, Tenants, Meals, Money, More) and full-screen sheets for forms. From `lg` (1024 px) there is a left sidebar, and lists become tables with detail panels beside them. Touch targets are at least 44 px, and pages use `h-dvh`.
+- **Phone first:**
+  - Below `lg` (1024 px), the PG pages use a bottom tab bar (Today, Tenants, Meals, Money, More) and sheets for forms. From `lg` there is a left sidebar. Lists are cards below `md` and tables from `md`.
+  - Native `<select>` and date inputs, so phones open their own pickers.
+  - Touch targets are at least 44 px (`pointer-coarse:`), and pages use `h-dvh` and safe-area padding.
 - **Themes:** Day, Night and Follow device (the default), stored in `localStorage`. A small inline script sets the theme before first paint, so the page never flashes the wrong one. Theme tokens are CSS variables (shadcn's convention), so every component follows the theme.
 - **A production feel:**
   - one type scale, one radius and one spacing scale;
@@ -228,7 +231,8 @@ Designed fresh for this app, not copied from either the old app or Family Tree.
   - confirmation dialogs only for destructive actions;
   - menus and dialogs that animate in, except with `prefers-reduced-motion`.
 - **Accessible:** real labels on every field, focus returned after dialogs close, and colour never the only signal (an overdue amount also says "overdue").
-- Step 2 builds the tokens, the shell and a `/dev/ui` gallery so the owner can approve the look before any feature screens are built.
+- **Food marks:** India's FSSAI symbols (a green dot for Veg, a brown triangle for Non-Veg) wherever a food plan appears.
+- Step 2 built the tokens, the shell and a public gallery (`/dev/ui`, and a mock app at `/dev/app`; invented data, `noindex`) so the owner can approve the look before feature screens are built.
 
 ## 11. Security and privacy
 

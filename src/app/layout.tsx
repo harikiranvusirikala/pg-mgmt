@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { THEME_SCRIPT } from "@/components/theme/theme-script";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/misc";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,12 +13,23 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#141210" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-dvh flex-col">{children}</body>
+    // The theme script sets the "dark" class before React hydrates, hence suppressHydrationWarning.
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+        <Toaster />
+      </body>
     </html>
   );
 }

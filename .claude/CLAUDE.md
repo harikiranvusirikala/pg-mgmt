@@ -50,6 +50,18 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
   - The old apps (`pg-mgmt-frontend/`, `pg-mgmt-backend/`) are excluded from `tsconfig.json`, ESLint and Vitest until step 12.
   - System fonts only: `next/font/google` is blocked on the owner's machine.
 
+- **Step 2 (2026-12-10):**
+  - **UI kit:** `src/components/ui/`, shadcn-style on `radix-ui`, written in the repo (the registry is blocked). Use these for everything new. `cn()` is in `src/lib/utils.ts`.
+  - **Our own pieces:** `blocks.tsx` (`PageHeader`, `EmptyState`, `StatCard`, `Money`, `DateText`, `FoodMark`) and `field.tsx` (`Field` and `describedBy`).
+  - **Native controls:** `NativeSelect` and `<Input type="date">` on purpose, so phones get their own pickers.
+  - **Tokens:** CSS variables in `globals.css` for Day (`:root`) and Night (`.dark`). Any colour change must keep `src/app/tokens.test.ts` passing (WCAG AA).
+  - **Theme:** `src/components/theme/` holds the inline script in `<head>` and `setThemeChoice`, `useTheme`, `ThemeMenu` and `ThemeSegmented`. The storage key is `pg-manager-theme`.
+  - **Shell:** `src/components/shell/` (`AppShell`, `STAFF_NAV`, `PgSwitcher`, `AccountMenu`). Below `lg`: header plus bottom tab bar with More. From `lg`: sidebar.
+  - **Touch:** controls get `pointer-coarse:` sizes (44 px). Fields use 16 px text on touch screens, so iPhones don't zoom.
+  - **Menus:** give `DropdownMenuContent` an `aria-label` to name it. Otherwise Radix names it after its trigger.
+  - **Domain helpers:** money is integer paise (`src/domain/money.ts`: `formatMoney` gives `₹1,25,000`, plus `parseRupees`). Dates are `YYYY-MM-DD` strings in IST (`src/domain/dates.ts`: `today()`, `addDays`, `formatDate` gives `10 Dec 2026`).
+  - **Gallery:** `/dev/ui` and `/dev/app` (mock Today and Tenants pages) are public, use invented data and are `noindex`.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview
