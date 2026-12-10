@@ -16,7 +16,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 5 | Rooms (F4) | Done 2026-12-10 (unit 175, database 11, e2e 53 pass). See the step 5 notes |
 | 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Done 2026-12-10 (unit 184, database 15, e2e 57 pass). See the step 6 notes |
 | 7 | Meals and the Kitchen link (F8, §7) | Done 2026-12-10 (unit 185, database 17, e2e 60 pass). See the step 7 notes |
-| 8 | Rent, payments and receipts (F9, §6) | Not started |
+| 8 | Rent, payments and receipts (F9, §6) | Done 2026-12-10 (unit 188, database 21, e2e 62 pass). See the step 8 notes |
 | 9 | Today page and reports (F10) | Not started |
 | 10 | Landing page, search engines and Tag Manager | Not started |
 | 11 | Backups, hardening and the final check (F12, §11) | Not started |
@@ -260,6 +260,14 @@ The owner approves the look here, before any feature screens are built.
   - Check-out settlement (deposit refund or adjustment).
   - Next due date on the tenants list.
 - **Tests:** rent periods in both modes across month ends, February and leap years, rent changes, mid-period check-in and check-out; the ledger with partial, voided and refund payments; receipt numbers unique under concurrent payments (database test); e2e for recording a payment → dues fall → receipt; and a tenant sees only their own.
+
+- **Step 8 notes (2026-12-10):**
+  - **Money:** `src/server/repositories/money.ts` (`moneyForTenant`, `duesForPg`, `recordPayment`, `addCharge`, `voidEntry`, `releaseDeposit`, `listPayments`, `paymentForReceipt`).
+  - **Receipt numbers** come from `pgs.receiptCounter`, incremented in the payment's transaction. Five simultaneous payments get five consecutive numbers (database test).
+  - **Sharing:** `src/domain/share.ts` builds `wa.me` reminder and receipt messages and `upi://pay` links (amount in rupees, `cu=INR`). Pay with UPI shows a QR code, plus a button that opens the UPI app on touch screens (`pointer-fine:hidden`).
+  - **Receipts:** `/receipts/<id>` is for that PG's staff or the tenant it belongs to (matched by `emailKey`), and anyone else gets "no access". It has Print (print styles hide the buttons) and Share on WhatsApp.
+  - **Check-out settlement:** after the leaving day, the tenant page offers Release deposit (a `depositRelease` charge), then Record refund (a payment `out`).
+  - **Old-app parity:** the Tenants list's renewal date and due flag are now Next due and Dues (an amount).
 
 ## Step 9: Today page and reports (F10)
 

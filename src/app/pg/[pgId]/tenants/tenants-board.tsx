@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { UserAvatar } from "@/components/shell/account-menu";
 import { Badge } from "@/components/ui/badge";
-import { DateText, EmptyState, FoodMark, PageHeader } from "@/components/ui/blocks";
+import { DateText, EmptyState, FoodMark, Money, PageHeader } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,16 +20,18 @@ const TABS: { value: TenantStatus; label: string; empty: string }[] = [
   { value: "past", label: "Past", empty: "Tenants who have left appear here." },
 ];
 
-export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }: { pgId: string; pgName: string; joinToken?: string; tenants: TenantRow[]; rooms: RoomOption[]; today: string }) {
+type Row = TenantRow & { due: number; nextDueDate?: string };
+
+export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }: { pgId: string; pgName: string; joinToken?: string; tenants: Row[]; rooms: RoomOption[]; today: string }) {
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
-  const [checkingIn, setCheckingIn] = useState<TenantRow | null>(null);
+  const [checkingIn, setCheckingIn] = useState<Row | null>(null);
   const count = (status: TenantStatus) => tenants.filter((t) => t.status === status).length;
-  const match = (t: TenantRow) => {
+  const match = (t: Row) => {
     const q = query.trim().toLowerCase();
     return !q || t.name.toLowerCase().includes(q) || (t.roomNo ?? "").toLowerCase().includes(q) || (t.phone ?? "").includes(q);
   };
-  const href = (t: TenantRow) => `/pg/${pgId}/tenants/${t.id}`;
+  const href = (t: Row) => `/pg/${pgId}/tenants/${t.id}`;
 
   return (
     <div className="grid gap-6">
@@ -73,8 +75,8 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }:
                           <TableHead>Room</TableHead>
                           <TableHead>Food</TableHead>
                           <TableHead>Phone</TableHead>
-                          <TableHead>{tab.value === "current" ? "Since" : ""}</TableHead>
-                          <TableHead className="pr-5 text-right" />
+                          <TableHead>{tab.value === "current" ? "Next due" : ""}</TableHead>
+                          <TableHead className="pr-5 text-right">{tab.value === "waiting" ? "" : "Dues"}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -98,8 +100,9 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }:
                               <FoodMark plan={t.foodPlan} label />
                             </TableCell>
                             <TableCell className="tabular-nums">{t.phone ?? "—"}</TableCell>
-                            <TableCell>{t.since && <DateText date={t.since} />}</TableCell>
+                            <TableCell>{t.status === "current" && t.nextDueDate && <DateText date={t.nextDueDate} year={false} />}</TableCell>
                             <TableCell className="pr-5 text-right">
+                              {t.status !== "waiting" && (t.due > 0 ? <Money paise={t.due} className="font-semibold text-destructive" /> : <Badge variant="muted">Paid up</Badge>)}
                               {t.status === "waiting" && (
                                 <div className="flex justify-end gap-1">
                                   <DismissButton pgId={pgId} tenantId={t.id} name={t.name} />
@@ -133,10 +136,14 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today }:
                                 )}
                               </span>
                             </Link>
-                            {t.status === "waiting" && (
+                            {t.status === "waiting" ? (
                               <Button size="sm" variant="secondary" onClick={() => setCheckingIn(t)} aria-label={`Check in ${t.name}`}>
                                 Check in
                               </Button>
+                            ) : t.due > 0 ? (
+                              <Money paise={t.due} className="font-semibold text-destructive" />
+                            ) : (
+                              <Badge variant="muted">Paid up</Badge>
                             )}
                           </CardContent>
                         </Card>

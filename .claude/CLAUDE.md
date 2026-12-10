@@ -92,6 +92,10 @@ npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines l
   - **Phones:** pages must fit a 390 px phone (`e2e/phone-fit.spec.ts`). Give grids holding long text `grid-cols-1` (or `minmax(0,1fr)` columns).
   - **Tests:** use `openPage()` for a second person in e2e, never `browser.newContext()`. While fixing, run focused specs, then the full suite once before committing.
 
+- **Step 8 (2026-12-10):**
+  - **Code:** money is in `src/server/repositories/money.ts`. Pages are `/pg/<pg>/money` (Dues, Payments) and `/receipts/<id>`, plus the money card on the tenant page and Rent on `/me`. Rent rules are set in Settings.
+  - **Shared pieces:** dialogs and buttons are in `src/components/money/` (`RecordPaymentDialog` and `AddChargeDialog`, which take a fixed `tenantId` or a tenant picker, plus `VoidButton`, `PayWithUpi` and `LedgerList`).
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

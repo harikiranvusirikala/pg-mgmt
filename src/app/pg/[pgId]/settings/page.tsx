@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { canRemoveMember } from "@/domain/roles";
 import { listInvites, listMembers } from "@/server/repositories/members";
 import { staffPage } from "../staff-page";
-import { CutoffsForm, DeletePg, GeneralForm, InviteAdminForm, LeavePg, MemberRow, RevokeInviteButton, TransferOwnership } from "./forms";
+import { CutoffsForm, DeletePg, RentRulesForm, GeneralForm, InviteAdminForm, LeavePg, MemberRow, RevokeInviteButton, TransferOwnership } from "./forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -21,6 +21,16 @@ export default staffPage(async ({ db, pg, pgId, role, user }) => {
         </CardHeader>
         <CardContent>
           <GeneralForm pgId={pgId} name={pg.name} address={pg.address} upiId={pg.upi?.id} payeeName={pg.upi?.payeeName} />
+        </CardContent>
+      </Card>
+
+      <Card id="rent">
+        <CardHeader>
+          <CardTitle>Rent rules</CardTitle>
+          <CardDescription>Rent is worked out from each stay&apos;s monthly rent and these rules.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RentRulesForm pgId={pgId} rules={pg.rentRules} />
         </CardContent>
       </Card>
 

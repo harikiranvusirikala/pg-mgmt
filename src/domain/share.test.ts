@@ -1,0 +1,23 @@
+import { expect, it } from "vitest";
+import { receiptText, reminderText, upiLink, whatsappLink } from "./share";
+
+it("writes WhatsApp links to Indian numbers, or to any chat", () => {
+  expect(whatsappLink("Hi there", "98480 12345")).toBe("https://wa.me/919848012345?text=Hi%20there");
+  expect(whatsappLink("Hi")).toBe("https://wa.me/?text=Hi");
+});
+
+it("writes the reminder and the receipt", () => {
+  expect(reminderText({ name: "Ravi Kumar", due: 850000, since: "2026-12-05", pgName: "Sri Sai Residency", upiId: "owner@okhdfcbank" })).toBe(
+    "Hi Ravi, a reminder from Sri Sai Residency: ₹8,500 is due (due since 5 Dec 2026). You can pay by UPI to owner@okhdfcbank. Thank you!",
+  );
+  expect(receiptText({ receiptNo: "SSR-0042", name: "Ravi", amount: 850000, paidOn: "2026-12-10", method: "UPI", pgName: "Sri Sai Residency", refund: false })).toBe(
+    "Sri Sai Residency: receipt SSR-0042. Received ₹8,500 from Ravi on 10 Dec 2026 by UPI. Thank you!",
+  );
+});
+
+it("builds a UPI link with the amount in rupees", () => {
+  expect(upiLink({ upiId: "owner@okhdfcbank", payee: "Sri Sai Residency", amount: 850050, note: "Rent, Room 501" })).toBe(
+    "upi://pay?pa=owner%40okhdfcbank&pn=Sri+Sai+Residency&cu=INR&am=8500.50&tn=Rent%2C+Room+501",
+  );
+  expect(upiLink({ upiId: "a@b", payee: "P" })).toBe("upi://pay?pa=a%40b&pn=P&cu=INR");
+});

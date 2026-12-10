@@ -1,14 +1,17 @@
-import { IndianRupeeIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui/blocks";
+import { today } from "@/domain/dates";
+import { collectionsByMonth } from "@/domain/reports";
+import { collections } from "@/server/repositories/collections";
+import { duesForPg, listPayments } from "@/server/repositories/money";
 import { staffPage } from "../staff-page";
+import { MoneyBoard } from "./money-board";
 
 export const metadata: Metadata = { title: "Money" };
 
-/** Placeholder until build step 8, so the navigation never links to a missing page. */
-export default staffPage(() => (
-  <div className="grid gap-6">
-    <PageHeader title="Money" />
-    <EmptyState icon={IndianRupeeIcon} title="Coming soon" description="Rent, dues, payments and receipts arrive in the next update." />
-  </div>
-));
+/** Dues, payments and receipts (F9, §6). */
+export default staffPage(async ({ db, pgId, pg }) => {
+  const day = today();
+  const [dues, payments, rawPayments] = await Promise.all([duesForPg(db, pgId, pg.rentRules, day), listPayments(db, pgId), collections(db).payments.find({ pgId: pg._id }).toArray()]);
+  const thisMonth = collectionsByMonth(rawPayments.map((p) => ({ id: p._id.toHexString(), stayId: p.stayId.toHexString(), direction: p.direction, amount: p.amount, paidOn: p.paidOn, voided: !!p.voidedAt })), day, 1)[0].amount;
+  return <MoneyBoard pgId={pgId} pgName={pg.name} upiId={pg.upi?.id} dues={dues} payments={payments} collectedThisMonth={thisMonth} today={day} />;
+}, "manageMoney");

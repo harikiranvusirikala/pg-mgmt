@@ -13,7 +13,12 @@ import { addDays, today } from "@/domain/dates";
 import { absenceCovers, cutoffLabel, foodPlanOn, tenantCanChange } from "@/domain/meals";
 import { MEALS, type MealCutoffs } from "@/domain/types";
 import type { Db } from "mongodb";
+import type { PgDoc } from "@/server/repositories/collections";
 import { absencesFor, mealFacts } from "@/server/repositories/meals";
+import { moneyForTenant } from "@/server/repositories/money";
+import { upiLink } from "@/domain/share";
+import { PayWithUpi } from "@/components/money/money-forms";
+import Link from "next/link";
 import { MealPlanner, type PlannerDay } from "./meal-planner";
 import { rentOn } from "@/domain/rent";
 import { currentStay } from "@/domain/stay-ops";
@@ -89,6 +94,8 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
           <EmptyState icon={HourglassIcon} title="Waiting for a room" description={`${pg.name} has your details and will give you a room. This page shows it once they do.`} />
         )}
 
+        {stays.length > 0 && <MyRent pgId={pgId} tenantId={tenant._id.toHexString()} pg={pg} db={db} roomNo={room?.roomNo} />}
+
         {stay && foodPlanOn(tenant, day) !== "none" && (
           <Card>
             <CardHeader>
@@ -135,4 +142,61 @@ async function MealPlannerSection({ pgId, tenantId, cutoffs, db }: { pgId: strin
   });
   const note = `Choices close: breakfast at ${cutoffLabel("breakfast", cutoffs)}, lunch at ${cutoffLabel("lunch", cutoffs)}, dinner at ${cutoffLabel("dinner", cutoffs)}.`;
   return <MealPlanner pgId={pgId} days={days} absences={absences} paused={absences.some((a) => !a.to)} firstOpenDay={firstOpen} cutoffNote={note} />;
+}
+
+async function MyRent({ pgId, tenantId, pg, db, roomNo }: { pgId: string; tenantId: string; pg: PgDoc; db: Db; roomNo?: string }) {
+  const day = today();
+  const money = await moneyForTenant(db, pgId, tenantId, pg.rentRules, day);
+  const { ledger } = money;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Rent</CardTitle>
+        <CardDescription>
+          {ledger.due > 0 ? (
+            <span className="text-destructive">
+              You owe <Money paise={ledger.due} />
+              {ledger.overdueSince && (
+                <>
+                  {" (due since "}
+                  <DateText date={ledger.overdueSince} />)
+                </>
+              )}
+            </span>
+          ) : (
+            "Paid up. Thank you!"
+          )}
+          {ledger.nextDueDate && !ledger.overdueSince && (
+            <>
+              {" · next due "}
+              <DateText date={ledger.nextDueDate} />
+            </>
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid grid-cols-1 gap-5">
+        {ledger.due > 0 && pg.upi && <PayWithUpi link={upiLink({ upiId: pg.upi.id, payee: pg.upi.payeeName, amount: ledger.due, note: `Rent${roomNo ? `, Room ${roomNo}` : ""}` })} amount={ledger.due} />}
+        {money.payments.filter((p) => !p.voidedAt).length > 0 && (
+          <div className="grid gap-2">
+            <p className="text-sm font-medium">My receipts</p>
+            <ul className="divide-y text-sm" aria-label="My receipts">
+              {money.payments
+                .filter((p) => !p.voidedAt)
+                .slice(0, 12)
+                .map((p) => (
+                  <li key={p._id.toHexString()} className="flex items-center gap-3 py-2">
+                    <DateText date={p.paidOn} className="w-24 text-muted-foreground" />
+                    <span className="flex-1">{p.direction === "out" ? "Refund" : "Paid"}</span>
+                    <Money paise={p.amount} className="font-medium" />
+                    <Link href={`/receipts/${p._id.toHexString()}`} className="text-xs text-primary underline-offset-4 hover:underline">
+                      {p.receiptNo}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }

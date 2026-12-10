@@ -11,7 +11,11 @@ import { rentOn } from "@/domain/rent";
 import { currentStay, StayError } from "@/domain/stay-ops";
 import { roomOn } from "@/domain/stays";
 import { InvalidIdError } from "@/server/ids";
+import { moneyForTenant } from "@/server/repositories/money";
 import { staysForPg } from "@/server/repositories/stays";
+import { LedgerList } from "@/components/money/ledger-list";
+import { VoidButton } from "@/components/money/money-forms";
+import { TenantMoneyActions } from "./tenant-money";
 import { getTenant } from "@/server/repositories/tenants";
 import { staffPage } from "../../staff-page";
 import { roomOptions } from "../room-options";
@@ -19,7 +23,7 @@ import { TenantEditForm, TenantStayActions } from "./tenant-forms";
 
 export const metadata: Metadata = { title: "Tenant" };
 
-export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId }, { tenantId }) => {
+export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, pg }, { tenantId }) => {
   const tenant = await getTenant(db, pgId, tenantId).catch((error) => {
     if (error instanceof StayError || error instanceof InvalidIdError) return null;
     throw error;
@@ -27,7 +31,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId }
   if (!tenant) return <EmptyState icon={UserXIcon} title="Tenant not found" description="They may have been removed." action={<Link href={`/pg/${pgId}/tenants`} className="text-sm font-medium text-primary underline">Back to Tenants</Link>} />;
 
   const day = today();
-  const stays = await staysForPg(db, pgId);
+  const [stays, money] = await Promise.all([staysForPg(db, pgId), moneyForTenant(db, pgId, tenantId, pg.rentRules, day)]);
   const rooms = await roomOptions(db, pgId, stays, day);
   const roomNo = new Map(rooms.map((r) => [r.id, r.roomNo]));
   const theirs = stays.filter((s) => s.tenantId === tenantId).sort((a, b) => b.startDate.localeCompare(a.startDate));
@@ -119,6 +123,87 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId }
           </CardContent>
         </Card>
       </div>
+
+      {theirs.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Money</CardTitle>
+            <CardDescription>
+              {money.ledger.due > 0 ? (
+                <span className="text-destructive">
+                  Owes <Money paise={money.ledger.due} />
+                  {money.ledger.overdueSince && (
+                    <>
+                      {" since "}
+                      <DateText date={money.ledger.overdueSince} />
+                    </>
+                  )}
+                </span>
+              ) : money.ledger.credit > 0 ? (
+                <>
+                  Has <Money paise={money.ledger.credit} /> credit
+                </>
+              ) : (
+                "Paid up"
+              )}
+              {money.ledger.nextDueDate && !money.ledger.overdueSince && (
+                <>
+                  {" · next due "}
+                  <DateText date={money.ledger.nextDueDate} />
+                </>
+              )}
+              {money.ledger.depositHeld > 0 && (
+                <>
+                  {" · deposit held "}
+                  <Money paise={money.ledger.depositHeld} />
+                </>
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-5">
+            {money.settlement && (
+              <p className="rounded-lg bg-brand-soft p-3 text-sm">
+                Checked out. Releasing the deposit of <Money paise={money.settlement.release} />{" "}
+                {money.settlement.refund > 0 ? (
+                  <>
+                    leaves <Money paise={money.settlement.refund} /> to refund.
+                  </>
+                ) : money.settlement.owed > 0 ? (
+                  <>
+                    still leaves <Money paise={money.settlement.owed} /> owed.
+                  </>
+                ) : (
+                  "settles everything."
+                )}
+              </p>
+            )}
+            <TenantMoneyActions
+              pgId={pgId}
+              tenant={{ id: tenantId, name: tenant.name, due: money.ledger.due }}
+              today={day}
+              canRelease={!!money.settlement}
+              refundDue={!money.settlement && active === undefined ? money.ledger.credit : 0}
+            />
+            <LedgerList ledger={money.ledger} voidButton={(id, kind, label) => <VoidButton pgId={pgId} kind={kind} id={id} label={label} />} />
+            {money.payments.length > 0 && (
+              <div className="grid gap-1 text-sm">
+                <p className="font-medium">Receipts</p>
+                <ul className="flex flex-wrap gap-2">
+                  {money.payments
+                    .filter((p) => !p.voidedAt)
+                    .map((p) => (
+                      <li key={p._id.toHexString()}>
+                        <Link href={`/receipts/${p._id.toHexString()}`} className="rounded-full border px-2.5 py-1 text-xs hover:bg-accent">
+                          {p.receiptNo}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {past.length > 0 && (
         <Card>

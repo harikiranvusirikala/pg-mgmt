@@ -14,6 +14,8 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { updateCutoffsAction } from "../meals/actions";
+import { updateRentRulesAction } from "../money/actions";
+import type { RentRules } from "@/domain/types";
 import { MEALS, MEAL_LABEL, type MealCutoffs } from "@/domain/types";
 import {
   deletePgAction,
@@ -255,6 +257,36 @@ export function CutoffsForm({ pgId, cutoffs }: { pgId: string; cutoffs: MealCuto
       ))}
       <div className="flex items-center gap-3">
         <SubmitButton pending={pending}>Save cut-offs</SubmitButton>
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+/** When rent is due (§6): each tenant's joining date, or one day of the month for everyone. */
+export function RentRulesForm({ pgId, rules }: { pgId: string; rules: RentRules }) {
+  const { state, pending, formProps } = useActionForm(updateRentRulesAction.bind(null, pgId));
+  const [mode, setMode] = useState(rules.mode);
+  return (
+    <form {...formProps} className="grid gap-5" aria-label="Rent rules">
+      <Field label="Rent is due" htmlFor="rent-mode">
+        <NativeSelect id="rent-mode" name="mode" value={mode} onChange={(e) => setMode(e.target.value as RentRules["mode"])}>
+          <option value="joiningDate">On each tenant&apos;s joining date, every month</option>
+          <option value="fixedDay">On the same day of the month for everyone</option>
+        </NativeSelect>
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        {mode === "fixedDay" && (
+          <Field label="Day of the month" htmlFor="rent-day" hint="1 to 28. A first, shorter month is charged by days.">
+            <Input id="rent-day" name="dueDay" type="number" inputMode="numeric" min={1} max={28} defaultValue={rules.dueDay} />
+          </Field>
+        )}
+        <Field label="Grace days" htmlFor="rent-grace" hint="Days after the due date before dues show as overdue">
+          <Input id="rent-grace" name="graceDays" type="number" inputMode="numeric" min={0} max={31} defaultValue={rules.graceDays} />
+        </Field>
+      </div>
+      <div className="flex items-center gap-3">
+        <SubmitButton pending={pending}>Save rent rules</SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>
