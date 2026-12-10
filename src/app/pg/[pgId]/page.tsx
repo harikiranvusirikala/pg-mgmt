@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Today" };
 
 /** Today (F2's empty state; the full page comes in step 9). */
 export default staffPage(async ({ db, pg, pgId }) => {
-  const rooms = await collections(db).rooms.countDocuments({ pgId: pg._id, archivedOn: { $exists: false } });
+  const rooms = await collections(db).rooms.countDocuments({ pgId: pg._id, archived: false });
   const steps = [
     { done: rooms > 0, label: "Add your rooms", href: `/pg/${pgId}/rooms` },
     { done: !!pg.joinTokenHash, label: "Share the Join link with tenants", href: `/pg/${pgId}/tenants` },

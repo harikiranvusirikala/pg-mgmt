@@ -16,7 +16,7 @@ test("create a PG, invite an admin who accepts, transfer ownership, then delete 
   // Invite an admin by Gmail; they see it on their dashboard and accept.
   await page.goto(`${pgUrl}/settings`);
   const adminEmail = `admin.${Date.now()}@example.com`;
-  await page.getByLabel("Invite an admin").fill(adminEmail);
+  await page.getByRole("textbox", { name: "Invite an admin" }).fill(adminEmail);
   await page.getByRole("button", { name: "Send invite" }).click();
   await expect(page.getByRole("status")).toContainText(`Invited ${adminEmail}`);
   await expect(page.getByRole("list", { name: "Invites waiting" })).toContainText(adminEmail);

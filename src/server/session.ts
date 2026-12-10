@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "./auth";
+import { getAuth } from "./auth";
 import { getDatabase } from "./db";
 
 export interface SessionUser {
@@ -20,7 +20,7 @@ export interface SessionUser {
  */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
   await getDatabase(); // connects again after a failed connection, which Better Auth's queries never do
-  const session = await auth.api.getSession({ headers: await headers(), query: { disableRefresh: true } });
+  const session = await getAuth().api.getSession({ headers: await headers(), query: { disableRefresh: true } });
   if (!session) return null;
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };

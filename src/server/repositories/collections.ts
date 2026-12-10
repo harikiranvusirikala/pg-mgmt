@@ -58,6 +58,8 @@ export interface RoomDoc {
   defaultRent?: Paise;
   comments?: string;
   createdOn: IsoDate;
+  /** Always present: MongoDB's partial indexes can't test for a missing field (`$exists: false`). */
+  archived: boolean;
   archivedOn?: IsoDate;
   createdAt: Date;
 }
