@@ -1,14 +1,32 @@
-import { DoorOpenIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui/blocks";
+import { today } from "@/domain/dates";
+import { bedsOn, occupantsOn } from "@/domain/stays";
+import { collections } from "@/server/repositories/collections";
+import { listRooms } from "@/server/repositories/rooms";
+import { staysForPg } from "@/server/repositories/stays";
 import { staffPage } from "../staff-page";
+import { RoomsBoard, type RoomCard } from "./rooms-board";
 
 export const metadata: Metadata = { title: "Rooms" };
 
-/** Placeholder until build step 5, so the navigation never links to a missing page. */
-export default staffPage(() => (
-  <div className="grid gap-6">
-    <PageHeader title="Rooms" />
-    <EmptyState icon={DoorOpenIcon} title="Coming soon" description="Rooms by floor, who is in each bed, and adding rooms arrive in the next update." />
-  </div>
-));
+/** Rooms by floor, who is in each bed, and adding, editing and removing rooms (F4). */
+export default staffPage(async ({ db, pgId, pg }) => {
+  const [rooms, stays, tenants] = await Promise.all([
+    listRooms(db, pgId),
+    staysForPg(db, pgId),
+    collections(db).tenants.find({ pgId: pg._id }, { projection: { name: 1 } }).toArray(),
+  ]);
+  const day = today();
+  const occupants = occupantsOn(stays, day);
+  const nameOf = new Map(tenants.map((t) => [t._id.toHexString(), t.name]));
+  const cards: RoomCard[] = rooms.map((r) => ({
+    id: r.id,
+    roomNo: r.roomNo,
+    floor: r.floor,
+    capacity: r.capacity,
+    defaultRent: r.defaultRent,
+    comments: r.comments,
+    occupants: (occupants.get(r.id) ?? []).map((id) => nameOf.get(id) ?? "Tenant").sort(),
+  }));
+  return <RoomsBoard pgId={pgId} rooms={cards} beds={bedsOn(rooms, stays, day)} />;
+});

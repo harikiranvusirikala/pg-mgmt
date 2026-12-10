@@ -13,7 +13,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 2 | The look: design system, themes and app shell | Built 2026-12-10 on `main` (70 unit and 31 e2e tests pass). Waiting for the owner's approval of the look at `/dev/ui` and `/dev/app`. See the step 2 notes |
 | 3 | Database and Google sign-in (F1) | Done 2026-12-10. Live at https://pg-manage-easy.vercel.app with real Google sign-in; database and e2e tests pass against Atlas |
 | 4 | PGs, roles and admins (F2, F3, §8) | Done 2026-12-10 (unit 168, database 7, e2e 49 pass). See the step 3–4 notes |
-| 5 | Rooms (F4) | Not started |
+| 5 | Rooms (F4) | Done 2026-12-10 (unit 175, database 11, e2e 53 pass). See the step 5 notes |
 | 6 | Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7) | Not started |
 | 7 | Meals and the Kitchen link (F8, §7) | Not started |
 | 8 | Rent, payments and receipts (F9, §6) | Not started |
@@ -203,6 +203,11 @@ The owner approves the look here, before any feature screens are built.
   - Remove a room: refused while occupied; archived once it has history.
   - `occupancy.ts` (beds per room and date, from stays).
 - **Tests:** room-number parsing and validation (the old app's rules), capacity rules, occupancy over dates, and e2e for adding, editing and removing rooms.
+
+- **Step 5 notes (2026-12-10):**
+  - **Room numbers:** `src/domain/rooms.ts` (`parseRoomNumbers`, `roomRange`, `compareRoomNos`) keeps the old Setup page's rules, adds a from–to helper, and sorts naturally (`501` before `1001`, `A-2` before `A-10`).
+  - **Occupancy always comes from stays** (`peakOccupancy` from today on). Capacity can't drop below it, and an occupied room can't be removed. A room with history is archived (the `archived` flag), which frees its number; one never used is deleted.
+  - **Room tiles** are shaded with the brand gradient in proportion to how full they are (the old app shaded by occupancy too), with a bed bar and the occupants' names.
 
 ## Step 6: Tenants: Join link, check-in, stays and the tenant's page (F5, F6, F7)
 
