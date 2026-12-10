@@ -18,7 +18,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | 7 | Meals and the Kitchen link (F8, §7) | Done 2026-12-10 (unit 185, database 17, e2e 60 pass). See the step 7 notes |
 | 8 | Rent, payments and receipts (F9, §6) | Done 2026-12-10 (unit 188, database 21, e2e 62 pass). See the step 8 notes |
 | 9 | Today page and reports (F10) | Done 2026-12-10 (unit 190, e2e 64 pass). See the step 9 notes |
-| 10 | Landing page, search engines and Tag Manager | Not started |
+| 10 | Landing page, search engines and Tag Manager | Done 2026-12-10 (unit 204, e2e 76 pass). Live once pushed: Tag Manager loads on production after the deploy (GTM_ID is set). See the step 10 notes |
 | 11 | Backups, hardening and the final check (F12, §11) | Not started |
 | 12 | Cut-over: remove the old app, shut down Render | Not started |
 
@@ -296,6 +296,13 @@ The owner approves the look here, before any feature screens are built.
   - Metadata, Open Graph image, icons; `robots.txt` and `sitemap.xml` on production only.
   - Tag Manager on `/` only, skipped when the address has `returnTo`, with its CSP sources on `/` only.
 - **Tests:** metadata and description length, robots per environment, that Tag Manager is absent on every other page and when `GTM_ID` is unset, and no CSP violations.
+
+- **Step 10 notes (2026-12-10):**
+  - **Landing page:** `src/app/page.tsx` (static) with `src/components/landing/`: `sections.tsx` (hero, how it works, spotlights, features, privacy, FAQ, get started), `content.ts` (title, description, FAQ, JSON-LD) and `previews.tsx`.
+  - **Pictures of the app are drawn, not screenshots:** `previews.tsx` renders the app's own components with invented data (a phone showing Today, the Kitchen link, a WhatsApp reminder, a receipt). They follow the visitor's theme (so both themes come for free), can't go stale, and weigh nothing. Each is `aria-hidden` and `inert`, with a caption for screen readers.
+  - **Link preview:** `src/app/opengraph-image.png` (1200 × 630, 65 KB) and its alt text, drawn by `npm run icons` (`scripts/app-icons.mts`).
+  - **Search engines:** `src/server/site.ts` (`siteUrl`, `robotsFor`, `sitemapFor`), used by `robots.ts`, `sitemap.ts` and `metadataBase` in the root layout. Only production (`VERCEL_ENV=production`) may be indexed, and private paths are always disallowed.
+  - **Tag Manager:** `src/server/tag-manager.ts` (`gtmId` accepts only `GTM-` plus capitals and digits), `src/components/landing/google-tag-manager.tsx`, and a second header rule for `/` in `security-headers.ts`. `GTM_ID` is read at build time: after changing it in Vercel, redeploy.
 
 ## Step 11: Backups, hardening and the final check (F12, §11)
 

@@ -40,3 +40,19 @@ export async function addAndCheckIn(page: Page, pgUrl: string, name: string, roo
   await checkIn.getByRole("button", { name: "Check in" }).click();
   await expect(page.getByText("Checked in.")).toBeVisible();
 }
+
+/** Elements whose right edge is past the screen: the page would scroll sideways on a phone. */
+export async function overflowing(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    // The phone's screen, not the layout: a phone widens the layout to fit content that's too wide.
+    const width = window.screen.width;
+    const wide = (el: Element) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > width + 1 && getComputedStyle(el).position !== "fixed";
+    const found: string[] = [];
+    // The innermost ones: the cause, not every container stretched around it.
+    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+      if (!wide(el) || [...el.children].some(wide)) continue;
+      found.push(`${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}" right=${Math.round(el.getBoundingClientRect().right)}`);
+    }
+    return found.slice(0, 8);
+  });
+}

@@ -1,28 +1,41 @@
-import { Building2Icon } from "lucide-react";
-import { Suspense } from "react";
-import { SignInButton, SignInError } from "@/components/auth/sign-in-button";
+import type { Metadata } from "next";
+import { DESCRIPTION, SITE_NAME, TITLE, structuredData } from "@/components/landing/content";
+import { GoogleTagManager } from "@/components/landing/google-tag-manager";
+import { Faq, Features, GetStarted, Hero, HowItWorks, LandingFooter, LandingHeader, Privacy, Spotlights } from "@/components/landing/sections";
+import type { AuthUrlEnv } from "@/server/auth-urls";
+import { siteUrl } from "@/server/site";
+import { gtmId, type TagManagerEnv } from "@/server/tag-manager";
 
-/** The landing page (static). The full page for search engines comes in step 10. */
+// The landing page: sign-in, and the only page search engines see (robots.ts, sitemap.ts). Static:
+// the link preview beside it (opengraph-image.png) is drawn by `npm run icons`.
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  // One address for this page, also when a signed-out link adds ?returnTo= (src/proxy.ts).
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: SITE_NAME, title: TITLE, description: DESCRIPTION, url: "/", locale: "en_IN" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
 export default function Home() {
+  // `<` escaped so no text can close the script early (Next.js's JSON-LD guide).
+  const jsonLd = JSON.stringify(structuredData(siteUrl(process.env as AuthUrlEnv))).replace(/</g, "\\u003c");
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <span className="flex size-12 items-center justify-center rounded-xl bg-brand text-primary-foreground shadow-md">
-        <Building2Icon className="size-6" aria-hidden />
-      </span>
-      <div className="grid gap-3">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          <span className="text-brand">PG Manager</span>
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          Rooms, tenants, rent and the cook&apos;s daily meal count, for paying-guest accommodation.
-        </p>
-      </div>
-      <div className="flex flex-col items-start gap-3">
-        <SignInButton />
-        <Suspense>
-          <SignInError />
-        </Suspense>
-      </div>
-    </main>
+    <>
+      {/* First, as Google asks, and on this page only; nothing without GTM_ID (production). */}
+      <GoogleTagManager id={gtmId(process.env as TagManagerEnv)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <LandingHeader />
+      <main className="flex-1">
+        <Hero />
+        <HowItWorks />
+        <Spotlights />
+        <Features />
+        <Privacy />
+        <Faq />
+        <GetStarted />
+      </main>
+      <LandingFooter />
+    </>
   );
 }

@@ -1,23 +1,7 @@
 import { expect, hasDatabase, test } from "./fixtures";
-import { addAndCheckIn, addRoomsViaUi, createPgViaUi } from "./helpers";
+import { addAndCheckIn, addRoomsViaUi, createPgViaUi, overflowing } from "./helpers";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
-
-/** Elements whose right edge is past the screen: the page would scroll sideways on a phone. */
-async function overflowing(page: import("@playwright/test").Page): Promise<string[]> {
-  return page.evaluate(() => {
-    // The phone's screen, not the layout: a phone widens the layout to fit content that's too wide.
-    const width = window.screen.width;
-    const wide = (el: Element) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > width + 1 && getComputedStyle(el).position !== "fixed";
-    const found: string[] = [];
-    // The innermost ones: the cause, not every container stretched around it.
-    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
-      if (!wide(el) || [...el.children].some(wide)) continue;
-      found.push(`${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}" right=${Math.round(el.getBoundingClientRect().right)}`);
-    }
-    return found.slice(0, 8);
-  });
-}
 
 test("every page fits a phone's width (nothing scrolls sideways)", async ({ page, signIn }, testInfo) => {
   test.skip(testInfo.project.name !== "phone");

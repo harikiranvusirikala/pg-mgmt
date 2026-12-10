@@ -3,8 +3,12 @@ import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/misc";
 import "./globals.css";
+import type { AuthUrlEnv } from "@/server/auth-urls";
+import { siteUrl } from "@/server/site";
 
 export const metadata: Metadata = {
+  // Makes link-preview images and canonical links absolute (src/server/site.ts).
+  metadataBase: new URL(siteUrl(process.env as AuthUrlEnv)),
   title: { default: "PG Manager", template: "%s · PG Manager" },
   description: "Run your paying-guest accommodation: rooms, tenants, rent and the cook's daily meal count.",
   applicationName: "PG Manager",

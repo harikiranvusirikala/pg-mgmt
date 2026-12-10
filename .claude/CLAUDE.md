@@ -101,6 +101,13 @@ npm run test:e2e:focus      # only the specs in .e2e-focus (git-ignored; lines l
   - **Code:** report data is in `src/server/repositories/reports.ts`. Pages are `/pg/<pg>` (Today) and `/pg/<pg>/reports[/90]` (`[[...range]]`: a Next.js page file can't have extra exports).
   - **Phones:** give a chart's figure and wrapper `min-w-0` and `w-full`, or the page widens.
 
+- **Step 10 (2026-12-10):**
+  - **Landing:** `src/components/landing/` (`sections.tsx`, `content.ts` with title, description, FAQ and JSON-LD, plus `previews.tsx`, which draws the app's own components with invented data; keep them `aria-hidden` and `inert`).
+  - **Search engines:** `src/server/site.ts` decides robots, the sitemap and `metadataBase`. Only `VERCEL_ENV=production` is indexable.
+  - **Tag Manager:** `src/server/tag-manager.ts` and `google-tag-manager.tsx`, on `/` only, with its own CSP rule (`headerRules`). `GTM_ID` is read at build time; e2e clears it.
+  - **Link preview:** `src/app/opengraph-image.png`, from `npm run icons`.
+  - **E2E:** `overflowing(page)` (in `e2e/helpers.ts`) lists the elements wider than the phone.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview

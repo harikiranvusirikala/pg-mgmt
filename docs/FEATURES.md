@@ -103,5 +103,10 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Reports:** Beds filled (against capacity), Meals (Breakfast, Lunch, Dinner), Veg and Non-Veg, and Collections per month. 30 or 90 days; money covers 12 months. Averages count only the days the PG had beds.
 - **Today** shows the meal of the moment: breakfast until 10:00, lunch until 15:00, then dinner.
 
+### Landing page (step 10, 2026-12-10)
+- **Pictures of the app are drawn live** from its own components with invented data, instead of screenshots: they follow the visitor's Day or Night choice and always match the current design.
+- **Copy:** free with no ads; the privacy facts (each PG's data seen only by its staff, no trackers after sign-in, the cook sees counts only, no payment gateway, stored in Mumbai); and seven FAQ answers.
+- **Search engines see the landing page only**, and only on production.
+
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.

@@ -1,0 +1,1 @@
+PG Manager: run your PG from your phone. A phone shows the Today page with beds filled, dinner count, dues and today's meals.
