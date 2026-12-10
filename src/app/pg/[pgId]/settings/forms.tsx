@@ -1,0 +1,222 @@
+"use client";
+
+import { MoreHorizontalIcon } from "lucide-react";
+import { useActionState, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { UserAvatar } from "@/components/shell/account-menu";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Field } from "@/components/ui/field";
+import { FormMessage, type FormState } from "@/components/ui/form-message";
+import { Input, NativeSelect } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
+import {
+  deletePgAction,
+  inviteAdminAction,
+  leavePgAction,
+  removeMemberAction,
+  revokeInviteAction,
+  transferOwnershipAction,
+  updateGeneralAction,
+} from "./actions";
+
+export function GeneralForm({ pgId, name, address, upiId, payeeName }: { pgId: string; name: string; address?: string; upiId?: string; payeeName?: string }) {
+  const [state, action] = useActionState(updateGeneralAction.bind(null, pgId), {} as FormState);
+  return (
+    <form action={action} className="grid gap-5" aria-label="General">
+      <Field label="PG name" htmlFor="name">
+        <Input id="name" name="name" defaultValue={name} required maxLength={80} />
+      </Field>
+      <Field label="Address" htmlFor="address" hint="Shown on receipts">
+        <Input id="address" name="address" defaultValue={address} maxLength={200} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="UPI ID" htmlFor="upiId" hint="Tenants pay straight to it with the QR on their page">
+          <Input id="upiId" name="upiId" defaultValue={upiId} placeholder="name@okhdfcbank" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+        </Field>
+        <Field label="Name on the UPI account" htmlFor="payeeName">
+          <Input id="payeeName" name="payeeName" defaultValue={payeeName} maxLength={80} />
+        </Field>
+      </div>
+      <div className="flex items-center gap-3">
+        <SubmitButton pendingText="Saving…">Save</SubmitButton>
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+export function InviteAdminForm({ pgId }: { pgId: string }) {
+  const [state, action] = useActionState(inviteAdminAction.bind(null, pgId), {} as FormState);
+  return (
+    <form action={action} className="grid gap-3" aria-label="Invite an admin">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <Field label="Invite an admin" htmlFor="invite-email" className="flex-1">
+          <Input id="invite-email" name="email" type="email" placeholder="their.name@gmail.com" required autoCapitalize="none" />
+        </Field>
+        <SubmitButton pendingText="Inviting…">Send invite</SubmitButton>
+      </div>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+export function MemberRow({ pgId, member, isMe, canRemove }: { pgId: string; member: { userId: string; name: string; email: string; image: string | null; role: string }; isMe: boolean; canRemove: boolean }) {
+  const [pending, start] = useTransition();
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <UserAvatar user={member} className="size-9" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">
+          {member.name} {isMe && <span className="text-sm font-normal text-muted-foreground">(you)</span>}
+        </p>
+        <p className="truncate text-sm text-muted-foreground">{member.email}</p>
+      </div>
+      <Badge variant={member.role === "owner" ? "default" : "secondary"}>{member.role === "owner" ? "Owner" : "Admin"}</Badge>
+      {canRemove && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={`Options for ${member.name}`} disabled={pending}>
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" aria-label={`Options for ${member.name}`}>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() =>
+                start(async () => {
+                  const result = await removeMemberAction(pgId, member.userId);
+                  if (result.error) toast.error(result.error);
+                  else toast.success(`${member.name} was removed`);
+                })
+              }
+            >
+              Remove from this PG
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </li>
+  );
+}
+
+export function RevokeInviteButton({ pgId, inviteId, email }: { pgId: string; inviteId: string; email: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button variant="ghost" size="sm" disabled={pending} aria-label={`Withdraw the invite to ${email}`} onClick={() => start(async () => void (await revokeInviteAction(pgId, inviteId)))}>
+      Withdraw
+    </Button>
+  );
+}
+
+/** A dialog confirmed by typing the PG's name (transfer, delete). */
+function ConfirmByName({
+  title,
+  description,
+  trigger,
+  submit,
+  pgName,
+  action,
+  children,
+}: {
+  title: string;
+  description: string;
+  trigger: string;
+  submit: string;
+  pgName: string;
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  children?: React.ReactNode;
+}) {
+  const [state, formAction] = useActionState(action, {} as FormState);
+  const [typed, setTyped] = useState("");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="destructive-outline">{trigger}</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <form action={formAction} className="grid gap-5" aria-label={title}>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          {children}
+          <Field label={`Type ${pgName} to confirm`} htmlFor="confirm">
+            <Input id="confirm" name="confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+          </Field>
+          <FormMessage state={state} />
+          <DialogFooter>
+            <SubmitButton variant="destructive" disabled={typed.trim() !== pgName}>
+              {submit}
+            </SubmitButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function TransferOwnership({ pgId, pgName, admins }: { pgId: string; pgName: string; admins: { userId: string; name: string }[] }) {
+  if (admins.length === 0) return <p className="text-sm text-muted-foreground">Invite an admin first: ownership can only go to an admin of this PG.</p>;
+  return (
+    <ConfirmByName
+      title="Transfer ownership"
+      description="The new owner can delete the PG and transfer it again. You'll stay on as an admin."
+      trigger="Transfer ownership…"
+      submit="Transfer ownership"
+      pgName={pgName}
+      action={transferOwnershipAction.bind(null, pgId)}
+    >
+      <Field label="New owner" htmlFor="newOwner">
+        <NativeSelect id="newOwner" name="newOwner" required defaultValue="">
+          <option value="" disabled>
+            Choose an admin
+          </option>
+          {admins.map((a) => (
+            <option key={a.userId} value={a.userId}>
+              {a.name}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
+    </ConfirmByName>
+  );
+}
+
+export function DeletePg({ pgId, pgName }: { pgId: string; pgName: string }) {
+  return (
+    <ConfirmByName
+      title={`Delete ${pgName}?`}
+      description="Rooms, tenants, meals, payments and receipts are deleted for everyone. This can't be undone."
+      trigger="Delete PG…"
+      submit="Delete PG"
+      pgName={pgName}
+      action={deletePgAction.bind(null, pgId)}
+    />
+  );
+}
+
+export function LeavePg({ pgId, pgName }: { pgId: string; pgName: string }) {
+  const [state, action] = useActionState(() => leavePgAction(pgId), {} as FormState);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="destructive-outline">Leave this PG…</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <form action={action} className="grid gap-5" aria-label="Leave this PG">
+          <DialogHeader>
+            <DialogTitle>Leave {pgName}?</DialogTitle>
+            <DialogDescription>You&apos;ll lose access until an admin invites you again.</DialogDescription>
+          </DialogHeader>
+          <FormMessage state={state} />
+          <DialogFooter>
+            <SubmitButton variant="destructive">Leave</SubmitButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -5,10 +5,10 @@ import { Dashboard } from "./dashboard";
 
 export const metadata: Metadata = { title: "Your PGs" };
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <Suspense fallback={<DashboardLoading />}>
-      <Dashboard />
+      <Dashboard searchParams={searchParams as Promise<{ create?: string }>} />
     </Suspense>
   );
 }

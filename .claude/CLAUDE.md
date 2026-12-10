@@ -62,6 +62,14 @@ npx playwright test e2e/skeleton.spec.ts --project=desktop    # one file, one pr
   - **Domain helpers:** money is integer paise (`src/domain/money.ts`: `formatMoney` gives `₹1,25,000`, plus `parseRupees`). Dates are `YYYY-MM-DD` strings in IST (`src/domain/dates.ts`: `today()`, `addDays`, `formatDate` gives `10 Dec 2026`).
   - **Gallery:** `/dev/ui` and `/dev/app` (mock Today and Tenants pages) are public, use invented data and are `noindex`.
 
+- **Steps 3–4 (code, 2026-12-10):**
+  - **Database and auth:** `src/server/db.ts` (`lazyDatabase` and `getDatabase`), `auth-options.ts` (shared with the e2e fixture, so no `server-only`), `session.ts` (`getUser` and `requireUser`), `permissions.ts` (`requireRole(pgId, action)`, which returns `{ user, role, pg, db, pgId }`).
+  - **Repositories:** `src/server/repositories/` (`collections.ts` has the document types, plus `pgs.ts`, `members.ts` and `indexes.ts`). Every function takes a `pgId`.
+  - **Validation:** inputs are parsed with zod in `src/server/validation.ts`. Bound ids are untrusted: go through `toObjectId`, and catch `InvalidIdError`.
+  - **Pages:** a PG page is `export default staffPage(async (ctx) => …, action)`. Actions return `FormState` (`{ error | saved | message }`) for `useActionState`, then call `refresh()`.
+  - **Tests:** `hasDatabase` in `e2e/fixtures.ts` skips tests that need MongoDB. `signIn(page, name, { email })` makes a fresh user.
+  - **Domain:** `src/domain/` holds the pure logic for every later step. Ranges are half-open, money is paise, dates are `YYYY-MM-DD` in IST.
+
 Everything below describes the **old app**, which stays in the repo until build step 12.
 
 ## Overview
