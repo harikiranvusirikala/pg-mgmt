@@ -40,6 +40,8 @@ it("knows CRED takes payment links only up to ₹2,000 (owner tested)", () => {
   expect(UPI_APPS.filter((a) => a.name !== "CRED").every((a) => upiAppLimitBelow(a, 10000000) === null)).toBe(true);
 });
 
-it("writes the Android intent link Chrome uses to open a UPI app", () => {
-  expect(upiIntentLink(upiLink({ upiId: "a@b", payee: "P", amount: 800000 }))).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;end");
+it("writes the Android intent links Chrome uses to open a UPI app, or one named app", () => {
+  const link = upiLink({ upiId: "a@b", payee: "P", amount: 800000 });
+  expect(upiIntentLink(link)).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;end");
+  expect(upiIntentLink(link, "com.phonepe.app")).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;package=com.phonepe.app;end");
 });

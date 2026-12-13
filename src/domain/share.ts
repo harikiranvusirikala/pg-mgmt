@@ -22,17 +22,20 @@ export function receiptText({ receiptNo, name, amount, paidOn, method, pgName, r
 
 /**
  * UPI apps opened by their own links (owner request: Google Pay, PhonePe, Paytm, CRED, Amazon Pay).
- * A plain upi:// link has no app chooser on iPhones: it opens whichever app claimed it, often
- * WhatsApp, whose UPI payments stop at ₹2,000 (owner report). These links can only be checked on a
- * phone with the app installed.
+ * - iPhone: each app's own scheme. A plain upi:// link has no chooser there: it opens whichever app
+ *   claimed it, often WhatsApp, whose UPI payments stop at ₹2,000 (owner report). All five tested.
+ * - Android: a upi intent naming the app's package. A plain upi:// link, and an intent without a
+ *   package, did nothing in Chrome on the owner's phone with Google Pay and PhonePe installed.
+ * These links can only be checked on a phone with the app installed.
  */
 export const UPI_APPS = [
-  { name: "Google Pay", scheme: "tez://upi/pay" },
-  { name: "PhonePe", scheme: "phonepe://pay" },
-  { name: "Paytm", scheme: "paytmmp://pay" },
+  { name: "Google Pay", scheme: "tez://upi/pay", androidPackage: "com.google.android.apps.nbu.paisa.user" },
+  { name: "PhonePe", scheme: "phonepe://pay", androidPackage: "com.phonepe.app" },
+  { name: "Paytm", scheme: "paytmmp://pay", androidPackage: "net.one97.paytm" },
   // CRED stops payment links to a personal UPI ID at ₹2,000 (owner tested; Google Pay and Amazon Pay don't).
-  { name: "CRED", scheme: "credpay://upi/pay", limit: 200000 },
-  { name: "Amazon Pay", scheme: "amazonpay://upi/pay" },
+  { name: "CRED", scheme: "credpay://upi/pay", androidPackage: "com.dreamplug.androidapp", limit: 200000 },
+  // On Android, Amazon Pay is part of the Amazon shopping app.
+  { name: "Amazon Pay", scheme: "amazonpay://upi/pay", androidPackage: "in.amazon.mShop.android.shopping" },
 ] as const;
 
 /** The most an app takes through a payment link, if it is less than `amount` (CRED: ₹2,000); otherwise null. */
@@ -46,12 +49,11 @@ export function upiAppLink(link: string, scheme: string): string {
 }
 
 /**
- * The same payment as an Android intent link: Chrome's documented way for a page to open an app. It
- * lists the phone's UPI apps (or opens the default one). A bare upi:// link did nothing in Chrome on
- * the owner's Android phone.
+ * The same payment as an Android intent link (Chrome's documented way for a page to open an app),
+ * for one app's package or, without one, any UPI app.
  */
-export function upiIntentLink(link: string): string {
-  return `${link.replace(/^upi:\/\/pay/, "intent://pay")}#Intent;scheme=upi;end`;
+export function upiIntentLink(link: string, androidPackage?: string): string {
+  return `${link.replace(/^upi:\/\/pay/, "intent://pay")}#Intent;scheme=upi;${androidPackage ? `package=${androidPackage};` : ""}end`;
 }
 
 /** A UPI payment link (the tenant's UPI app opens with the amount filled in); money goes to the PG's own UPI ID. */

@@ -200,10 +200,11 @@ export function ReleaseDepositButton({ pgId, tenantId }: { pgId: string; tenantI
 const noSubscribe = () => () => {};
 
 /**
- * Pay with UPI (§6): a QR for another phone and, on phones, buttons that open a UPI app. A plain
- * link opens Android's list of UPI apps (as an intent:// link: Chrome ignored a bare upi:// one), but
- * on an iPhone it goes straight to whichever app claimed upi:// links (often WhatsApp, which stops at
- * ₹2,000). So Android gets that one button, and iPhones a button per app (owner reports, 2026-12-13).
+ * Pay with UPI (§6): a QR for another phone and, on phones, a button per UPI app. A single plain link
+ * failed both ways: on an iPhone it went straight to whichever app claimed upi:// links (often
+ * WhatsApp, which stops at ₹2,000), and on Android Chrome did nothing, even as an intent link. So each
+ * app has its own link: its scheme on iPhones, an intent naming its package on Android (`UPI_APPS`;
+ * owner reports, 2026-12-13).
  *
  * Copy UPI ID and Save QR are for amounts an app refuses by link (CRED above ₹2,000): paying to a
  * typed UPI ID, or scanning a saved QR from the gallery, has the normal UPI limit.
@@ -269,44 +270,36 @@ export function PayWithUpi({ link, amount, upiId }: { link: string; amount: numb
         </div>
       )}
       <div className="grid w-full gap-3 sm:w-auto">
-        {apple ? (
-          <div role="group" aria-labelledby="pay-with" className="grid gap-2 pointer-fine:hidden">
-            <p id="pay-with" className="text-center text-sm font-medium sm:text-left">
-              Pay {formatMoney(amount)} with
-            </p>
-            {/* White tiles in both themes, so the brands' own colours stay visible at night. */}
-            <div className="grid grid-cols-3 gap-2">
-              {UPI_APPS.map((app) => {
-                const limit = upiAppLimitBelow(app, amount);
-                return (
-                  <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
-                    <a href={upiAppLink(link, app.scheme)}>
-                      <UpiAppLogo app={app.name} className="size-6" />
-                      {app.name}
-                      {limit !== null && <span className="text-[11px] font-normal text-neutral-600">up to {formatMoney(limit)}</span>}
-                    </a>
-                  </Button>
-                );
-              })}
-            </div>
-            {limited.length > 0 && (
-              <p className="text-center text-xs text-muted-foreground sm:text-left">
-                {limited.map((app) => app.name).join(", ")} takes a payment link only up to {formatMoney(upiAppLimitBelow(limited[0], amount)!)}. For more, copy the UPI ID and pay it in the app.
-              </p>
-            )}
-            <Button asChild variant="ghost" size="sm">
-              <a href={link}>
-                <SmartphoneIcon /> Another UPI app
-              </a>
-            </Button>
+        <div role="group" aria-labelledby="pay-with" className="grid gap-2 pointer-fine:hidden">
+          <p id="pay-with" className="text-center text-sm font-medium sm:text-left">
+            Pay {formatMoney(amount)} with
+          </p>
+          {/* White tiles in both themes, so the brands' own colours stay visible at night. */}
+          <div className="grid grid-cols-3 gap-2">
+            {UPI_APPS.map((app) => {
+              const limit = upiAppLimitBelow(app, amount);
+              return (
+                <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
+                  <a href={apple ? upiAppLink(link, app.scheme) : upiIntentLink(link, app.androidPackage)}>
+                    <UpiAppLogo app={app.name} className="size-6" />
+                    {app.name}
+                    {limit !== null && <span className="text-[11px] font-normal text-neutral-600">up to {formatMoney(limit)}</span>}
+                  </a>
+                </Button>
+              );
+            })}
           </div>
-        ) : (
-          <Button asChild size="lg" className="pointer-fine:hidden">
-            <a href={upiIntentLink(link)}>
-              <SmartphoneIcon /> Pay {formatMoney(amount)} with a UPI app
+          {limited.length > 0 && (
+            <p className="text-center text-xs text-muted-foreground sm:text-left">
+              {limited.map((app) => app.name).join(", ")} takes a payment link only up to {formatMoney(upiAppLimitBelow(limited[0], amount)!)}. For more, copy the UPI ID and pay it in the app.
+            </p>
+          )}
+          <Button asChild variant="ghost" size="sm">
+            <a href={apple ? link : upiIntentLink(link)}>
+              <SmartphoneIcon /> Another UPI app
             </a>
           </Button>
-        )}
+        </div>
         <p className="text-center text-sm text-muted-foreground sm:text-left">
           Or scan the code with any UPI app. Money goes straight to the PG; they record it once it arrives.
         </p>

@@ -106,13 +106,15 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
     await expect(payWith.getByRole("link", { name: "Another UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=/);
     await expect(tenantPage.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveCount(0);
 
-    // Android lists the UPI apps for a plain upi:// link, so it gets just that button.
+    // Android: the same tiles, each an intent naming the app's package (Chrome did nothing with a plain
+    // upi:// link or an intent without a package on the owner's phone).
     const android = await openPage({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
     await android.context().addCookies(await tenantPage.context().cookies()); // the same tenant, signed in
     await android.goto(`/me/${pgId}`);
-    await expect(android.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveAttribute("href", /^intent:\/\/pay\?pa=mohan%40okhdfcbank&.*#Intent;scheme=upi;end$/);
-    await expect(android.getByRole("link", { name: "PhonePe" })).toHaveCount(0);
-    await expect(android.getByRole("link", { name: "Another UPI app" })).toHaveCount(0);
+    const androidPay = android.getByRole("group", { name: "Pay ₹6,850 with" });
+    await expect(androidPay.getByRole("link", { name: "Google Pay" })).toHaveAttribute("href", /^intent:\/\/pay\?pa=mohan%40okhdfcbank&.*#Intent;scheme=upi;package=com\.google\.android\.apps\.nbu\.paisa\.user;end$/);
+    await expect(androidPay.getByRole("link", { name: "PhonePe" })).toHaveAttribute("href", /#Intent;scheme=upi;package=com\.phonepe\.app;end$/);
+    await expect(androidPay.getByRole("link", { name: "Another UPI app" })).toHaveAttribute("href", /^intent:\/\/pay\?.*#Intent;scheme=upi;end$/);
     await expect(android.getByRole("link", { name: "Save QR" })).toHaveAttribute("download", "upi-qr.png");
   }
   await tenantPage.getByRole("list", { name: "My receipts" }).getByRole("link", { name: "MM-0001" }).click();
