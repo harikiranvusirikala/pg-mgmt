@@ -11,7 +11,7 @@ import { reminderText, whatsappLink } from "@/domain/share";
 export function RemindButton({ name, due, since, pgName, upiId, phone }: { name: string; due: Paise; since: IsoDate | null; pgName: string; upiId?: string; phone?: string }) {
   const how = phone ? "opens in a new tab" : "no phone saved: choose the chat; opens in a new tab";
   return (
-    <Button variant="ghost" size="icon-sm" className="text-success hover:text-success" asChild>
+    <Button variant="ghost" size="icon-sm" asChild>
       <a href={whatsappLink(reminderText({ name, due, since, pgName, upiId }), phone)} target="_blank" rel="noopener noreferrer" aria-label={`Remind ${name} on WhatsApp (${how})`} title={phone ? "Remind on WhatsApp" : "Remind on WhatsApp (no phone saved: choose the chat)"}>
         <WhatsAppIcon />
       </a>

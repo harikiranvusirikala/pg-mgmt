@@ -140,7 +140,7 @@ export function ReminderPreview() {
         <Money paise={due.paise} className="font-semibold text-destructive" />
       </div>
       <span className="inline-flex w-fit items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm font-medium">
-        <WhatsAppIcon className="text-success" /> Remind on WhatsApp
+        <WhatsAppIcon /> Remind on WhatsApp
       </span>
       <p className="ml-6 rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-sm text-[#111b21] shadow-xs dark:bg-[#005c4b] dark:text-[#e9edef]">
         {reminderText({ name: due.name, due: due.paise, since: due.since, pgName: PG, upiId: "srisai@okaxis" })}
