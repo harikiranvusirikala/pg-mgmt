@@ -97,7 +97,7 @@ export function RecordPaymentDialog({ pgId, tenants, tenantId: fixed, direction 
       {fixed ? <input type="hidden" name="tenantId" value={fixed} /> : <TenantSelect tenants={tenants} value={tenantId} onChange={pick} />}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Amount (₹)" htmlFor="pay-amount">
-          <Input id="pay-amount" name="amount" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="6500" />
+          <Input id="pay-amount" name="amount" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} />
         </Field>
         <Field label={refund ? "Paid back on" : "Paid on"} htmlFor="pay-date">
           <Input id="pay-date" name="paidOn" type="date" required defaultValue={today} max={today} />
@@ -140,7 +140,7 @@ export function AddChargeDialog({ pgId, tenants, tenantId: fixed, today, open, o
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Amount (₹)" htmlFor="charge-amount">
-          <Input id="charge-amount" name="amount" inputMode="decimal" required placeholder="850" />
+          <Input id="charge-amount" name="amount" inputMode="decimal" required />
         </Field>
         <Field label="Date" htmlFor="charge-date">
           <Input id="charge-date" name="dueDate" type="date" required defaultValue={today} />

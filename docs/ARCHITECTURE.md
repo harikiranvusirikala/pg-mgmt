@@ -113,7 +113,7 @@ test/, e2e/, scripts/                fixtures and seed, Playwright, db:setup / s
 
 ## 5. Data model
 
-All collections except Better Auth's carry `pgId`, and every repository function requires it.
+All collections except Better Auth's and `userSettings` carry `pgId`, and every repository function requires it.
 
 | Collection | Fields (main ones) | Notes |
 |---|---|---|
@@ -128,6 +128,7 @@ All collections except Better Auth's carry `pgId`, and every repository function
 | `absences` | `pgId`, `tenantId`, `from`, `to?`, `by` | "Away from X to Y" skips every meal in that range. With no `to`, it's the old app's "Meal status" switch turned off: meals are paused until the tenant turns them back on |
 | `charges` | `pgId`, `tenantId`, `stayId`, `kind`: `deposit` \| `extra` \| `discount`, `amount`, `dueDate`, `description`, `by`, `voidedAt?`, `voidReason?` | Rent is **not** stored; it's calculated from `stays.rent` ([§6](#6-money-rent-charges-payments-and-dues)) |
 | `payments` | `pgId`, `tenantId`, `stayId`, `direction`: `in` \| `out` (refund), `amount`, `method`: `cash` \| `upi` \| `bank` \| `other`, `paidOn`, `reference?`, `note?`, `receiptNo`, `by`, `voidedAt?`, `voidReason?` | `receiptNo` comes from `pgs.receiptCounter`, incremented in the same transaction |
+| `userSettings` | `_id` (the user's id), `phoneTabs?`, `updatedAt` | One user's own settings across PGs: the phone tab bar's three pages after Today (owner request, 2026-12-13) |
 
 Indexes are created by `npm run db:setup` (an owner step whenever a build step adds any).
 
@@ -222,7 +223,7 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 Designed fresh for this app, not copied from either the old app or Family Tree.
 
 - **Phone first:**
-  - Below `lg` (1024 px), the PG pages use a bottom tab bar (Today, Tenants, Meals, Money, More) and sheets for forms. From `lg` there is a left sidebar. Lists are cards below `md` and tables from `md`.
+  - Below `lg` (1024 px), the PG pages use a bottom tab bar (Today, then three pages each user chooses, Tenants, Rooms and Money by default, then More) and sheets for forms. The theme is in the account menu. From `lg` there is a left sidebar. Lists are cards below `md` and tables from `md`.
   - Native `<select>` and date inputs, so phones open their own pickers.
   - Touch targets are at least 44 px (`pointer-coarse:`), and pages use `h-dvh` and safe-area padding.
 - **Themes:** Day, Night and Follow device (the default), stored in `localStorage`. A small inline script sets the theme before first paint, so the page never flashes the wrong one. Theme tokens are CSS variables (shadcn's convention), so every component follows the theme.

@@ -5,10 +5,12 @@ import { AccountMenu } from "@/components/shell/account-menu";
 import { AppShell } from "@/components/shell/app-shell";
 import { NoAccess } from "@/components/shell/no-access";
 import { PgSwitcher } from "@/components/shell/pg-switcher";
+import { savePhoneTabsAction } from "@/components/shell/tab-bar-actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { StaffAction } from "@/domain/roles";
 import { noAccessToNull, requireRole } from "@/server/permissions";
 import { pgsForUser } from "@/server/repositories/pgs";
+import { phoneTabsFor } from "@/server/repositories/user-settings";
 
 export type StaffContext = Awaited<ReturnType<typeof requireRole>>;
 
@@ -32,10 +34,12 @@ async function Frame({ params, action, render }: { params: Promise<{ pgId: strin
   const access = await requireRole(pgId, action).catch(noAccessToNull);
   if (!access) return <NoAccess />;
   const ctx: StaffContext = access;
-  const [pgs, content] = await Promise.all([pgsForUser(access.db, access.user.id), render(ctx, resolved)]);
+  const [pgs, tabs, content] = await Promise.all([pgsForUser(access.db, access.user.id), phoneTabsFor(access.db, access.user.id), render(ctx, resolved)]);
   return (
     <AppShell
       basePath={`/pg/${pgId}`}
+      tabs={tabs}
+      saveTabs={savePhoneTabsAction}
       switcher={<PgSwitcher current={{ id: pgId, name: access.pg.name }} pgs={pgs} />}
       account={
         <AccountMenu user={access.user}>

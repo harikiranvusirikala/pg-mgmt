@@ -3,7 +3,7 @@
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form-message";
 import { today } from "@/domain/dates";
-import { foodPlanEffectiveFrom } from "@/domain/meals";
+import { foodPlanChangeNote, foodPlanEffectiveFrom } from "@/domain/meals";
 import { formatMoney, parseRupees } from "@/domain/money";
 import { firstRentDue } from "@/domain/rent";
 import { StayError } from "@/domain/stay-ops";
@@ -70,8 +70,8 @@ export async function updateTenantAction(pgId: string, tenantId: string, _previo
   const input = profile(formData);
   if (!input.success) return { error: input.error };
   return attempt(access.pgId, async () => {
-    await updateTenant(access.db, access.pgId, String(tenantId), { ...input.data, foodPlanFrom: foodPlanEffectiveFrom(new Date(), access.pg.mealCutoffs) });
-    return { message: "Details saved." };
+    const { foodPlanChange } = await updateTenant(access.db, access.pgId, String(tenantId), { ...input.data, foodPlanFrom: foodPlanEffectiveFrom(new Date(), access.pg.mealCutoffs) });
+    return { message: `Details saved.${foodPlanChangeNote(foodPlanChange, today())}` };
   });
 }
 

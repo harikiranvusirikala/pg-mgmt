@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutoffLabel, cutoffMoment, formatTime, mealAround, eaters, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, mealCounts, tenantCanChange, type MealFacts } from "./meals";
+import { cutoffLabel, cutoffMoment, formatTime, mealAround, eaters, foodPlanChangeNote, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, latestFoodPlan, nextFoodPlan, mealCounts, tenantCanChange, type MealFacts } from "./meals";
 import { DEFAULT_CUTOFFS, type StayFacts, type TenantFacts } from "./types";
 
 const ist = (local: string) => new Date(`${local}+05:30`);
@@ -104,4 +104,26 @@ it("knows which meal the day is on, in India", () => {
   expect(mealAround(ist("2026-12-10T12:00"))).toBe("lunch");
   expect(mealAround(ist("2026-12-10T19:00"))).toBe("dinner");
   expect(mealAround(new Date("2026-12-10T03:00:00Z"))).toBe("breakfast"); // 08:30 IST
+});
+
+describe("a food-plan change that hasn't started yet (owner report: saved Non-Veg still showed Veg)", () => {
+  const changed = tenant("t", "veg", [{ from: "2026-12-14", plan: "nonVeg" }]);
+
+  it("keeps today's plan until the change starts, and shows what comes next", () => {
+    expect(foodPlanOn(changed, "2026-12-13")).toBe("veg");
+    expect(nextFoodPlan(changed, "2026-12-13")).toEqual({ from: "2026-12-14", plan: "nonVeg" });
+    expect(latestFoodPlan(changed, "2026-12-13")).toBe("nonVeg"); // what the edit form starts from
+  });
+
+  it("has nothing next once the change has started, or when nothing changes", () => {
+    expect(nextFoodPlan(changed, "2026-12-14")).toBeNull();
+    expect(latestFoodPlan(changed, "2026-12-14")).toBe("nonVeg");
+    expect(nextFoodPlan(tenant("u", "veg"), "2026-12-13")).toBeNull();
+  });
+
+  it("says when a saved change starts", () => {
+    expect(foodPlanChangeNote({ from: "2026-12-14", plan: "nonVeg" }, "2026-12-13")).toBe(" Non-Veg from Mon, 14 Dec, the first breakfast still open.");
+    expect(foodPlanChangeNote({ from: "2026-12-13", plan: "veg" }, "2026-12-13")).toBe(" Veg from today.");
+    expect(foodPlanChangeNote(null, "2026-12-13")).toBe("");
+  });
 });

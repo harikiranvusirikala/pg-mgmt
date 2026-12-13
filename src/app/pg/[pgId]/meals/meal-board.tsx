@@ -1,6 +1,7 @@
 "use client";
 
-import { ChefHatIcon, CopyIcon, MessageCircleIcon, RefreshCwIcon } from "lucide-react";
+import { ChefHatIcon, CopyIcon, RefreshCwIcon } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -125,7 +126,7 @@ export function KitchenLinkCard({ pgId, token }: { pgId: string; token?: string 
               </Button>
               <Button variant="secondary" size="sm" asChild>
                 <a href={`https://wa.me/?text=${encodeURIComponent(`Today's meal counts: ${url}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Send on WhatsApp (opens in a new tab)">
-                  <MessageCircleIcon /> Send on WhatsApp
+                  <WhatsAppIcon /> Send on WhatsApp
                 </a>
               </Button>
               <Button variant="ghost" size="sm" onClick={make} disabled={pending}>

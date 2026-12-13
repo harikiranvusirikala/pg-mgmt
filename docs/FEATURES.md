@@ -118,5 +118,13 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 ### Rooms by floor (owner request, 2026-12-10)
 - Rooms are added floor by floor and shown floor by floor, as in the old app. Floors run basements, ground (G), then 1, 2, 3…
 
+### Phone checks (owner requests, 2026-12-13)
+- **Today's cards are links:** Beds filled to Rooms, the next meal to Meals, Dues to Money, Waiting for a room to Tenants on the Waiting tab (`#waiting`).
+- **Tab bar:** Today is always first. Each user chooses the other three and their order (More → Arrange the tab bar), saved to their account. The default is Tenants, Rooms, Money; Meals moved under More.
+- **Theme** is chosen in the account menu (the photo at the top right), on every signed-in page.
+- **WhatsApp buttons** use WhatsApp's mark. The dues reminder shows for everyone: without a saved phone, WhatsApp asks which chat to send it to.
+- **A food-plan change** starts at the first breakfast still open, usually tomorrow. Until then, pages show today's plan with what comes next ("Veg → Non-Veg from 14 Dec"), the edit form shows the new plan, and saving says when it starts. Before this, the form showed today's plan again after saving, so the change looked lost, and saving the form again silently undid it.
+- **iPhone date and time fields** take the page's width and height (Safari's own sizing pushed them past the edge).
+
 ### Open
 See [ARCHITECTURE §15](ARCHITECTURE.md#15-open-questions). Each question is settled at its step and recorded here.

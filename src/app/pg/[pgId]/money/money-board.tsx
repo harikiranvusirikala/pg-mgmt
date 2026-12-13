@@ -1,16 +1,16 @@
 "use client";
 
-import { AlertTriangleIcon, IndianRupeeIcon, MessageCircleIcon, PlusIcon, ReceiptIcon, WalletIcon } from "lucide-react";
+import { AlertTriangleIcon, IndianRupeeIcon, PlusIcon, ReceiptIcon, WalletIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AddChargeDialog, RecordPaymentDialog, VoidButton, type TenantOption } from "@/components/money/money-forms";
+import { RemindButton } from "@/components/money/remind-button";
 import { Badge } from "@/components/ui/badge";
 import { DateText, EmptyState, Money, PageHeader, StatCard } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { reminderText, whatsappLink } from "@/domain/share";
 import { cn } from "@/lib/utils";
 import type { DueRow, PaymentRow } from "@/server/repositories/money";
 
@@ -67,7 +67,8 @@ export function MoneyBoard({ pgId, pgName, upiId, dues, payments, collectedThisM
                 <li key={d.tenantId}>
                   <Card className="py-4">
                     <CardContent className="flex flex-wrap items-center gap-3">
-                      <Link href={`/pg/${pgId}/tenants/${d.tenantId}`} className="min-w-0 flex-1 hover:underline">
+                      {/* At least 10rem for the name, so on a phone the buttons wrap to their own line instead of squeezing it. */}
+                      <Link href={`/pg/${pgId}/tenants/${d.tenantId}`} className="min-w-0 flex-1 basis-40 hover:underline">
                         <p className="truncate font-medium">{d.name}</p>
                         <p className="text-xs text-muted-foreground">
                           {d.roomNo ? `Room ${d.roomNo}` : "Left"}
@@ -83,14 +84,8 @@ export function MoneyBoard({ pgId, pgName, upiId, dues, payments, collectedThisM
                         <Money paise={d.due} className="font-semibold text-destructive" />
                         {d.overdue && <span className="block text-xs text-destructive">Overdue</span>}
                       </span>
-                      <div className="flex gap-1">
-                        {d.phone && (
-                          <Button variant="ghost" size="icon-sm" asChild>
-                            <a href={whatsappLink(reminderText({ name: d.name, due: d.due, since: d.overdueSince, pgName, upiId }), d.phone)} target="_blank" rel="noopener noreferrer" aria-label={`Remind ${d.name} on WhatsApp (opens in a new tab)`}>
-                              <MessageCircleIcon />
-                            </a>
-                          </Button>
-                        )}
+                      <div className="ml-auto flex gap-1">
+                        <RemindButton name={d.name} due={d.due} since={d.overdueSince} pgName={pgName} upiId={upiId} phone={d.phone} />
                         <Button size="sm" variant="secondary" onClick={() => setPaying(d.tenantId)} aria-label={`Record a payment from ${d.name}`}>
                           Record payment
                         </Button>

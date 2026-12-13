@@ -18,7 +18,7 @@ export function JoinForm({ token, defaultName, email }: { token: string; default
         <Input id="join-name" name="name" required maxLength={80} defaultValue={defaultName} />
       </Field>
       <Field label="Phone" htmlFor="join-phone" hint="10 digits, so the PG can reach you">
-        <Input id="join-phone" name="phone" type="tel" inputMode="numeric" required placeholder="98480 12345" />
+        <Input id="join-phone" name="phone" type="tel" inputMode="numeric" required />
       </Field>
       <fieldset className="grid gap-3">
         <legend className="mb-2 text-sm font-medium">Food</legend>

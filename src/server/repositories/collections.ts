@@ -130,6 +130,14 @@ export interface ChargeDoc {
   voidReason?: string;
 }
 
+/** One user's own settings, across PGs. `_id` is the user's id. */
+export interface UserSettingsDoc {
+  _id: ObjectId;
+  /** The phone tab bar after Today, in order (src/components/shell/nav.ts). */
+  phoneTabs?: string[];
+  updatedAt: Date;
+}
+
 export type PaymentMethod = "cash" | "upi" | "bank" | "other";
 
 export interface PaymentDoc {
@@ -165,5 +173,6 @@ export function collections(db: Db) {
     absences: db.collection<AbsenceDoc>("absences"),
     charges: db.collection<ChargeDoc>("charges"),
     payments: db.collection<PaymentDoc>("payments"),
+    userSettings: db.collection<UserSettingsDoc>("userSettings"),
   };
 }

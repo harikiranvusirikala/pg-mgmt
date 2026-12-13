@@ -1,6 +1,7 @@
 "use client";
 
-import { MessageCircleIcon, PrinterIcon } from "lucide-react";
+import { PrinterIcon } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 
 export function ReceiptActions({ share }: { share: string }) {
@@ -11,7 +12,7 @@ export function ReceiptActions({ share }: { share: string }) {
       </Button>
       <Button variant="secondary" asChild>
         <a href={share} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp (opens in a new tab)">
-          <MessageCircleIcon /> Share on WhatsApp
+          <WhatsAppIcon /> Share on WhatsApp
         </a>
       </Button>
     </div>

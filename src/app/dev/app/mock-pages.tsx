@@ -6,12 +6,12 @@ import {
   ConstructionIcon,
   DoorOpenIcon,
   IndianRupeeIcon,
-  MessageCircleIcon,
   PlusIcon,
   SearchIcon,
   UserPlusIcon,
   UtensilsIcon,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -82,7 +82,7 @@ export function TodayMock() {
                 </div>
                 <Money paise={t.duesPaise} className="font-semibold text-destructive" />
                 <Button variant="ghost" size="icon-sm" aria-label={`Remind ${t.name} on WhatsApp`}>
-                  <MessageCircleIcon />
+                  <WhatsAppIcon />
                 </Button>
               </div>
             ))}

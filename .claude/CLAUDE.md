@@ -124,6 +124,13 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
 
 - **Delete a tenant (owner request, 2026-12-10):** `deleteTenant` (one transaction over every collection with a `tenantId`) and `DeleteTenantButton` in `tenants/forms.tsx`. A new collection holding a `tenantId` must be added to `deleteTenant` and to its database test.
 
+- **Phone checks (owner requests, 2026-12-13):**
+  - **Tab bar:** `src/components/shell/nav.ts` (`splitNav`, `parsePhoneTabs`, `DEFAULT_PHONE_TABS`). Today is fixed first; each user's other three are in `userSettings` (`phoneTabsFor`, `savePhoneTabsAction`). The theme lives in `AccountMenu`, not the header or More.
+  - **Food plans:** show a pending change with `FoodPlanNow` (`nextFoodPlan`), and give edit forms `latestFoodPlan`, never today's plan, or saving the form undoes the change.
+  - **WhatsApp:** use `WhatsAppIcon` (`src/components/ui/whatsapp-icon.tsx`) and `RemindButton` for dues reminders.
+  - **Links into a tab:** `useHash()` (for example `/tenants#waiting`).
+  - **iPhone date and time fields:** `globals.css` removes Safari's native appearance so they take the page's size. Playwright has no iOS Safari: check these on a real iPhone.
+
 - **README screenshots (owner request, 2026-12-10):** `e2e/screenshots.spec.ts` skips itself unless `E2E_SCREENSHOTS=1` or a focused run lists it. Retake them after a visible change to a pictured page.
 
 The old Angular + Spring Boot app was removed in step 12 (2026-12-10). Its code is on the `legacy-angular-spring` branch.

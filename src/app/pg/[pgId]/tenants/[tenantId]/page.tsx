@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { UserAvatar } from "@/components/shell/account-menu";
 import { Badge } from "@/components/ui/badge";
-import { DateText, EmptyState, FoodMark, Money } from "@/components/ui/blocks";
+import { DateText, EmptyState, FoodPlanNow, Money } from "@/components/ui/blocks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { addDays, today } from "@/domain/dates";
-import { foodPlanOn } from "@/domain/meals";
+import { foodPlanOn, latestFoodPlan, nextFoodPlan } from "@/domain/meals";
 import { rentOn } from "@/domain/rent";
 import { currentStay, StayError } from "@/domain/stay-ops";
 import { roomOn } from "@/domain/stays";
@@ -53,7 +53,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <Badge variant={active ? "success" : "muted"}>{status}</Badge>
             {tenant.joinedVia === "link" && <Badge variant="outline">Joined by link</Badge>}
-            <FoodMark plan={foodPlanOn(tenant, day)} label />
+            <FoodPlanNow plan={foodPlanOn(tenant, day)} next={nextFoodPlan(tenant, day)} label />
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@ export default staffPage<{ pgId: string; tenantId: string }>(async ({ db, pgId, 
             <CardDescription className="wrap-anywhere">{tenant.email ? `Signs in as ${tenant.email}` : "No Gmail: they can't sign in yet"}</CardDescription>
           </CardHeader>
           <CardContent>
-            <TenantEditForm pgId={pgId} tenantId={tenantId} defaults={{ name: tenant.name, phone: tenant.phone, email: tenant.email, foodPlan: foodPlanOn(tenant, day) }} />
+            <TenantEditForm pgId={pgId} tenantId={tenantId} defaults={{ name: tenant.name, phone: tenant.phone, email: tenant.email, foodPlan: latestFoodPlan(tenant, day) }} />
           </CardContent>
         </Card>
       </div>

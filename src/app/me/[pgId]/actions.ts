@@ -3,7 +3,7 @@
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form-message";
 import { today } from "@/domain/dates";
-import { foodPlanEffectiveFrom } from "@/domain/meals";
+import { foodPlanChangeNote, foodPlanEffectiveFrom } from "@/domain/meals";
 import { currentStay, StayError } from "@/domain/stay-ops";
 import { noAccessToNull, requireTenantSelf } from "@/server/permissions";
 import { pgChanged } from "@/server/pg-changed";
@@ -20,9 +20,9 @@ export async function updateMyDetailsAction(pgId: string, _previous: FormState, 
   const parsed = z.object({ phone: phoneSchema, foodPlan: foodPlanSchema }).safeParse({ phone: field(formData, "phone"), foodPlan: field(formData, "foodPlan") });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const from = foodPlanEffectiveFrom(new Date(), access.pg.mealCutoffs);
-  await updateTenant(access.db, access.pgId, access.tenant._id.toHexString(), { ...parsed.data, foodPlanFrom: from });
+  const { foodPlanChange } = await updateTenant(access.db, access.pgId, access.tenant._id.toHexString(), { ...parsed.data, foodPlanFrom: from });
   pgChanged(access.pgId);
-  return { message: "Saved." };
+  return { message: `Saved.${foodPlanChangeNote(foodPlanChange, today())}` };
 }
 
 /** The tenant's continuous stay switch (the old app's), on their current stay only. */

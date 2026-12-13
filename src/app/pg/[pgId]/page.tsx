@@ -1,14 +1,14 @@
-import { BedDoubleIcon, CalendarClockIcon, CheckCircle2Icon, CircleIcon, DoorOpenIcon, IndianRupeeIcon, MessageCircleIcon, UtensilsIcon, WalletIcon } from "lucide-react";
+import { BedDoubleIcon, CalendarClockIcon, CheckCircle2Icon, CircleIcon, DoorOpenIcon, IndianRupeeIcon, UtensilsIcon, WalletIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MealCounts } from "@/components/meals/meal-counts";
+import { RemindButton } from "@/components/money/remind-button";
 import { UserAvatar } from "@/components/shell/account-menu";
 import { DateText, FoodMark, Money, PageHeader, StatCard } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { addDays, today } from "@/domain/dates";
 import { mealAround, mealCounts } from "@/domain/meals";
-import { reminderText, whatsappLink } from "@/domain/share";
 import { bedsOn } from "@/domain/stays";
 import { MEAL_LABEL } from "@/domain/types";
 import { mealFacts } from "@/server/repositories/meals";
@@ -90,10 +90,10 @@ export default staffPage(async ({ db, pgId, pg }) => {
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Beds filled" icon={BedDoubleIcon} value={`${beds.filled} / ${beds.capacity}`} detail={`${beds.vacant} vacant`} />
-        <StatCard label={`${MEAL_LABEL[next]} today`} icon={UtensilsIcon} value={nextCount.total} detail={`${nextCount.veg} veg · ${nextCount.nonVeg} non-veg`} />
-        <StatCard label="Dues" icon={WalletIcon} value={<Money paise={owed} />} tone={owed > 0 ? "destructive" : "default"} detail={`${owing.length} tenant${owing.length === 1 ? "" : "s"}`} />
-        <StatCard label="Waiting for a room" icon={DoorOpenIcon} value={waiting.length} detail="joined by link" />
+        <StatCard href={`${base}/rooms`} label="Beds filled" icon={BedDoubleIcon} value={`${beds.filled} / ${beds.capacity}`} detail={`${beds.vacant} vacant`} />
+        <StatCard href={`${base}/meals`} label={`${MEAL_LABEL[next]} today`} icon={UtensilsIcon} value={nextCount.total} detail={`${nextCount.veg} veg · ${nextCount.nonVeg} non-veg`} />
+        <StatCard href={`${base}/money`} label="Dues" icon={WalletIcon} value={<Money paise={owed} />} tone={owed > 0 ? "destructive" : "default"} detail={`${owing.length} tenant${owing.length === 1 ? "" : "s"}`} />
+        <StatCard href={`${base}/tenants#waiting`} label="Waiting for a room" icon={DoorOpenIcon} value={waiting.length} detail="joined by link" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -124,13 +124,7 @@ export default staffPage(async ({ db, pgId, pg }) => {
                   </p>
                 </Link>
                 <Money paise={d.due} className="font-semibold text-destructive" />
-                {d.phone && (
-                  <Button variant="ghost" size="icon-sm" asChild>
-                    <a href={whatsappLink(reminderText({ name: d.name, due: d.due, since: d.overdueSince, pgName: pg.name, upiId: pg.upi?.id }), d.phone)} target="_blank" rel="noopener noreferrer" aria-label={`Remind ${d.name} on WhatsApp (opens in a new tab)`}>
-                      <MessageCircleIcon />
-                    </a>
-                  </Button>
-                )}
+                <RemindButton name={d.name} due={d.due} since={d.overdueSince} pgName={pg.name} upiId={pg.upi?.id} phone={d.phone} />
               </div>
             ))}
           </CardContent>

@@ -1,6 +1,7 @@
 "use client";
 
-import { CopyIcon, LinkIcon, MessageCircleIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
+import { CopyIcon, LinkIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -90,7 +91,7 @@ export function TenantFields({ defaults, idPrefix = "t" }: { defaults?: { name?:
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Phone" htmlFor={`${idPrefix}-phone`} hint="10 digits">
-          <Input id={`${idPrefix}-phone`} name="phone" type="tel" inputMode="numeric" defaultValue={defaults?.phone} placeholder="98480 12345" />
+          <Input id={`${idPrefix}-phone`} name="phone" type="tel" inputMode="numeric" defaultValue={defaults?.phone} />
         </Field>
         <Field label="Gmail (optional)" htmlFor={`${idPrefix}-email`} hint="Lets them sign in to see their stay">
           <Input id={`${idPrefix}-email`} name="email" type="email" defaultValue={defaults?.email} autoCapitalize="none" />
@@ -431,7 +432,7 @@ export function JoinLinkCard({ pgId, pgName, token }: { pgId: string; pgName: st
                 </Button>
                 <Button variant="secondary" size="sm" asChild>
                   <a href={share} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp (opens in a new tab)">
-                    <MessageCircleIcon /> Share on WhatsApp
+                    <WhatsAppIcon /> Share on WhatsApp
                   </a>
                 </Button>
                 <Button variant="ghost" size="sm" onClick={make} disabled={pending}>

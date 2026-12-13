@@ -1,5 +1,5 @@
 import { expect, hasDatabase, test } from "./fixtures";
-import { addRoomsViaUi, createPgViaUi } from "./helpers";
+import { addAndCheckIn, addRoomsViaUi, createPgViaUi } from "./helpers";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
 
@@ -111,4 +111,23 @@ test("add a tenant without a Gmail, check them in, and full rooms can't be chose
   }
   await page.goto(`${pgUrl}/rooms`);
   await expect(page.getByRole("button", { name: /^Room 101\s*,\s*Full\s*,\s*1\/1 beds filled/ })).toContainText("Kiran Rao");
+});
+
+test("a food-plan change shows when it starts, everywhere, and the form keeps it (owner report)", async ({ page, signIn }) => {
+  await signIn(page, "Owner Food");
+  const pgUrl = await createPgViaUi(page, "Food Court PG");
+  await addRoomsViaUi(page, pgUrl, "1", "101", 2);
+  await addAndCheckIn(page, pgUrl, "Karteek Rao", "101 (0/2)", { foodPlan: "Veg" });
+  const tenantUrl = page.url();
+  const details = page.getByRole("form", { name: "Tenant details" });
+  await details.getByRole("radio", { name: "Non-Veg", exact: true }).click();
+  await details.getByRole("button", { name: "Save details" }).click();
+  // With the default cut-offs, the next open breakfast is tomorrow's or later: today stays Veg.
+  await expect(details.getByRole("status")).toContainText(/Details saved\. Non-Veg from \w{3}, \d{1,2} \w{3}, the first breakfast still open\./);
+
+  await page.goto(tenantUrl);
+  await expect(page.getByRole("form", { name: "Tenant details" }).getByRole("radio", { name: "Non-Veg", exact: true })).toBeChecked();
+  await expect(page.locator("main")).toContainText(/Veg\s*→?\s*, then\s*Non-Veg from \d{1,2} \w{3}/);
+  await page.goto(`${pgUrl}/tenants`);
+  await expect(page.getByRole("tabpanel").filter({ visible: true })).toContainText(/, then\s*Non-Veg from/);
 });

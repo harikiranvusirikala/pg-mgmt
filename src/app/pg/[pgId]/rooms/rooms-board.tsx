@@ -262,7 +262,7 @@ function AddRoomsDialog({
             </div>
           </fieldset>
           <Field label="Rent per bed (optional)" htmlFor="defaultRent" hint="Used as each new tenant's rent; you can change it per tenant">
-            <Input id="defaultRent" name="defaultRent" inputMode="decimal" placeholder="6500" />
+            <Input id="defaultRent" name="defaultRent" inputMode="decimal" />
           </Field>
           <FormMessage state={{ error: state.error }} />
           <DialogFooter>
@@ -305,7 +305,7 @@ function EditRoomDialog({ pgId, room, onClose }: { pgId: string; room: RoomCard;
               <Input id="edit-capacity" name="capacity" type="number" inputMode="numeric" min={Math.max(filled, 1)} max={30} required defaultValue={room.capacity} />
             </Field>
             <Field label="Rent per bed" htmlFor="edit-rent">
-              <Input id="edit-rent" name="defaultRent" inputMode="decimal" defaultValue={room.defaultRent !== undefined ? toRupeesInput(room.defaultRent) : ""} placeholder="6500" />
+              <Input id="edit-rent" name="defaultRent" inputMode="decimal" defaultValue={room.defaultRent !== undefined ? toRupeesInput(room.defaultRent) : ""} />
             </Field>
           </div>
           <Field label="Comments" htmlFor="edit-comments">

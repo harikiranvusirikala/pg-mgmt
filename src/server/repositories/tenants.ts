@@ -1,9 +1,9 @@
 import { MongoServerError, ObjectId, type Db } from "mongodb";
 import type { IsoDate } from "@/domain/dates";
-import { foodPlanOn } from "@/domain/meals";
+import { foodPlanOn, nextFoodPlan } from "@/domain/meals";
 import { StayError } from "@/domain/stay-ops";
 import { roomOn, stayCovers } from "@/domain/stays";
-import type { FoodPlan } from "@/domain/types";
+import type { FoodPlan, FoodPlanChange } from "@/domain/types";
 import { emailKey } from "../email";
 import { toObjectId } from "../ids";
 import type { Database } from "@/server/db";
@@ -18,6 +18,8 @@ export interface TenantRow {
   email?: string;
   phone?: string;
   foodPlan: FoodPlan;
+  /** A saved change that hasn't started yet (it starts at the next open breakfast). */
+  nextFoodPlan?: FoodPlanChange;
   joinedVia: "link" | "admin";
   status: TenantStatus;
   stayId?: string;
@@ -40,7 +42,7 @@ export async function listTenants(db: Db, pgId: string, today: IsoDate): Promise
     const theirs = stays.filter((s) => s.tenantId === id).sort((a, b) => b.startDate.localeCompare(a.startDate));
     // Current: covering today, or starting later (booked ahead).
     const active = theirs.find((s) => stayCovers(s, today) || s.startDate > today);
-    const base = { id, name: t.name, ...(t.email && { email: t.email }), ...(t.phone && { phone: t.phone }), foodPlan: foodPlanOn(t, today), joinedVia: t.joinedVia };
+    const base = { id, name: t.name, ...(t.email && { email: t.email }), ...(t.phone && { phone: t.phone }), foodPlan: foodPlanOn(t, today), ...(nextFoodPlan(t, today) && { nextFoodPlan: nextFoodPlan(t, today)! }), joinedVia: t.joinedVia };
     if (active) {
       const room = roomOn(active, active.startDate > today ? active.startDate : today);
       rows.push({
@@ -100,7 +102,7 @@ export async function createTenant(db: Db, pgId: string, input: TenantInput, tod
  * Edits a tenant's details. A food-plan change applies from `foodPlanFrom` (§15 question 5: the first
  * day whose breakfast is still open), so past meal counts stay as they were.
  */
-export async function updateTenant(db: Db, pgId: string, tenantId: string, input: Partial<TenantInput> & { foodPlanFrom?: IsoDate }): Promise<void> {
+export async function updateTenant(db: Db, pgId: string, tenantId: string, input: Partial<TenantInput> & { foodPlanFrom?: IsoDate }): Promise<{ foodPlanChange: FoodPlanChange | null }> {
   const tenant = await getTenant(db, pgId, tenantId);
   const set: Partial<TenantDoc> = {};
   const unset: Record<string, ""> = {};
@@ -113,8 +115,10 @@ export async function updateTenant(db: Db, pgId: string, tenantId: string, input
     if (input.email) Object.assign(set, { email: input.email, emailKey: emailKey(input.email) });
     else Object.assign(unset, { email: "", emailKey: "" });
   }
+  let foodPlanChange: FoodPlanChange | null = null;
   if (input.foodPlan && input.foodPlanFrom && foodPlanOn(tenant, input.foodPlanFrom) !== input.foodPlan) {
-    set.foodPlans = [...tenant.foodPlans.filter((f) => f.from < input.foodPlanFrom!), { from: input.foodPlanFrom, plan: input.foodPlan }];
+    foodPlanChange = { from: input.foodPlanFrom, plan: input.foodPlan };
+    set.foodPlans = [...tenant.foodPlans.filter((f) => f.from < input.foodPlanFrom!), foodPlanChange];
   }
   try {
     await collections(db).tenants.updateOne({ _id: tenant._id }, { ...(Object.keys(set).length && { $set: set }), ...(Object.keys(unset).length && { $unset: unset }) });
@@ -122,6 +126,7 @@ export async function updateTenant(db: Db, pgId: string, tenantId: string, input
     if (duplicateEmail(error)) throw new StayError("A tenant with this email is already in this PG.");
     throw error;
   }
+  return { foodPlanChange };
 }
 
 /**

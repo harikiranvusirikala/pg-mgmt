@@ -1,7 +1,6 @@
 import { Building2Icon } from "lucide-react";
 import Link from "next/link";
 import { SignOutItem } from "@/components/auth/sign-out-item";
-import { ThemeMenu } from "@/components/theme/theme-menu";
 import { AccountMenu, type AccountUser } from "./account-menu";
 
 /** The header of pages outside a PG's staff shell: the dashboard and a tenant's own page. */
@@ -16,7 +15,6 @@ export function SimpleHeader({ user }: { user: AccountUser }) {
           PG Manager
         </Link>
         <div className="ml-auto flex items-center gap-1">
-          <ThemeMenu />
           <AccountMenu user={user}>
             <SignOutItem />
           </AccountMenu>

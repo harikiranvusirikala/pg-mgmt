@@ -47,3 +47,39 @@ test("Today sums up beds, dues and payments; Reports draws the charts", async ({
   await expect(page).toHaveURL(`${pgUrl}/reports/90`);
   await expect(page.getByText("The last 90 days")).toBeVisible();
 });
+
+test("Today's cards open their pages; Waiting opens the Waiting tab; a reminder works without a phone", async ({ page, signIn }) => {
+  test.setTimeout(120_000);
+  await signIn(page, "Owner Card");
+  const pgUrl = await createPgViaUi(page, "Card Court");
+  await addRoomsViaUi(page, pgUrl, "1", "101", 2);
+  await addAndCheckIn(page, pgUrl, "Neel Shah", "101 (0/2)"); // no phone saved
+  // Someone added, not checked in: waiting for a room.
+  await page.goto(`${pgUrl}/tenants`);
+  await page.getByRole("button", { name: "Add tenant" }).click();
+  const add = page.getByRole("form", { name: "Add tenant" });
+  await add.getByLabel("Name").fill("Ritu Waits");
+  await add.getByRole("button", { name: "Add tenant" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ritu Waits" })).toBeVisible();
+
+  await page.goto(pgUrl);
+  // Without a phone, the reminder still opens WhatsApp, which asks for the chat.
+  await expect(page.getByRole("link", { name: /Remind Neel Shah on WhatsApp \(no phone saved/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
+
+  const cards: [RegExp, string][] = [
+    [/^Beds filled/, "/rooms"],
+    [/^(Breakfast|Lunch|Dinner) today/, "/meals"],
+    [/^Dues/, "/money"],
+  ];
+  for (const [name, path] of cards) {
+    await page.goto(pgUrl);
+    await page.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(`${pgUrl}${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  await page.goto(pgUrl);
+  await page.getByRole("link", { name: /^Waiting for a room/ }).click();
+  await expect(page).toHaveURL(`${pgUrl}/tenants#waiting`);
+  await expect(page.getByRole("tab", { name: /Waiting/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Ritu Waits");
+});

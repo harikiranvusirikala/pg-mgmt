@@ -1,6 +1,6 @@
-import { addDays, today as todayIn, type IsoDate } from "./dates";
+import { addDays, formatDate, today as todayIn, type IsoDate } from "./dates";
 import { stayCovers } from "./stays";
-import { MEALS, type Absence, type FoodPlan, type MealCutoffs, type MealName, type MealSkip, type StayFacts, type TenantFacts } from "./types";
+import { MEALS, type Absence, type FoodPlan, type FoodPlanChange, type MealCutoffs, type MealName, type MealSkip, type StayFacts, type TenantFacts } from "./types";
 
 /** How far ahead a tenant can skip meals (§15 question 5). */
 export const SKIP_HORIZON_DAYS = 60;
@@ -39,6 +39,29 @@ export function foodPlanOn(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate
   let plan = tenant.foodPlans[0]?.plan ?? "none";
   for (const change of tenant.foodPlans) if (change.from <= date) plan = change.plan;
   return plan;
+}
+
+/**
+ * A food-plan change that starts after `date`, or null: a change made after that day's breakfast
+ * closed starts the next day (foodPlanEffectiveFrom), so until then the old plan still holds.
+ */
+export function nextFoodPlan(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate): FoodPlanChange | null {
+  const later = tenant.foodPlans.filter((c) => c.from > date).at(-1);
+  return later && later.plan !== foodPlanOn(tenant, date) ? later : null;
+}
+
+export const FOOD_PLAN_LABEL: Record<FoodPlan, string> = { veg: "Veg", nonVeg: "Non-Veg", none: "No food" };
+
+/** What a save says about a food-plan change: when it starts, so nobody reads today's plan as "not saved". */
+export function foodPlanChangeNote(change: FoodPlanChange | null, today: IsoDate): string {
+  if (!change) return "";
+  const when = change.from === today ? "today" : `${formatDate(change.from, { weekday: true })}, the first breakfast still open`;
+  return ` ${FOOD_PLAN_LABEL[change.plan]} from ${when}.`;
+}
+
+/** The plan a tenant will be on once every saved change has started: what their edit form shows. */
+export function latestFoodPlan(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate): FoodPlan {
+  return nextFoodPlan(tenant, date)?.plan ?? foodPlanOn(tenant, date);
 }
 
 /** Whether an absence (or open-ended "meals paused") covers `date`. */

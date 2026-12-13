@@ -4,8 +4,9 @@ import { PlusIcon, SearchIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { UserAvatar } from "@/components/shell/account-menu";
+import { useHash } from "@/components/use-hash";
 import { Badge } from "@/components/ui/badge";
-import { DateText, EmptyState, FoodMark, Money, PageHeader } from "@/components/ui/blocks";
+import { DateText, EmptyState, FoodPlanNow, Money, PageHeader } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,10 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
     return !q || t.name.toLowerCase().includes(q) || (t.roomNo ?? "").toLowerCase().includes(q) || (t.phone ?? "").includes(q);
   };
   const href = (t: Row) => `/pg/${pgId}/tenants/${t.id}`;
+  // The tab: the one picked, else the one in the address (Today's "Waiting for a room" opens #waiting).
+  const [picked, setPicked] = useState<TenantStatus | null>(null);
+  const hash = useHash();
+  const tab = picked ?? TABS.find((t) => t.value === hash)?.value ?? (count("waiting") > 0 && count("current") === 0 ? "waiting" : "current");
 
   return (
     <div className="grid gap-6">
@@ -45,7 +50,7 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
           </Button>
         }
       />
-      <Tabs defaultValue={count("waiting") > 0 && count("current") === 0 ? "waiting" : "current"}>
+      <Tabs value={tab} onValueChange={(v) => setPicked(v as TenantStatus)}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList>
             {TABS.map((tab) => (
@@ -98,7 +103,7 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
                             </TableCell>
                             <TableCell>{t.roomNo ?? <span className="text-muted-foreground">—</span>}</TableCell>
                             <TableCell>
-                              <FoodMark plan={t.foodPlan} label />
+                              <FoodPlanNow plan={t.foodPlan} next={t.nextFoodPlan} label />
                             </TableCell>
                             <TableCell className="tabular-nums">{t.phone ?? "—"}</TableCell>
                             <TableCell>{t.status === "current" && t.nextDueDate && <DateText date={t.nextDueDate} year={false} />}</TableCell>
@@ -128,7 +133,7 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
                               <span className="min-w-0">
                                 <span className="block truncate font-medium">{t.name}</span>
                                 <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                                  {t.roomNo ? `Room ${t.roomNo}` : t.status === "waiting" ? "Waiting for a room" : "Left"} · <FoodMark plan={t.foodPlan} />
+                                  {t.roomNo ? `Room ${t.roomNo}` : t.status === "waiting" ? "Waiting for a room" : "Left"} · <FoodPlanNow plan={t.foodPlan} next={t.nextFoodPlan} />
                                 </span>
                                 {t.leavingOn && (
                                   <span className="block text-xs text-muted-foreground">

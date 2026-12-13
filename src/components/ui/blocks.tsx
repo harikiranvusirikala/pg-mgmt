@@ -1,7 +1,10 @@
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import type * as React from "react";
 import { formatDate, type IsoDate } from "@/domain/dates";
+import { FOOD_PLAN_LABEL } from "@/domain/meals";
 import { formatMoney, type Paise } from "@/domain/money";
+import type { FoodPlanChange } from "@/domain/types";
 import { cn } from "@/lib/utils";
 
 /** A page's heading, its one-line description and its main buttons. */
@@ -62,13 +65,14 @@ export function EmptyState({
   );
 }
 
-/** A number that matters, with what it counts and an optional detail line. */
+/** A number that matters, with what it counts and an optional detail line. With `href`, the whole card is a link to its page. */
 export function StatCard({
   label,
   value,
   detail,
   icon: Icon,
   tone = "default",
+  href,
   className,
 }: {
   label: React.ReactNode;
@@ -76,6 +80,7 @@ export function StatCard({
   detail?: React.ReactNode;
   icon?: LucideIcon;
   tone?: "default" | "success" | "warning" | "destructive";
+  href?: string;
   className?: string;
 }) {
   const toneClass = {
@@ -84,8 +89,16 @@ export function StatCard({
     warning: "text-foreground",
     destructive: "text-destructive",
   }[tone];
+  const Frame = href ? Link : "div";
   return (
-    <div className={cn("flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs", className)}>
+    <Frame
+      href={href!}
+      className={cn(
+        "flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs",
+        href && "transition-colors outline-none hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-accent/60",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{label}</span>
         {Icon && (
@@ -96,7 +109,7 @@ export function StatCard({
       </div>
       <div className={cn("text-2xl font-semibold tabular-nums tracking-tight", toneClass)}>{value}</div>
       {detail && <div className="text-xs text-muted-foreground">{detail}</div>}
-    </div>
+    </Frame>
   );
 }
 
@@ -116,7 +129,7 @@ export function DateText({ date, year, weekday, className }: { date: IsoDate; ye
 
 export type FoodPlan = "veg" | "nonVeg" | "none";
 
-const FOOD_LABEL: Record<FoodPlan, string> = { veg: "Veg", nonVeg: "Non-Veg", none: "No food" };
+const FOOD_LABEL = FOOD_PLAN_LABEL;
 
 /**
  * India's food marks (FSSAI): a green dot in a square for vegetarian, a brown triangle in a square
@@ -137,6 +150,21 @@ export function FoodMark({ plan, label = false, className }: { plan: FoodPlan; l
     <span className={cn("inline-flex items-center gap-1.5 text-sm", className)} {...(label ? {} : { role: "img", "aria-label": text })}>
       {mark}
       {label && <span>{text}</span>}
+    </span>
+  );
+}
+
+/** Today's food plan, and a saved change that starts later ("→ Non-Veg from 14 Dec"). */
+export function FoodPlanNow({ plan, next, label = false, className }: { plan: FoodPlan; next?: FoodPlanChange | null; label?: boolean; className?: string }) {
+  if (!next) return <FoodMark plan={plan} label={label} className={className} />;
+  return (
+    <span className={cn("inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5", className)}>
+      <FoodMark plan={plan} label={label} />
+      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <span aria-hidden>→</span>
+        <span className="sr-only">, then</span>
+        <FoodMark plan={next.plan} label className="text-xs" /> from <DateText date={next.from} year={false} />
+      </span>
     </span>
   );
 }

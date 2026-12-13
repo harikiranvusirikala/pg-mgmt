@@ -242,8 +242,8 @@ export function CutoffsForm({ pgId, cutoffs }: { pgId: string; cutoffs: MealCuto
   return (
     <form {...formProps} className="grid gap-4" aria-label="Meal cut-offs">
       {MEALS.map((meal) => (
-        <div key={meal} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]">
-          <span className="col-span-2 text-sm font-medium sm:col-span-1 sm:pb-2">{MEAL_LABEL[meal]}</span>
+        <div key={meal} className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]">
+          <span className="col-span-2 text-sm font-medium sm:col-span-1 sm:self-end sm:pb-2.5">{MEAL_LABEL[meal]}</span>
           <Field label="Closes at" htmlFor={`${meal}-time`}>
             <Input id={`${meal}-time`} name={`${meal}-time`} type="time" required defaultValue={cutoffs[meal].time} />
           </Field>

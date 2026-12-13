@@ -5,11 +5,11 @@ import { Suspense } from "react";
 import { UserAvatar } from "@/components/shell/account-menu";
 import { NoAccess } from "@/components/shell/no-access";
 import { SimpleHeader } from "@/components/shell/simple-header";
-import { DateText, EmptyState, FoodMark, Money } from "@/components/ui/blocks";
+import { DateText, EmptyState, FoodPlanNow, Money } from "@/components/ui/blocks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { addDays, today } from "@/domain/dates";
-import { absenceCovers, cutoffLabel, foodPlanOn, tenantCanChange } from "@/domain/meals";
+import { absenceCovers, cutoffLabel, foodPlanOn, latestFoodPlan, nextFoodPlan, tenantCanChange } from "@/domain/meals";
 import { MEALS, type MealCutoffs } from "@/domain/types";
 import type { Db } from "mongodb";
 import type { PgDoc } from "@/server/repositories/collections";
@@ -111,11 +111,11 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
           <CardHeader>
             <CardTitle>My details</CardTitle>
             <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              Food now: <FoodMark plan={foodPlanOn(tenant, day)} label /> <span className="basis-full">A change applies from the next breakfast that is still open.</span>
+              Food now: <FoodPlanNow plan={foodPlanOn(tenant, day)} next={nextFoodPlan(tenant, day)} label /> <span className="basis-full">A change applies from the next breakfast that is still open.</span>
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <MyDetailsForm pgId={pgId} phone={tenant.phone} foodPlan={foodPlanOn(tenant, day)} />
+            <MyDetailsForm pgId={pgId} phone={tenant.phone} foodPlan={latestFoodPlan(tenant, day)} />
           </CardContent>
         </Card>
       </main>

@@ -158,6 +158,19 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* iPhone Safari draws date and time fields at its own width and height, ignoring the field's: wider
+     than their column (past the dialog's edge) and taller than the fields beside them. Without its
+     native appearance the field takes the page's size; tapping still opens the system picker. */
+  input[type="date"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left; /* Safari centres the value */
+    min-height: 1lh; /* an empty field keeps its height */
+  }
   body {
     @apply bg-background text-foreground font-sans;
     /* A soft glow of the brand colours at the top of every page. */
