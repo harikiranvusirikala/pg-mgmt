@@ -12,11 +12,14 @@ export function PageHeader({
   title,
   description,
   actions,
+  actionsClassName,
   className,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  /** For example `max-sm:hidden` when a page shows its actions elsewhere on phones. */
+  actionsClassName?: string;
   className?: string;
 }) {
   return (
@@ -25,7 +28,7 @@ export function PageHeader({
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className={cn("flex flex-wrap gap-2", actionsClassName)}>{actions}</div>}
     </div>
   );
 }

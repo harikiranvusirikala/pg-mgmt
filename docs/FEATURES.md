@@ -121,6 +121,8 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 ### Phone checks (owner requests, 2026-12-13)
 - **Today's cards are links:** Beds filled to Rooms, the next meal to Meals, Dues to Money, Waiting for a room to Tenants on the Waiting tab (`#waiting`).
 - **Tab bar:** Today is always first. Each user chooses the other three and their order (More → Arrange the tab bar), saved to their account. The default is Tenants, Rooms, Money; Meals moved under More.
+- **Today's header** has Add tenant and Record payment (the same dialogs as on Tenants and Money) instead of links to those pages.
+- **Tenants on phones:** Add tenant sits on the Current / Waiting / Past row, on the right ("Add" below 400 px wide), saving a row.
 - **Theme** is chosen in the account menu (the photo at the top right), on every signed-in page.
 - **WhatsApp buttons** use WhatsApp's mark. The dues reminder shows for everyone: without a saved phone, WhatsApp asks which chat to send it to.
 - **A food-plan change** starts at the next meal still open. Until then, pages show today's plan with what comes next ("Veg → Non-Veg from dinner, 13 Dec"), the edit form shows the new plan, and saving says when it starts. Before this, the form showed today's plan again after saving, so the change looked lost, and saving the form again silently undid it.

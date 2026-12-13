@@ -44,6 +44,8 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
       <PageHeader
         title="Tenants"
         description={`${count("current")} staying · ${count("waiting")} waiting for a room`}
+        // On phones, Add tenant sits beside the tabs instead, saving a row (owner request, 2026-12-13).
+        actionsClassName="max-sm:hidden"
         actions={
           <Button onClick={() => setAdding(true)}>
             <PlusIcon /> Add tenant
@@ -52,14 +54,20 @@ export function TenantsBoard({ pgId, pgName, joinToken, tenants, rooms, today, r
       />
       <Tabs value={tab} onValueChange={(v) => setPicked(v as TenantStatus)}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList>
-            {TABS.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {tab.label}
-                {tab.value === "waiting" && count("waiting") > 0 && <Badge variant="warning">{count("waiting")}</Badge>}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <div className="flex items-center justify-between gap-2">
+            <TabsList>
+              {TABS.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                  {tab.value === "waiting" && count("waiting") > 0 && <Badge variant="warning">{count("waiting")}</Badge>}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {/* Narrow phones (under 400 px) show "Add"; the button is still named "Add tenant". */}
+            <Button className="shrink-0 px-3 sm:hidden" onClick={() => setAdding(true)}>
+              <PlusIcon /> Add<span className="max-[399px]:sr-only"> tenant</span>
+            </Button>
+          </div>
           <div className="relative sm:w-72">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input type="search" placeholder="Search name, room or phone" aria-label="Search name, room or phone" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />

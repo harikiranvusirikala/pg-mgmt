@@ -48,19 +48,29 @@ test("Today sums up beds, dues and payments; Reports draws the charts", async ({
   await expect(page.getByText("The last 90 days")).toBeVisible();
 });
 
-test("Today's cards open their pages; Waiting opens the Waiting tab; a reminder works without a phone", async ({ page, signIn }) => {
+test("Today adds a tenant and records a payment; its cards open their pages; a reminder works without a phone", async ({ page, signIn }) => {
   test.setTimeout(120_000);
   await signIn(page, "Owner Card");
   const pgUrl = await createPgViaUi(page, "Card Court");
   await addRoomsViaUi(page, pgUrl, "1", "101", 2);
   await addAndCheckIn(page, pgUrl, "Neel Shah", "101 (0/2)"); // no phone saved
-  // Someone added, not checked in: waiting for a room.
-  await page.goto(`${pgUrl}/tenants`);
+  // Add tenant, from Today: someone not checked in yet, so waiting for a room.
+  await page.goto(pgUrl);
   await page.getByRole("button", { name: "Add tenant" }).click();
   const add = page.getByRole("form", { name: "Add tenant" });
   await add.getByLabel("Name").fill("Ritu Waits");
   await add.getByRole("button", { name: "Add tenant" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ritu Waits" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ritu Waits" })).toBeVisible(); // opens the new tenant
+
+  // Record payment, from Today: choosing the tenant fills in what they owe.
+  await page.goto(pgUrl);
+  await page.getByRole("button", { name: "Record payment" }).click();
+  const pay = page.getByRole("form", { name: "Record a payment" });
+  await pay.getByLabel("Tenant").selectOption({ label: "Neel Shah · Room 101 · owes ₹5,000" });
+  await expect(pay.getByLabel("Amount (₹)")).toHaveValue("5000");
+  await pay.getByLabel("Amount (₹)").fill("1000");
+  await pay.getByRole("button", { name: "Save payment" }).click();
+  await expect(page.getByRole("heading", { name: /^Receipt / })).toBeVisible();
 
   await page.goto(pgUrl);
   // Without a phone, the reminder still opens WhatsApp, which asks for the chat.

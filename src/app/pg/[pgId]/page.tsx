@@ -1,4 +1,4 @@
-import { BedDoubleIcon, CalendarClockIcon, CheckCircle2Icon, CircleIcon, DoorOpenIcon, IndianRupeeIcon, UtensilsIcon, WalletIcon } from "lucide-react";
+import { BedDoubleIcon, CalendarClockIcon, CheckCircle2Icon, CircleIcon, DoorOpenIcon, UtensilsIcon, WalletIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MealCounts } from "@/components/meals/meal-counts";
@@ -17,6 +17,7 @@ import { listRooms } from "@/server/repositories/rooms";
 import { staysForPg } from "@/server/repositories/stays";
 import { listTenants } from "@/server/repositories/tenants";
 import { staffPage } from "./staff-page";
+import { TodayActions } from "./today-actions";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -54,18 +55,7 @@ export default staffPage(async ({ db, pgId, pg }) => {
       <PageHeader
         title="Today"
         description={<DateText date={day} weekday />}
-        actions={
-          <>
-            <Button variant="outline" asChild>
-              <Link href={`${base}/tenants`}>Tenants</Link>
-            </Button>
-            <Button asChild>
-              <Link href={`${base}/money`}>
-                <IndianRupeeIcon /> Money
-              </Link>
-            </Button>
-          </>
-        }
+        actions={<TodayActions pgId={pgId} tenants={dues.map((d) => ({ id: d.tenantId, name: d.name, roomNo: d.roomNo, due: d.due }))} today={day} />}
       />
 
       {steps.some((s) => !s.done) && (

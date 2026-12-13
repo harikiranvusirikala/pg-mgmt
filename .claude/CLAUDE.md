@@ -128,6 +128,7 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
   - **Tab bar:** `src/components/shell/nav.ts` (`splitNav`, `parsePhoneTabs`, `DEFAULT_PHONE_TABS`). Today is fixed first; each user's other three are in `userSettings` (`phoneTabsFor`, `savePhoneTabsAction`). The theme lives in `AccountMenu`, not the header or More.
   - **Food plans:** a change starts at the next meal still open (`foodPlanEffectiveFrom` gives `{ date, meal }`). Count meals with `foodPlanAt(tenant, date, meal)`; `foodPlanOn` is only the plan a day starts with. Show a pending change with `FoodPlanNow` (`nextFoodPlan`), and give edit forms `latestFoodPlan`, never today's plan, or saving the form undoes the change.
   - **WhatsApp:** use `WhatsAppIcon` (`src/components/ui/whatsapp-icon.tsx`) and `RemindButton` for dues reminders.
+  - **Today's header:** `TodayActions` (`src/app/pg/[pgId]/today-actions.tsx`) reuses `AddTenantDialog` and `RecordPaymentDialog`. `PageHeader`'s `actionsClassName="max-sm:hidden"` hides its actions on phones when the page shows them elsewhere (Tenants: beside the tabs).
   - **Links into a tab:** `useHash()` (for example `/tenants#waiting`).
   - **iPhone date and time fields:** `globals.css` removes Safari's native appearance so they take the page's size. Playwright has no iOS Safari: check these on a real iPhone.
 
