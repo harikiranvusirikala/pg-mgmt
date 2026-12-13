@@ -76,7 +76,7 @@ export function MealPlanner({ pgId, days, absences, paused, firstOpenDay, cutoff
       <p className="text-xs text-muted-foreground">{cutoffNote}</p>
 
       <form {...formProps} className="grid gap-3 rounded-lg border border-dashed p-3" aria-label="Away">
-        <p className="text-sm font-medium">Away from home?</p>
+        <p className="text-sm font-medium">Away from PG?</p>
         <div className="flex flex-wrap items-end gap-2">
           <Field label="First day away" htmlFor="away-from" className="flex-1">
             <Input id="away-from" name="from" type="date" required min={firstOpenDay} defaultValue={firstOpenDay} />
