@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { receiptText, reminderText, UPI_APPS, upiAppLimitBelow, upiAppLink, upiIntentLink, upiLink, whatsappLink } from "./share";
+import { receiptText, reminderText, UPI_APPS, upiAppIntentLink, upiAppLimitBelow, upiAppLink, upiIntentLink, upiLink, whatsappLink } from "./share";
 
 it("writes WhatsApp links to Indian numbers, or to any chat", () => {
   expect(whatsappLink("Hi there", "98480 12345")).toBe("https://wa.me/919848012345?text=Hi%20there");
@@ -44,4 +44,12 @@ it("writes the Android intent links Chrome uses to open a UPI app, or one named 
   const link = upiLink({ upiId: "a@b", payee: "P", amount: 800000 });
   expect(upiIntentLink(link)).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;end");
   expect(upiIntentLink(link, "com.phonepe.app")).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;package=com.phonepe.app;end");
+});
+
+it("opens an app through its own scheme as an Android intent naming its package", () => {
+  const link = upiLink({ upiId: "a@b", payee: "P", amount: 800000 });
+  expect(upiAppIntentLink(link, "phonepe://pay", "com.phonepe.app")).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=phonepe;package=com.phonepe.app;end");
+  expect(upiAppIntentLink(link, "tez://upi/pay", "com.google.android.apps.nbu.paisa.user")).toBe(
+    "intent://upi/pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=tez;package=com.google.android.apps.nbu.paisa.user;end",
+  );
 });

@@ -24,8 +24,10 @@ export function receiptText({ receiptNo, name, amount, paidOn, method, pgName, r
  * UPI apps opened by their own links (owner request: Google Pay, PhonePe, Paytm, CRED, Amazon Pay).
  * - iPhone: each app's own scheme. A plain upi:// link has no chooser there: it opens whichever app
  *   claimed it, often WhatsApp, whose UPI payments stop at ₹2,000 (owner report). All five tested.
- * - Android: a upi intent naming the app's package. A plain upi:// link, and an intent without a
- *   package, did nothing in Chrome on the owner's phone with Google Pay and PhonePe installed.
+ * - Android: an intent with the app's own scheme, naming its package (`upiAppIntentLink`). A plain
+ *   upi:// link, and an intent without a package, did nothing in Chrome on the owner's phone (Google
+ *   Pay and PhonePe installed); a upi intent naming PhonePe's package opened the Play Store, so
+ *   PhonePe doesn't take upi:// links from a browser. /dev/upi tries every kind on a real phone.
  * These links can only be checked on a phone with the app installed.
  */
 export const UPI_APPS = [
@@ -46,6 +48,12 @@ export function upiAppLimitBelow(app: (typeof UPI_APPS)[number], amount: Paise):
 /** The same payment as `upiLink` gives, opened in one app (`UPI_APPS`). */
 export function upiAppLink(link: string, scheme: string): string {
   return link.replace(/^upi:\/\/pay/, scheme);
+}
+
+/** The same payment through an app's own scheme ("tez://upi/pay"), as an Android intent naming its package. */
+export function upiAppIntentLink(link: string, scheme: string, androidPackage: string): string {
+  const [protocol, path] = scheme.split("://");
+  return `intent://${path}${link.slice(link.indexOf("?"))}#Intent;scheme=${protocol};package=${androidPackage};end`;
 }
 
 /**

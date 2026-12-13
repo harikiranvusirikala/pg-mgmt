@@ -30,7 +30,7 @@ async function audit(page: Page, label: string): Promise<string[]> {
 
 test("public pages meet WCAG 2.1 AA", async ({ page }) => {
   const problems: string[] = [];
-  for (const path of ["/", "/dev/ui", "/dev/app", "/dev/app/tenants", `/k/${"x".repeat(43)}`]) {
+  for (const path of ["/", "/dev/ui", "/dev/app", "/dev/app/tenants", "/dev/upi", `/k/${"x".repeat(43)}`]) {
     await page.goto(path);
     problems.push(...(await audit(page, path)));
   }
