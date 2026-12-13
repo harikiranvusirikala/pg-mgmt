@@ -1,6 +1,7 @@
 import { BedDoubleIcon, Building2Icon, CheckIcon, DoorOpenIcon, EllipsisIcon, HouseIcon, IndianRupeeIcon, UsersIcon, UtensilsIcon } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import type * as React from "react";
+import { UpiLogo } from "@/components/money/upi-logo";
 import { DateText, FoodMark, Money, StatCard } from "@/components/ui/blocks";
 import { formatMoney } from "@/domain/money";
 import { reminderText } from "@/domain/share";
@@ -171,7 +172,9 @@ export function ReceiptPreview() {
           <DateText date={TODAY} />
         </dd>
         <dt className="text-muted-foreground">By</dt>
-        <dd>UPI</dd>
+        <dd>
+          <UpiLogo className="h-4" />
+        </dd>
       </dl>
     </Picture>
   );

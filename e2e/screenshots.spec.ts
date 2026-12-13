@@ -80,4 +80,13 @@ test("README screenshots", async ({ page, signIn, openPage, database }, testInfo
   await tenant.setViewportSize({ width: 390, height: 844 });
   await signIn(tenant, "Sai Teja Reddy", { email });
   await shoot(tenant, `/me/${pgId}`, "phone-tenant", "light", 585);
+
+  // The same page on Android (one "Pay with a UPI app" button), for checking; not in the README.
+  const android = await openPage({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
+  await android.setViewportSize({ width: 390, height: 844 });
+  await android.context().addCookies(await tenant.context().cookies());
+  await android.goto(`/me/${pgId}`);
+  await android.waitForLoadState("networkidle");
+  await scheme(android, "light");
+  await android.screenshot({ path: "test-results/screens/phone-tenant-android.png", animations: "disabled", caret: "hide" });
 });

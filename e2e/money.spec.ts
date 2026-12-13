@@ -88,7 +88,7 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
     await expect(payWith.getByRole("link", { name: "Google Pay" })).toHaveAttribute("href", /^tez:\/\/upi\/pay\?pa=mohan%40okhdfcbank&.*am=6850\.00/);
     await expect(payWith.getByRole("link", { name: "PhonePe" })).toHaveAttribute("href", /^phonepe:\/\/pay\?pa=/);
     await expect(payWith.getByRole("link", { name: "Paytm" })).toHaveAttribute("href", /^paytmmp:\/\/pay\?pa=/);
-    await expect(payWith.getByRole("link", { name: "CRED" })).toHaveAttribute("href", /^credpay:\/\/upi\/pay\?pa=/);
+    await expect(payWith.getByRole("link", { name: "CRED" })).toHaveCount(0); // CRED stops payment links at ₹2,000
     await expect(payWith.getByRole("link", { name: "Amazon Pay" })).toHaveAttribute("href", /^amazonpay:\/\/upi\/pay\?pa=/);
     await expect(payWith.getByRole("link", { name: "Another UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=/);
     await expect(tenantPage.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveCount(0);

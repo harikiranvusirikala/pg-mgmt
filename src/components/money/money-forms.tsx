@@ -13,8 +13,9 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { formatMoney, toRupeesInput } from "@/domain/money";
-import { UPI_APPS, upiAppLink } from "@/domain/share";
+import { upiAppLink, upiAppsFor } from "@/domain/share";
 import { UpiAppLogo } from "./upi-app-logos";
+import { UpiLogo } from "./upi-logo";
 import { addChargeAction, recordPaymentAction, releaseDepositAction, voidAction } from "@/app/pg/[pgId]/money/actions";
 
 export interface TenantOption {
@@ -216,7 +217,12 @@ export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
   }, [link]);
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-      {qr && <div role="img" aria-label="UPI QR code" className="size-40 shrink-0 rounded-lg bg-white p-2 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
+      {qr && (
+        <div className="grid shrink-0 justify-items-center gap-2">
+          <div role="img" aria-label="UPI QR code" className="size-40 rounded-lg bg-white p-2 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
+          <UpiLogo className="h-5" />
+        </div>
+      )}
       <div className="grid w-full gap-3 sm:w-auto">
         {apple ? (
           <div role="group" aria-labelledby="pay-with" className="grid gap-2 pointer-fine:hidden">
@@ -225,7 +231,7 @@ export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
             </p>
             {/* White tiles in both themes, so the brands' own colours stay visible at night. */}
             <div className="grid grid-cols-3 gap-2">
-              {UPI_APPS.map((app) => (
+              {upiAppsFor(amount).map((app) => (
                 <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
                   <a href={upiAppLink(link, app.scheme)}>
                     <UpiAppLogo app={app.name} className="size-6" />

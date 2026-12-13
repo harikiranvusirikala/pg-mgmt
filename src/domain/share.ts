@@ -30,9 +30,15 @@ export const UPI_APPS = [
   { name: "Google Pay", scheme: "tez://upi/pay" },
   { name: "PhonePe", scheme: "phonepe://pay" },
   { name: "Paytm", scheme: "paytmmp://pay" },
-  { name: "CRED", scheme: "credpay://upi/pay" },
+  // CRED stops payment links to a personal UPI ID at ₹2,000 (owner tested; Google Pay and Amazon Pay don't).
+  { name: "CRED", scheme: "credpay://upi/pay", limit: 200000 },
   { name: "Amazon Pay", scheme: "amazonpay://upi/pay" },
 ] as const;
+
+/** The apps that can take this payment: CRED only up to its ₹2,000 limit. */
+export function upiAppsFor(amount: Paise): (typeof UPI_APPS)[number][] {
+  return UPI_APPS.filter((app) => !("limit" in app) || amount <= app.limit);
+}
 
 /** The same payment as `upiLink` gives, opened in one app (`UPI_APPS`). */
 export function upiAppLink(link: string, scheme: string): string {

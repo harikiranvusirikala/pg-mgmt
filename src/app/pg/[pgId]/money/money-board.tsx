@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AddChargeDialog, RecordPaymentDialog, VoidButton, type TenantOption } from "@/components/money/money-forms";
 import { RemindButton } from "@/components/money/remind-button";
+import { UpiLogo } from "@/components/money/upi-logo";
 import { Badge } from "@/components/ui/badge";
 import { DateText, EmptyState, Money, PageHeader, StatCard } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/button";
@@ -129,7 +130,7 @@ export function MoneyBoard({ pgId, pgName, upiId, dues, payments, collectedThisM
                       {p.tenantName}
                       <span className="text-xs text-muted-foreground">
                         {" · "}
-                        {METHOD_LABEL[p.method]}
+                        {p.method === "upi" ? <UpiLogo className="h-3.5" /> : METHOD_LABEL[p.method]}
                         {p.direction === "out" && " · refund"}
                         {p.voided && " · voided"}
                       </span>

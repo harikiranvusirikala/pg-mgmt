@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { UpiLogo } from "@/components/money/upi-logo";
 import { NoAccess } from "@/components/shell/no-access";
 import { Badge } from "@/components/ui/badge";
 import { DateText, Money } from "@/components/ui/blocks";
@@ -88,7 +89,7 @@ async function Receipt({ params }: Pick<PageProps<"/receipts/[paymentId]">, "par
             </div>
             <div>
               <dt className="text-muted-foreground">Method</dt>
-              <dd className="font-medium">{METHOD[payment.method]}</dd>
+              <dd className="font-medium">{payment.method === "upi" ? <UpiLogo className="h-5" /> : METHOD[payment.method]}</dd>
             </div>
             {payment.reference && (
               <div>
