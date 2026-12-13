@@ -7,6 +7,7 @@ import { absenceCovers, foodPlanAt, mealCounts } from "@/domain/meals";
 import { stayCovers } from "@/domain/stays";
 import { MEALS, type FoodPlan, type MealName } from "@/domain/types";
 import { mealFacts } from "@/server/repositories/meals";
+import { listTenants } from "@/server/repositories/tenants";
 import { staffPage } from "../staff-page";
 import { KitchenLinkCard, MealBoard, type MealRow } from "./meal-board";
 
@@ -17,7 +18,8 @@ export default staffPage(async ({ db, pgId, pg }) => {
   const now = new Date();
   const day = today(now);
   const tomorrow = addDays(day, 1);
-  const facts = await mealFacts(db, pgId, day, tomorrow);
+  const [facts, tenants] = await Promise.all([mealFacts(db, pgId, day, tomorrow), listTenants(db, pgId, day)]);
+  const contact = new Map(tenants.map((t) => [t.id, { roomNo: t.roomNo, phone: t.phone }])); // for finding people in the list
   const rowsFor = (date: string): MealRow[] =>
     facts.tenants
       .filter((t) => facts.stays.some((s) => s.tenantId === t.id && stayCovers(s, date)))
@@ -26,6 +28,7 @@ export default staffPage(async ({ db, pgId, pg }) => {
         return {
           tenantId: t.id,
           name: t.name,
+          ...contact.get(t.id),
           plan: foodPlanAt(t, date, "dinner"), // the plan the day ends with, for the mark beside the name
           plans: Object.fromEntries(MEALS.map((meal) => [meal, foodPlanAt(t, date, meal)])) as Record<MealName, FoodPlan>,
           away: away ? (away.to ? ("away" as const) : ("paused" as const)) : null,

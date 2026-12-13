@@ -67,6 +67,12 @@ test("README screenshots", async ({ page, signIn, openPage, database }, testInfo
   await phone(`${base}/money`, "money");
   await phone(`${base}/meals`, "meals");
   await phone(base, "today-dark", "dark");
+  // "Who eats" on Meals, further down the page, for checking; not in the README.
+  await page.goto(`${base}/meals`);
+  await page.waitForLoadState("networkidle");
+  await scheme(page, "light");
+  await page.getByRole("heading", { name: "Who eats" }).evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: "test-results/screens/phone-who-eats.png", animations: "disabled", caret: "hide" });
 
   // The cook's link, signed out.
   const cook = await openPage();

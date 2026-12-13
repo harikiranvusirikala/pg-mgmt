@@ -28,6 +28,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | – | A food-plan change starts at the next meal still open, not the next breakfast (owner request, 2026-12-13) | Done 2026-12-13. `foodPlans` changes carry a `meal`; ARCHITECTURE §15 question 5 updated |
 | – | Today's header: Add tenant and Record payment; Tenants on phones: Add tenant beside the tabs (owner requests, 2026-12-13) | Done 2026-12-13. `today-actions.tsx` |
 | – | UPI payment on the tenant's page: centred QR; Android's app list, or app buttons on iPhones (owner reports, 2026-12-13) | Done 2026-12-13. `PayWithUpi`, `UPI_APPS`. Waiting for the owner to try each app button on an iPhone |
+| – | Meals "Who eats": a search by name, room or phone instead of the full list (owner request, 2026-12-13) | Done 2026-12-13 |
 | 12 | Cut-over: remove the old app, shut down Render | Code done 2026-12-10. Waiting for the owner: delete the Render services, the UptimeRobot monitor, the old OAuth client and the old database user. See the step 12 notes |
 
 ## How we work

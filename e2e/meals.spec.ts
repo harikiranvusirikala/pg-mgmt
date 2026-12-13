@@ -19,9 +19,31 @@ test("meal counts, skips by the admin and the tenant, the Kitchen link and pausi
   await page.goto(`${pgUrl}/meals`);
   await expect(count(page, "Tomorrow", "Lunch")).toHaveAccessibleName("Lunch: 2, 1 veg, 1 non-veg");
   await page.getByRole("tab", { name: "Tomorrow" }).click();
+  // No full list: find the tenant first (owner request).
+  await expect(page.getByText("Search for a tenant by name, room or phone, or see who is skipping.").filter({ visible: true })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search name, room or phone" }).fill("Vikram");
   await page.getByRole("button", { name: "Lunch for Vikram Nonveg: eating" }).click();
   await expect(page.getByRole("button", { name: "Lunch for Vikram Nonveg: skipped" })).toBeVisible();
   await expect(count(page, "Tomorrow", "Lunch")).toHaveAccessibleName("Lunch: 1, 1 veg, 0 non-veg");
+
+  // Finding people: by name, room or phone, or everyone skipping (owner request).
+  const tomorrowList = page.getByRole("list", { name: "Who eats tomorrow" });
+  const search = page.getByRole("searchbox", { name: "Search name, room or phone" });
+  await search.fill("vik");
+  await expect(tomorrowList.getByRole("listitem")).toHaveCount(1);
+  await expect(tomorrowList).toContainText("Vikram Nonveg");
+  await expect(tomorrowList).toContainText("Room 101");
+  await search.fill("101");
+  await expect(tomorrowList.getByRole("listitem")).toHaveCount(2);
+  await search.fill("zzz");
+  await expect(page.getByText("Nobody matches. Try another name, room or phone.").filter({ visible: true })).toBeVisible();
+  await search.fill("");
+  await expect(tomorrowList).toBeHidden(); // back to just the search
+  await page.getByRole("button", { name: "Skipping only" }).click();
+  await expect(tomorrowList.getByRole("listitem")).toHaveCount(1);
+  await expect(tomorrowList).toContainText("Vikram Nonveg");
+  await page.getByRole("button", { name: "Skipping only" }).click();
+  await expect(tomorrowList).toBeHidden();
 
   // The Kitchen link: counts, no names, no sign-in.
   await page.getByRole("button", { name: "Make a Kitchen link" }).click();
