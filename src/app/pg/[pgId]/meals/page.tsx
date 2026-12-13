@@ -3,9 +3,9 @@ import { MealCounts } from "@/components/meals/meal-counts";
 import { DateText, PageHeader } from "@/components/ui/blocks";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { addDays, today } from "@/domain/dates";
-import { absenceCovers, foodPlanOn, mealCounts } from "@/domain/meals";
+import { absenceCovers, foodPlanAt, mealCounts } from "@/domain/meals";
 import { stayCovers } from "@/domain/stays";
-import { MEALS } from "@/domain/types";
+import { MEALS, type FoodPlan, type MealName } from "@/domain/types";
 import { mealFacts } from "@/server/repositories/meals";
 import { staffPage } from "../staff-page";
 import { KitchenLinkCard, MealBoard, type MealRow } from "./meal-board";
@@ -26,7 +26,8 @@ export default staffPage(async ({ db, pgId, pg }) => {
         return {
           tenantId: t.id,
           name: t.name,
-          plan: foodPlanOn(t, date),
+          plan: foodPlanAt(t, date, "dinner"), // the plan the day ends with, for the mark beside the name
+          plans: Object.fromEntries(MEALS.map((meal) => [meal, foodPlanAt(t, date, meal)])) as Record<MealName, FoodPlan>,
           away: away ? (away.to ? ("away" as const) : ("paused" as const)) : null,
           skipped: MEALS.filter((meal) => facts.skips.some((s) => s.tenantId === t.id && s.date === date && s.meal === meal)),
         };

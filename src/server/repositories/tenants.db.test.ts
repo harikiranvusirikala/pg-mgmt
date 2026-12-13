@@ -33,12 +33,17 @@ describe("tenants and stays", () => {
   });
   afterAll(async () => database.drop());
 
-  it("adds tenants, refuses a second one with the same email, and changes food plans from a date", async () => {
+  it("adds tenants, refuses a second one with the same email, and changes food plans from a meal", async () => {
     const id = await createTenant(database.db, pgId, { name: "Ravi Kumar", phone: "9848012345", email: "ravi.kumar@gmail.com", foodPlan: "veg" }, "2026-12-01");
     await expect(createTenant(database.db, pgId, { name: "Ravi again", email: "RaviKumar@gmail.com", foodPlan: "veg" }, "2026-12-01")).rejects.toBeInstanceOf(StayError);
-    await updateTenant(database.db, pgId, id, { foodPlan: "nonVeg", foodPlanFrom: "2026-12-11" });
+    const saved = await updateTenant(database.db, pgId, id, { foodPlan: "nonVeg", foodPlanFrom: { date: "2026-12-11", meal: "dinner" } });
+    expect(saved.foodPlanChange).toEqual({ from: "2026-12-11", meal: "dinner", plan: "nonVeg" });
     const doc = await collections(database.db).tenants.findOne({ name: "Ravi Kumar" });
-    expect(doc?.foodPlans).toEqual([{ from: "2026-12-01", plan: "veg" }, { from: "2026-12-11", plan: "nonVeg" }]);
+    expect(doc?.foodPlans).toEqual([{ from: "2026-12-01", plan: "veg" }, { from: "2026-12-11", meal: "dinner", plan: "nonVeg" }]);
+    // Changed back before that dinner: nothing is left pending.
+    const back = await updateTenant(database.db, pgId, id, { foodPlan: "veg", foodPlanFrom: { date: "2026-12-11", meal: "lunch" } });
+    expect(back.foodPlanChange).toBeNull();
+    expect((await collections(database.db).tenants.findOne({ name: "Ravi Kumar" }))?.foodPlans).toEqual([{ from: "2026-12-01", plan: "veg" }]);
   });
 
   it("joins by link as waiting; deleting removes them, and joining again starts afresh", async () => {

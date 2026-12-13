@@ -98,7 +98,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - Fixed-day rent: the first partial month is charged by days, to the rupee. Leaving during a period charges the whole period; an admin can add a discount. No notice period.
 - Receipt numbers: the PG's initials and a running number (`SSR-0042`).
 - A deposit can be paid in parts.
-- A food-plan change applies from the first day whose breakfast is still open. Tenants can skip meals up to 60 days ahead.
+- A food-plan change applies from the next meal still open, for example today's dinner (owner request, 2026-12-13; it was the next open breakfast). Tenants can skip meals up to 60 days ahead.
 
 ### Today and reports (step 9, 2026-12-10)
 - **Charts are hand-made SVG**, with no chart library: lighter on phones, and every chart has a hover tooltip and a "Show as a table" view.
@@ -123,7 +123,7 @@ Every feature of the Angular + Spring Boot app, read from its code on 2026-12-10
 - **Tab bar:** Today is always first. Each user chooses the other three and their order (More → Arrange the tab bar), saved to their account. The default is Tenants, Rooms, Money; Meals moved under More.
 - **Theme** is chosen in the account menu (the photo at the top right), on every signed-in page.
 - **WhatsApp buttons** use WhatsApp's mark. The dues reminder shows for everyone: without a saved phone, WhatsApp asks which chat to send it to.
-- **A food-plan change** starts at the first breakfast still open, usually tomorrow. Until then, pages show today's plan with what comes next ("Veg → Non-Veg from 14 Dec"), the edit form shows the new plan, and saving says when it starts. Before this, the form showed today's plan again after saving, so the change looked lost, and saving the form again silently undid it.
+- **A food-plan change** starts at the next meal still open. Until then, pages show today's plan with what comes next ("Veg → Non-Veg from dinner, 13 Dec"), the edit form shows the new plan, and saving says when it starts. Before this, the form showed today's plan again after saving, so the change looked lost, and saving the form again silently undid it.
 - **iPhone date and time fields** take the page's width and height (Safari's own sizing pushed them past the edge).
 
 ### Open

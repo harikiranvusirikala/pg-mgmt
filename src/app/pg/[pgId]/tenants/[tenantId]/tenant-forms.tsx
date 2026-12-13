@@ -16,7 +16,7 @@ export function TenantEditForm({ pgId, tenantId, defaults }: { pgId: string; ten
   return (
     <form {...formProps} className="grid gap-5" aria-label="Tenant details">
       <TenantFields defaults={defaults} idPrefix="edit" />
-      <p className="text-xs text-muted-foreground">A food-plan change applies from the first breakfast still open.</p>
+      <p className="text-xs text-muted-foreground">A food-plan change applies from the next meal still open.</p>
       <div className="flex items-center gap-3">
         <SubmitButton pending={pending}>Save details</SubmitButton>
         <FormMessage state={state} />

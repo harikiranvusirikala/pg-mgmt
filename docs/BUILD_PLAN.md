@@ -25,6 +25,7 @@ The new app is built in small steps. Each step ends with its tests passing, a ch
 | – | Delete a tenant (owner request, 2026-12-10) | Done 2026-12-10. See "Delete a tenant" after step 11 |
 | – | Screenshots in the README (owner request, 2026-12-10) | Done 2026-12-10. `npm run screenshots` (`e2e/screenshots.spec.ts`, the demo PG) writes `docs/screenshots/`. Taking them found long emails widening `/me` and the staff tenant page on phones: fixed, and `phone-fit` now covers `/me`, `/join` and the tenant page |
 | – | Phone checks: Today's cards as links, a tab bar each user arranges, theme in the account menu, WhatsApp icon, food-plan changes shown, iPhone date fields (owner requests, 2026-12-13) | Done 2026-12-13. See FEATURES "Phone checks" |
+| – | A food-plan change starts at the next meal still open, not the next breakfast (owner request, 2026-12-13) | Done 2026-12-13. `foodPlans` changes carry a `meal`; ARCHITECTURE §15 question 5 updated |
 | 12 | Cut-over: remove the old app, shut down Render | Code done 2026-12-10. Waiting for the owner: delete the Render services, the UptimeRobot monitor, the old OAuth client and the old database user. See the step 12 notes |
 
 ## How we work

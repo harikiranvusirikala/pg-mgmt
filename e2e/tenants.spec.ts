@@ -122,12 +122,12 @@ test("a food-plan change shows when it starts, everywhere, and the form keeps it
   const details = page.getByRole("form", { name: "Tenant details" });
   await details.getByRole("radio", { name: "Non-Veg", exact: true }).click();
   await details.getByRole("button", { name: "Save details" }).click();
-  // With the default cut-offs, the next open breakfast is tomorrow's or later: today stays Veg.
-  await expect(details.getByRole("status")).toContainText(/Details saved\. Non-Veg from \w{3}, \d{1,2} \w{3}, the first breakfast still open\./);
+  // It starts at the next meal still open (with the default cut-offs, never today's breakfast): today starts Veg.
+  await expect(details.getByRole("status")).toContainText(/Details saved\. Non-Veg from (today's (lunch|dinner)|tomorrow's (breakfast|lunch))\./);
 
   await page.goto(tenantUrl);
   await expect(page.getByRole("form", { name: "Tenant details" }).getByRole("radio", { name: "Non-Veg", exact: true })).toBeChecked();
-  await expect(page.locator("main")).toContainText(/Veg\s*→?\s*, then\s*Non-Veg from \d{1,2} \w{3}/);
+  await expect(page.locator("main")).toContainText(/Veg\s*→?\s*, then\s*Non-Veg from (breakfast|lunch|dinner), \d{1,2} \w{3}/);
   await page.goto(`${pgUrl}/tenants`);
   await expect(page.getByRole("tabpanel").filter({ visible: true })).toContainText(/, then\s*Non-Veg from/);
 });

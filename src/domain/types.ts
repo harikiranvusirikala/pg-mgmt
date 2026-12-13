@@ -50,6 +50,8 @@ export interface StayFacts {
 
 export interface FoodPlanChange {
   from: IsoDate;
+  /** The first meal on `from` the change covers (the next meal still open when it was made). Absent: breakfast. */
+  meal?: MealName;
   plan: FoodPlan;
 }
 

@@ -122,7 +122,7 @@ All collections except Better Auth's and `userSettings` carry `pgId`, and every 
 | `memberships` | `pgId`, `userId`, `role`: `owner` \| `admin` | Staff only. Unique (`pgId`, `userId`); exactly one owner per PG |
 | `invites` | `pgId`, `email` (normalised), `role`: `admin`, `invitedBy`, `expiresAt` | An admin invite, matched to the email at sign-in |
 | `rooms` | `pgId`, `roomNo` (letters, digits, hyphens), `floor`, `capacity` (beds, at least 1), `defaultRent?`, `comments?`, `archivedAt?` | Unique (`pgId`, `roomNo`) among unarchived rooms |
-| `tenants` | `pgId`, `name`, `email?` (normalised), `phone?` (10 digits), `foodPlan`: `veg` \| `nonVeg` \| `none`, `joinedVia`: `link` \| `admin`, `dismissedAt?`, `notes?`, `createdAt` | The person. Unique (`pgId`, `email`) where an email is set. An email lets the tenant sign in. A tenant with no current stay who joined by link is "waiting for a room", like the old app's unassigned tenants |
+| `tenants` | `pgId`, `name`, `email?` (normalised), `phone?` (10 digits), `foodPlans`: changes `{ from, meal?, plan }` with plan `veg` \| `nonVeg` \| `none`, `joinedVia`: `link` \| `admin`, `dismissedAt?`, `notes?`, `createdAt` | The person. Unique (`pgId`, `email`) where an email is set. An email lets the tenant sign in. A tenant with no current stay who joined by link is "waiting for a room", like the old app's unassigned tenants |
 | `stays` | `pgId`, `tenantId`, `startDate`, `endDate?`, `rooms` [{`roomId`, `from`, `to?`}], `rent` [{`from`, `amount`}], `deposit`, `continuousStay`, `plannedEndDate?` | One per check-in. `endDate` empty means the stay is current. Room moves and rent changes are dated entries, so history stays exact. Turning continuous stay off sets `plannedEndDate` (by default, the end of the current rent period: the old app's "vacate date") |
 | `mealSkips` | `pgId`, `tenantId`, `date`, `meal`: `breakfast` \| `lunch` \| `dinner`, `by`, `createdAt` | Unique (`pgId`, `tenantId`, `date`, `meal`) |
 | `absences` | `pgId`, `tenantId`, `from`, `to?`, `by` | "Away from X to Y" skips every meal in that range. With no `to`, it's the old app's "Meal status" switch turned off: meals are paused until the tenant turns them back on |
@@ -159,7 +159,7 @@ Indexes are created by `npm run db:setup` (an owner step whenever a build step a
 
 - A tenant **eats a meal** on a date when:
   - they have a stay covering that date, and
-  - their food plan isn't `none`, and
+  - their food plan for that meal isn't `none` (a change starts at the meal after the last one closed, so a day can be Veg at lunch and Non-Veg at dinner), and
   - they haven't skipped that meal, and
   - no absence covers that date (an open-ended absence, "meals paused", covers every date from its start).
 
@@ -296,7 +296,7 @@ Each is settled in the step named, then recorded here and in FEATURES.md Decisio
 2. **Settled 2026-12-10 (owner confirmed the default):** in `fixedDay` mode the first partial month is prorated by days, to the rupee. Leaving during a period charges the whole period (an admin can add a discount). There's no notice period. (`src/domain/rent.ts`)
 3. **Settled 2026-12-10 (owner confirmed the default):** receipt numbers are the PG's initials and a running number, `SSR-0042` (`src/domain/receipts.ts`).
 4. **Settled 2026-12-10 (owner confirmed the default):** a deposit can be paid in parts. Payments settle the oldest dues first, and the ledger shows how much of the deposit is held (`src/domain/ledger.ts`).
-5. **Settled 2026-12-10 (owner confirmed the default):** a food-plan change applies from the first day whose breakfast is still open. Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
+5. **Settled 2026-12-10, changed 2026-12-13 (owner request):** a food-plan change applies from the next meal still open (for example today's dinner), not the next breakfast. Each change in `tenants.foodPlans` records its first day and meal (`meal`; absent on older records means breakfast). Skips can be set up to 60 days ahead (`src/domain/meals.ts`).
 6. **Settled 2026-12-10:** hand-made SVG charts (`src/components/charts/`), no chart library. Four charts need only a line and a bar chart. Drawing them at the container's measured width keeps text readable on a phone, and saves about 100 KB of Recharts on every Reports visit. Each has a hover tooltip and a "Show as a table" view, and uses the `--chart-1..3` tokens (validated for colour blindness in both themes).
 7. **Later:** phone OTP sign-in. It needs a paid SMS provider ([IDEAS.md](IDEAS.md)).
 8. **Settled 2026-12-10:** in step 3, the old app's collections in `pg_mgmt` (`admins`, `tenants`, `rooms`, `allocation_stats`, `meal_stats`) are dropped and the old Render backend is switched off. It's unused and its data is test-only. The old code stays in the repo until step 12.

@@ -4,7 +4,7 @@ import type * as React from "react";
 import { formatDate, type IsoDate } from "@/domain/dates";
 import { FOOD_PLAN_LABEL } from "@/domain/meals";
 import { formatMoney, type Paise } from "@/domain/money";
-import type { FoodPlanChange } from "@/domain/types";
+import { MEAL_LABEL, type FoodPlanChange } from "@/domain/types";
 import { cn } from "@/lib/utils";
 
 /** A page's heading, its one-line description and its main buttons. */
@@ -154,7 +154,7 @@ export function FoodMark({ plan, label = false, className }: { plan: FoodPlan; l
   );
 }
 
-/** Today's food plan, and a saved change that starts later ("→ Non-Veg from 14 Dec"). */
+/** Today's food plan, and a saved change that starts later ("→ Non-Veg from dinner, 13 Dec"). */
 export function FoodPlanNow({ plan, next, label = false, className }: { plan: FoodPlan; next?: FoodPlanChange | null; label?: boolean; className?: string }) {
   if (!next) return <FoodMark plan={plan} label={label} className={className} />;
   return (
@@ -163,7 +163,7 @@ export function FoodPlanNow({ plan, next, label = false, className }: { plan: Fo
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
         <span aria-hidden>→</span>
         <span className="sr-only">, then</span>
-        <FoodMark plan={next.plan} label className="text-xs" /> from <DateText date={next.from} year={false} />
+        <FoodMark plan={next.plan} label className="text-xs" /> from {MEAL_LABEL[next.meal ?? "breakfast"].toLowerCase()}, <DateText date={next.from} year={false} />
       </span>
     </span>
   );

@@ -19,6 +19,8 @@ export interface MealRow {
   tenantId: string;
   name: string;
   plan: FoodPlan;
+  /** Each meal's plan: a change can start at lunch or dinner. */
+  plans: Record<MealName, FoodPlan>;
   away: "away" | "paused" | null;
   skipped: MealName[];
 }
@@ -58,9 +60,9 @@ export function MealBoard({ pgId, days }: { pgId: string; days: { date: string; 
                         <FoodMark plan={r.plan} /> {r.name}
                         {r.away && <Badge variant="warning">{r.away === "paused" ? "Meals paused" : "Away"}</Badge>}
                       </span>
-                      {r.plan !== "none" && !r.away && (
+                      {MEALS.some((meal) => r.plans[meal] !== "none") && !r.away && (
                         <span className="flex gap-1.5">
-                          {MEALS.map((meal) => {
+                          {MEALS.filter((meal) => r.plans[meal] !== "none").map((meal) => {
                             const skipped = r.skipped.includes(meal);
                             return (
                               <button

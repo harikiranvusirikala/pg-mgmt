@@ -1,6 +1,6 @@
 import { addDays, formatDate, today as todayIn, type IsoDate } from "./dates";
 import { stayCovers } from "./stays";
-import { MEALS, type Absence, type FoodPlan, type FoodPlanChange, type MealCutoffs, type MealName, type MealSkip, type StayFacts, type TenantFacts } from "./types";
+import { MEAL_LABEL, MEALS, type Absence, type FoodPlan, type FoodPlanChange, type MealCutoffs, type MealName, type MealSkip, type StayFacts, type TenantFacts } from "./types";
 
 /** How far ahead a tenant can skip meals (§15 question 5). */
 export const SKIP_HORIZON_DAYS = 60;
@@ -24,39 +24,66 @@ export function tenantCanChange(date: IsoDate, meal: MealName, cutoffs: MealCuto
   return isMealOpen(date, meal, cutoffs, now) && date <= addDays(todayIn(now), SKIP_HORIZON_DAYS);
 }
 
+/** Where a meal falls in time, for comparing (date, meal) points: "2026-12-13#2" is that day's dinner. */
+const mealPoint = (date: IsoDate, meal: MealName = "breakfast") => `${date}#${MEALS.indexOf(meal)}`;
+
 /**
- * The first day a food-plan change made `now` applies to: the first day whose breakfast is still
- * open (§15 question 5). Earlier meals were already counted for the cook.
+ * Where a food-plan change made `now` starts: the next meal still open (owner request, 2026-12-13).
+ * Meals already closed were counted for the cook, so they keep the old plan.
  */
-export function foodPlanEffectiveFrom(now: Date, cutoffs: MealCutoffs): IsoDate {
-  let day = todayIn(now);
-  while (!isMealOpen(day, "breakfast", cutoffs, now)) day = addDays(day, 1);
-  return day;
+export function foodPlanEffectiveFrom(now: Date, cutoffs: MealCutoffs): { date: IsoDate; meal: MealName } {
+  for (let day = todayIn(now); ; day = addDays(day, 1)) {
+    const meal = MEALS.find((m) => isMealOpen(day, m, cutoffs, now));
+    if (meal) return { date: day, meal };
+  }
 }
 
-/** The tenant's food plan on `date`: the last change on or before it (the first one before that). */
-export function foodPlanOn(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate): FoodPlan {
+/** The tenant's food plan for one meal: the last change at or before it (the first one before that). */
+export function foodPlanAt(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate, meal: MealName): FoodPlan {
+  const at = mealPoint(date, meal);
   let plan = tenant.foodPlans[0]?.plan ?? "none";
-  for (const change of tenant.foodPlans) if (change.from <= date) plan = change.plan;
+  for (const change of tenant.foodPlans) if (mealPoint(change.from, change.meal) <= at) plan = change.plan;
   return plan;
 }
 
+/** The plan a day starts with (its breakfast). A change from that day's lunch or dinner shows as `nextFoodPlan`. */
+export function foodPlanOn(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate): FoodPlan {
+  return foodPlanAt(tenant, date, "breakfast");
+}
+
 /**
- * A food-plan change that starts after `date`, or null: a change made after that day's breakfast
- * closed starts the next day (foodPlanEffectiveFrom), so until then the old plan still holds.
+ * A food-plan change that starts after `date`'s breakfast, or null: until its meal, the old plan
+ * still holds (foodPlanEffectiveFrom).
  */
 export function nextFoodPlan(tenant: Pick<TenantFacts, "foodPlans">, date: IsoDate): FoodPlanChange | null {
-  const later = tenant.foodPlans.filter((c) => c.from > date).at(-1);
+  const start = mealPoint(date);
+  const later = tenant.foodPlans.filter((c) => mealPoint(c.from, c.meal) > start).at(-1);
   return later && later.plan !== foodPlanOn(tenant, date) ? later : null;
+}
+
+/**
+ * What saving a plan from a point stores: the changes before that point, then the new one, unless
+ * the plan before the point is already that one (changed back before it started: nothing pending).
+ */
+export function withFoodPlanChange(foodPlans: FoodPlanChange[], change: FoodPlanChange): FoodPlanChange[] {
+  const at = mealPoint(change.from, change.meal);
+  const before = foodPlans.filter((c) => mealPoint(c.from, c.meal) < at);
+  return before.at(-1)?.plan === change.plan ? before : [...before, change];
 }
 
 export const FOOD_PLAN_LABEL: Record<FoodPlan, string> = { veg: "Veg", nonVeg: "Non-Veg", none: "No food" };
 
-/** What a save says about a food-plan change: when it starts, so nobody reads today's plan as "not saved". */
+/** When a change starts, in words: "today's dinner", "tomorrow's breakfast", "lunch on Tue, 15 Dec". */
+export function foodPlanStart(change: Pick<FoodPlanChange, "from" | "meal">, today: IsoDate): string {
+  const meal = MEAL_LABEL[change.meal ?? "breakfast"].toLowerCase();
+  if (change.from === today) return `today's ${meal}`;
+  if (change.from === addDays(today, 1)) return `tomorrow's ${meal}`;
+  return `${meal} on ${formatDate(change.from, { weekday: true })}`;
+}
+
+/** What a save says about a food-plan change: when it starts, so nobody reads the current plan as "not saved". */
 export function foodPlanChangeNote(change: FoodPlanChange | null, today: IsoDate): string {
-  if (!change) return "";
-  const when = change.from === today ? "today" : `${formatDate(change.from, { weekday: true })}, the first breakfast still open`;
-  return ` ${FOOD_PLAN_LABEL[change.plan]} from ${when}.`;
+  return change ? ` ${FOOD_PLAN_LABEL[change.plan]} from ${foodPlanStart(change, today)}.` : "";
 }
 
 /** The plan a tenant will be on once every saved change has started: what their edit form shows. */
@@ -86,7 +113,7 @@ export function eaters(facts: MealFacts, date: IsoDate, meal: MealName): { tenan
   const result: { tenant: TenantFacts; plan: Exclude<FoodPlan, "none"> }[] = [];
   for (const tenant of facts.tenants) {
     if (!staying.has(tenant.id) || away.has(tenant.id) || skipped.has(skipKey(tenant.id, date, meal))) continue;
-    const plan = foodPlanOn(tenant, date);
+    const plan = foodPlanAt(tenant, date, meal);
     if (plan !== "none") result.push({ tenant, plan });
   }
   return result;

@@ -95,7 +95,7 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
 
         {stays.length > 0 && <MyRent pgId={pgId} tenantId={tenant._id.toHexString()} pg={pg} db={db} roomNo={room?.roomNo} />}
 
-        {stay && foodPlanOn(tenant, day) !== "none" && (
+        {stay && (foodPlanOn(tenant, day) !== "none" || latestFoodPlan(tenant, day) !== "none") && (
           <Card>
             <CardHeader>
               <CardTitle>My meals</CardTitle>
@@ -111,7 +111,7 @@ async function MyStay({ params }: Pick<PageProps<"/me/[pgId]">, "params">) {
           <CardHeader>
             <CardTitle>My details</CardTitle>
             <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              Food now: <FoodPlanNow plan={foodPlanOn(tenant, day)} next={nextFoodPlan(tenant, day)} label /> <span className="basis-full">A change applies from the next breakfast that is still open.</span>
+              Food now: <FoodPlanNow plan={foodPlanOn(tenant, day)} next={nextFoodPlan(tenant, day)} label /> <span className="basis-full">A change applies from the next meal that is still open.</span>
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutoffLabel, cutoffMoment, formatTime, mealAround, eaters, foodPlanChangeNote, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, latestFoodPlan, nextFoodPlan, mealCounts, tenantCanChange, type MealFacts } from "./meals";
+import { cutoffLabel, cutoffMoment, formatTime, mealAround, eaters, foodPlanAt, foodPlanChangeNote, foodPlanEffectiveFrom, foodPlanOn, isMealOpen, latestFoodPlan, nextFoodPlan, withFoodPlanChange, mealCounts, tenantCanChange, type MealFacts } from "./meals";
 import { DEFAULT_CUTOFFS, type StayFacts, type TenantFacts } from "./types";
 
 const ist = (local: string) => new Date(`${local}+05:30`);
@@ -40,18 +40,42 @@ describe("cut-offs", () => {
     expect(tenantCanChange("2027-02-09", "lunch", DEFAULT_CUTOFFS, now)).toBe(false);
   });
 
-  it("start a food-plan change at the first breakfast still open", () => {
-    expect(foodPlanEffectiveFrom(ist("2026-12-10T10:00"), DEFAULT_CUTOFFS)).toBe("2026-12-11");
-    expect(foodPlanEffectiveFrom(ist("2026-12-10T22:30"), DEFAULT_CUTOFFS)).toBe("2026-12-12");
+  it("start a food-plan change at the next meal still open (owner request)", () => {
+    // Default cut-offs: breakfast 10 PM the day before, lunch 9 AM, dinner 4 PM.
+    expect(foodPlanEffectiveFrom(ist("2026-12-10T08:00"), DEFAULT_CUTOFFS)).toEqual({ date: "2026-12-10", meal: "lunch" });
+    expect(foodPlanEffectiveFrom(ist("2026-12-10T12:20"), DEFAULT_CUTOFFS)).toEqual({ date: "2026-12-10", meal: "dinner" });
+    expect(foodPlanEffectiveFrom(ist("2026-12-10T17:00"), DEFAULT_CUTOFFS)).toEqual({ date: "2026-12-11", meal: "breakfast" });
+    expect(foodPlanEffectiveFrom(ist("2026-12-10T22:30"), DEFAULT_CUTOFFS)).toEqual({ date: "2026-12-11", meal: "lunch" });
   });
 });
 
 describe("food plans", () => {
-  it("change on their dates", () => {
+  it("change on their dates (a change with no meal starts at breakfast)", () => {
     const t = tenant("a", "veg", [{ from: "2026-12-11", plan: "nonVeg" }]);
     expect(foodPlanOn(t, "2026-12-10")).toBe("veg");
     expect(foodPlanOn(t, "2026-12-11")).toBe("nonVeg");
     expect(foodPlanOn(t, "2025-06-01")).toBe("veg"); // before the first record: the first plan
+  });
+
+  it("change from a meal: earlier meals that day keep the old plan", () => {
+    const t = tenant("a", "veg", [{ from: "2026-12-13", meal: "dinner", plan: "nonVeg" }]);
+    expect(foodPlanAt(t, "2026-12-13", "breakfast")).toBe("veg");
+    expect(foodPlanAt(t, "2026-12-13", "lunch")).toBe("veg");
+    expect(foodPlanAt(t, "2026-12-13", "dinner")).toBe("nonVeg");
+    expect(foodPlanAt(t, "2026-12-14", "breakfast")).toBe("nonVeg");
+  });
+
+  it("count the cook's meals by each meal's plan", () => {
+    const facts: MealFacts = { tenants: [tenant("a", "veg", [{ from: "2026-12-13", meal: "dinner", plan: "nonVeg" }])], stays: [stay("a", "2026-12-01")], skips: [], absences: [] };
+    expect(eaters(facts, "2026-12-13", "lunch").map((e) => e.plan)).toEqual(["veg"]);
+    expect(eaters(facts, "2026-12-13", "dinner").map((e) => e.plan)).toEqual(["nonVeg"]);
+  });
+
+  it("store a change from a meal, or drop a pending one changed back", () => {
+    const plans = [{ from: "2026-12-01", plan: "veg" as const }];
+    const changed = withFoodPlanChange(plans, { from: "2026-12-13", meal: "dinner", plan: "nonVeg" });
+    expect(changed).toEqual([...plans, { from: "2026-12-13", meal: "dinner", plan: "nonVeg" }]);
+    expect(withFoodPlanChange(changed, { from: "2026-12-13", meal: "lunch", plan: "veg" })).toEqual(plans);
   });
 });
 
@@ -107,11 +131,11 @@ it("knows which meal the day is on, in India", () => {
 });
 
 describe("a food-plan change that hasn't started yet (owner report: saved Non-Veg still showed Veg)", () => {
-  const changed = tenant("t", "veg", [{ from: "2026-12-14", plan: "nonVeg" }]);
+  const changed = tenant("t", "veg", [{ from: "2026-12-13", meal: "dinner", plan: "nonVeg" }]);
 
   it("keeps today's plan until the change starts, and shows what comes next", () => {
     expect(foodPlanOn(changed, "2026-12-13")).toBe("veg");
-    expect(nextFoodPlan(changed, "2026-12-13")).toEqual({ from: "2026-12-14", plan: "nonVeg" });
+    expect(nextFoodPlan(changed, "2026-12-13")).toEqual({ from: "2026-12-13", meal: "dinner", plan: "nonVeg" });
     expect(latestFoodPlan(changed, "2026-12-13")).toBe("nonVeg"); // what the edit form starts from
   });
 
@@ -122,8 +146,9 @@ describe("a food-plan change that hasn't started yet (owner report: saved Non-Ve
   });
 
   it("says when a saved change starts", () => {
-    expect(foodPlanChangeNote({ from: "2026-12-14", plan: "nonVeg" }, "2026-12-13")).toBe(" Non-Veg from Mon, 14 Dec, the first breakfast still open.");
-    expect(foodPlanChangeNote({ from: "2026-12-13", plan: "veg" }, "2026-12-13")).toBe(" Veg from today.");
+    expect(foodPlanChangeNote({ from: "2026-12-13", meal: "dinner", plan: "nonVeg" }, "2026-12-13")).toBe(" Non-Veg from today's dinner.");
+    expect(foodPlanChangeNote({ from: "2026-12-14", meal: "breakfast", plan: "veg" }, "2026-12-13")).toBe(" Veg from tomorrow's breakfast.");
+    expect(foodPlanChangeNote({ from: "2026-12-15", meal: "lunch", plan: "veg" }, "2026-12-13")).toBe(" Veg from lunch on Tue, 15 Dec.");
     expect(foodPlanChangeNote(null, "2026-12-13")).toBe("");
   });
 });

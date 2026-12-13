@@ -1,9 +1,9 @@
 import { MongoServerError, ObjectId, type Db } from "mongodb";
 import type { IsoDate } from "@/domain/dates";
-import { foodPlanOn, nextFoodPlan } from "@/domain/meals";
+import { foodPlanOn, nextFoodPlan, withFoodPlanChange } from "@/domain/meals";
 import { StayError } from "@/domain/stay-ops";
 import { roomOn, stayCovers } from "@/domain/stays";
-import type { FoodPlan, FoodPlanChange } from "@/domain/types";
+import type { FoodPlan, FoodPlanChange, MealName } from "@/domain/types";
 import { emailKey } from "../email";
 import { toObjectId } from "../ids";
 import type { Database } from "@/server/db";
@@ -102,7 +102,7 @@ export async function createTenant(db: Db, pgId: string, input: TenantInput, tod
  * Edits a tenant's details. A food-plan change applies from `foodPlanFrom` (§15 question 5: the first
  * day whose breakfast is still open), so past meal counts stay as they were.
  */
-export async function updateTenant(db: Db, pgId: string, tenantId: string, input: Partial<TenantInput> & { foodPlanFrom?: IsoDate }): Promise<{ foodPlanChange: FoodPlanChange | null }> {
+export async function updateTenant(db: Db, pgId: string, tenantId: string, input: Partial<TenantInput> & { foodPlanFrom?: { date: IsoDate; meal: MealName } }): Promise<{ foodPlanChange: FoodPlanChange | null }> {
   const tenant = await getTenant(db, pgId, tenantId);
   const set: Partial<TenantDoc> = {};
   const unset: Record<string, ""> = {};
@@ -116,10 +116,17 @@ export async function updateTenant(db: Db, pgId: string, tenantId: string, input
     else Object.assign(unset, { email: "", emailKey: "" });
   }
   let foodPlanChange: FoodPlanChange | null = null;
-  if (input.foodPlan && input.foodPlanFrom && foodPlanOn(tenant, input.foodPlanFrom) !== input.foodPlan) {
-    foodPlanChange = { from: input.foodPlanFrom, plan: input.foodPlan };
-    set.foodPlans = [...tenant.foodPlans.filter((f) => f.from < input.foodPlanFrom!), foodPlanChange];
+  // The plan from the next meal still open replaces any change from there on; changing it back before
+  // a pending change starts just drops that change.
+  if (input.foodPlan && input.foodPlanFrom) {
+    const change: FoodPlanChange = { from: input.foodPlanFrom.date, meal: input.foodPlanFrom.meal, plan: input.foodPlan };
+    const next = withFoodPlanChange(tenant.foodPlans, change);
+    if (JSON.stringify(next) !== JSON.stringify(tenant.foodPlans)) {
+      set.foodPlans = next;
+      if (next.at(-1) === change) foodPlanChange = change;
+    }
   }
+  if (!Object.keys(set).length && !Object.keys(unset).length) return { foodPlanChange };
   try {
     await collections(db).tenants.updateOne({ _id: tenant._id }, { ...(Object.keys(set).length && { $set: set }), ...(Object.keys(unset).length && { $unset: unset }) });
   } catch (error) {
