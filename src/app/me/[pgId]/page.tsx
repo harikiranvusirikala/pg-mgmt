@@ -174,7 +174,7 @@ async function MyRent({ pgId, tenantId, pg, db, roomNo }: { pgId: string; tenant
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-5">
-        {ledger.due > 0 && pg.upi && <PayWithUpi link={upiLink({ upiId: pg.upi.id, payee: pg.upi.payeeName, amount: ledger.due, note: `Rent${roomNo ? `, Room ${roomNo}` : ""}` })} amount={ledger.due} />}
+        {ledger.due > 0 && pg.upi && <PayWithUpi link={upiLink({ upiId: pg.upi.id, payee: pg.upi.payeeName, amount: ledger.due, note: `Rent${roomNo ? `, Room ${roomNo}` : ""}` })} amount={ledger.due} upiId={pg.upi.id} />}
         {money.payments.filter((p) => !p.voidedAt).length > 0 && (
           <div className="grid gap-2">
             <p className="text-sm font-medium">My receipts</p>

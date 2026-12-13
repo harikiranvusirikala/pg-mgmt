@@ -82,13 +82,26 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
   await tenantPage.goto(`/me/${pgId}`);
   await expect(tenantPage.getByText(/You owe ₹6,850/)).toBeVisible();
   await expect(tenantPage.getByRole("img", { name: "UPI QR code" })).toBeVisible();
+  // Copy UPI ID and Save QR: for amounts an app refuses by link (CRED above ₹2,000).
+  await tenantPage.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await tenantPage.getByRole("button", { name: "Copy UPI ID" }).click();
+  await expect(tenantPage.getByText("UPI ID copied: mohan@okhdfcbank")).toBeVisible();
+  expect(await tenantPage.evaluate(() => navigator.clipboard.readText())).toBe("mohan@okhdfcbank");
+  if (testInfo.project.name === "desktop") {
+    const save = tenantPage.getByRole("link", { name: "Save QR" });
+    await expect(save).toHaveAttribute("download", "upi-qr.png");
+    await expect(save).toHaveAttribute("href", /^data:image\/png;base64,/);
+  }
   if (testInfo.project.name === "phone") {
     // iPhones have no chooser for a plain upi:// link, so each app has its own button (owner report: it opened WhatsApp).
     const payWith = tenantPage.getByRole("group", { name: "Pay ₹6,850 with" });
     await expect(payWith.getByRole("link", { name: "Google Pay" })).toHaveAttribute("href", /^tez:\/\/upi\/pay\?pa=mohan%40okhdfcbank&.*am=6850\.00/);
     await expect(payWith.getByRole("link", { name: "PhonePe" })).toHaveAttribute("href", /^phonepe:\/\/pay\?pa=/);
     await expect(payWith.getByRole("link", { name: "Paytm" })).toHaveAttribute("href", /^paytmmp:\/\/pay\?pa=/);
-    await expect(payWith.getByRole("link", { name: "CRED" })).toHaveCount(0); // CRED stops payment links at ₹2,000
+    // CRED takes payment links only up to ₹2,000: shown, with the limit and the way round it.
+    await expect(payWith.getByRole("link", { name: /^CRED\s*up to ₹2,000$/ })).toHaveAttribute("href", /^credpay:\/\/upi\/pay\?pa=/);
+    await expect(payWith).toContainText("CRED takes a payment link only up to ₹2,000. For more, copy the UPI ID and pay it in the app.");
+    await expect(tenantPage.getByRole("button", { name: "Save QR" })).toBeVisible(); // the share sheet, to save it to Photos
     await expect(payWith.getByRole("link", { name: "Amazon Pay" })).toHaveAttribute("href", /^amazonpay:\/\/upi\/pay\?pa=/);
     await expect(payWith.getByRole("link", { name: "Another UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=/);
     await expect(tenantPage.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveCount(0);
@@ -100,6 +113,7 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
     await expect(android.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=mohan%40okhdfcbank&/);
     await expect(android.getByRole("link", { name: "PhonePe" })).toHaveCount(0);
     await expect(android.getByRole("link", { name: "Another UPI app" })).toHaveCount(0);
+    await expect(android.getByRole("link", { name: "Save QR" })).toHaveAttribute("download", "upi-qr.png");
   }
   await tenantPage.getByRole("list", { name: "My receipts" }).getByRole("link", { name: "MM-0001" }).click();
   await expect(tenantPage.getByRole("heading", { name: "Receipt MM-0001" })).toBeVisible();

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { receiptText, reminderText, UPI_APPS, upiAppLink, upiAppsFor, upiLink, whatsappLink } from "./share";
+import { receiptText, reminderText, UPI_APPS, upiAppLimitBelow, upiAppLink, upiLink, whatsappLink } from "./share";
 
 it("writes WhatsApp links to Indian numbers, or to any chat", () => {
   expect(whatsappLink("Hi there", "98480 12345")).toBe("https://wa.me/919848012345?text=Hi%20there");
@@ -33,7 +33,9 @@ it("opens the same UPI payment in each app by its own link", () => {
   ]);
 });
 
-it("offers CRED only up to its ₹2,000 limit for payment links (owner tested)", () => {
-  expect(upiAppsFor(200000).map((a) => a.name)).toContain("CRED");
-  expect(upiAppsFor(200100).map((a) => a.name)).toEqual(["Google Pay", "PhonePe", "Paytm", "Amazon Pay"]);
+it("knows CRED takes payment links only up to ₹2,000 (owner tested)", () => {
+  const cred = UPI_APPS.find((a) => a.name === "CRED")!;
+  expect(upiAppLimitBelow(cred, 200000)).toBeNull();
+  expect(upiAppLimitBelow(cred, 250000)).toBe(200000);
+  expect(UPI_APPS.filter((a) => a.name !== "CRED").every((a) => upiAppLimitBelow(a, 10000000) === null)).toBe(true);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { BanIcon, SmartphoneIcon } from "lucide-react";
+import { BanIcon, CopyIcon, DownloadIcon, SmartphoneIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { formatMoney, toRupeesInput } from "@/domain/money";
-import { upiAppLink, upiAppsFor } from "@/domain/share";
+import { UPI_APPS, upiAppLimitBelow, upiAppLink } from "@/domain/share";
 import { UpiAppLogo } from "./upi-app-logos";
 import { UpiLogo } from "./upi-logo";
 import { addChargeAction, recordPaymentAction, releaseDepositAction, voidAction } from "@/app/pg/[pgId]/money/actions";
@@ -204,23 +204,68 @@ const noSubscribe = () => () => {};
  * upi:// link opens Android's list of UPI apps, but on an iPhone it goes straight to whichever app
  * claimed such links (often WhatsApp, which stops at ₹2,000). So Android gets that one button, and
  * iPhones a button per app (owner reports, 2026-12-13).
+ *
+ * Copy UPI ID and Save QR are for amounts an app refuses by link (CRED above ₹2,000): paying to a
+ * typed UPI ID, or scanning a saved QR from the gallery, has the normal UPI limit.
  */
-export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
+export function PayWithUpi({ link, amount, upiId }: { link: string; amount: number; upiId: string }) {
   const apple = useSyncExternalStore(noSubscribe, () => isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints), () => false);
-  const [qr, setQr] = useState("");
+  const [qr, setQr] = useState<{ svg: string; png: string } | null>(null);
   useEffect(() => {
     let live = true;
-    import("qrcode").then((QR) => QR.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M" })).then((svg) => live && setQr(svg));
+    import("qrcode").then(async (QR) => {
+      const options = { margin: 2, errorCorrectionLevel: "M" as const };
+      const [svg, png] = await Promise.all([QR.toString(link, { ...options, type: "svg" }), QR.toDataURL(link, { ...options, width: 600 })]);
+      if (live) setQr({ svg, png });
+    });
     return () => {
       live = false;
     };
   }, [link]);
+  const limited = UPI_APPS.filter((app) => upiAppLimitBelow(app, amount) !== null);
+
+  async function copyUpiId() {
+    try {
+      await navigator.clipboard.writeText(upiId);
+      toast.success(`UPI ID copied: ${upiId}`);
+    } catch {
+      toast.error(`Couldn't copy. The UPI ID is ${upiId}.`);
+    }
+  }
+
+  /** iPhones: the share sheet, whose "Save Image" puts it in Photos for scanning from the gallery. */
+  async function shareQr(png: string) {
+    const file = new File([pngBytes(png)], "upi-qr.png", { type: "image/png" });
+    try {
+      await navigator.share({ files: [file], title: "UPI QR" });
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") toast.error("Couldn't open sharing. Press and hold the QR to save it.");
+    }
+  }
+
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
       {qr && (
         <div className="grid shrink-0 justify-items-center gap-2">
-          <div role="img" aria-label="UPI QR code" className="size-40 rounded-lg bg-white p-2 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
+          <div role="img" aria-label="UPI QR code" className="size-40 rounded-lg bg-white p-1 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
           <UpiLogo className="h-5" />
+          <p className="max-w-48 text-center text-xs break-all text-muted-foreground">{upiId}</p>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={copyUpiId}>
+              <CopyIcon /> Copy UPI ID
+            </Button>
+            {apple ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => shareQr(qr.png)}>
+                <DownloadIcon /> Save QR
+              </Button>
+            ) : (
+              <Button asChild variant="outline" size="sm">
+                <a href={qr.png} download="upi-qr.png">
+                  <DownloadIcon /> Save QR
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
       )}
       <div className="grid w-full gap-3 sm:w-auto">
@@ -231,15 +276,24 @@ export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
             </p>
             {/* White tiles in both themes, so the brands' own colours stay visible at night. */}
             <div className="grid grid-cols-3 gap-2">
-              {upiAppsFor(amount).map((app) => (
-                <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
-                  <a href={upiAppLink(link, app.scheme)}>
-                    <UpiAppLogo app={app.name} className="size-6" />
-                    {app.name}
-                  </a>
-                </Button>
-              ))}
+              {UPI_APPS.map((app) => {
+                const limit = upiAppLimitBelow(app, amount);
+                return (
+                  <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
+                    <a href={upiAppLink(link, app.scheme)}>
+                      <UpiAppLogo app={app.name} className="size-6" />
+                      {app.name}
+                      {limit !== null && <span className="text-[11px] font-normal text-neutral-600">up to {formatMoney(limit)}</span>}
+                    </a>
+                  </Button>
+                );
+              })}
             </div>
+            {limited.length > 0 && (
+              <p className="text-center text-xs text-muted-foreground sm:text-left">
+                {limited.map((app) => app.name).join(", ")} takes a payment link only up to {formatMoney(upiAppLimitBelow(limited[0], amount)!)}. For more, copy the UPI ID and pay it in the app.
+              </p>
+            )}
             <Button asChild variant="ghost" size="sm">
               <a href={link}>
                 <SmartphoneIcon /> Another UPI app
@@ -259,4 +313,10 @@ export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
       </div>
     </div>
   );
+}
+
+/** A data: URL's bytes, made at once so sharing stays inside the tap (Safari needs that). */
+function pngBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }

@@ -35,9 +35,9 @@ export const UPI_APPS = [
   { name: "Amazon Pay", scheme: "amazonpay://upi/pay" },
 ] as const;
 
-/** The apps that can take this payment: CRED only up to its ₹2,000 limit. */
-export function upiAppsFor(amount: Paise): (typeof UPI_APPS)[number][] {
-  return UPI_APPS.filter((app) => !("limit" in app) || amount <= app.limit);
+/** The most an app takes through a payment link, if it is less than `amount` (CRED: ₹2,000); otherwise null. */
+export function upiAppLimitBelow(app: (typeof UPI_APPS)[number], amount: Paise): Paise | null {
+  return "limit" in app && amount > app.limit ? app.limit : null;
 }
 
 /** The same payment as `upiLink` gives, opened in one app (`UPI_APPS`). */
