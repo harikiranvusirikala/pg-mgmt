@@ -13,7 +13,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { formatMoney, toRupeesInput } from "@/domain/money";
-import { UPI_APPS, upiAppIntentLink, upiAppLimitBelow, upiAppLink, upiIntentLink } from "@/domain/share";
+import { UPI_APPS, upiAppLimitBelow, upiAppLink } from "@/domain/share";
 import { UpiAppLogo } from "./upi-app-logos";
 import { UpiLogo } from "./upi-logo";
 import { addChargeAction, recordPaymentAction, releaseDepositAction, voidAction } from "@/app/pg/[pgId]/money/actions";
@@ -200,11 +200,10 @@ export function ReleaseDepositButton({ pgId, tenantId }: { pgId: string; tenantI
 const noSubscribe = () => () => {};
 
 /**
- * Pay with UPI (§6): a QR for another phone and, on phones, a button per UPI app. A single plain link
- * failed both ways: on an iPhone it went straight to whichever app claimed upi:// links (often
- * WhatsApp, which stops at ₹2,000), and on Android Chrome did nothing, even as an intent link. So each
- * app has its own link: its scheme on iPhones, the same scheme as an intent naming its package on
- * Android (`UPI_APPS`; owner reports, 2026-12-13).
+ * Pay with UPI (§6): a QR for another phone and, on phones, a button per UPI app with the app's own
+ * link (tested on an iPhone and on Android, owner reports 2026-12-13). A plain upi:// link failed on
+ * both: an iPhone sent it straight to WhatsApp (which stops at ₹2,000), and Chrome on Android did
+ * nothing, so "Another UPI app" (the plain link) is offered on iPhones only.
  *
  * Copy UPI ID and Save QR are for amounts an app refuses by link (CRED above ₹2,000): paying to a
  * typed UPI ID, or scanning a saved QR from the gallery, has the normal UPI limit.
@@ -280,7 +279,7 @@ export function PayWithUpi({ link, amount, upiId }: { link: string; amount: numb
               const limit = upiAppLimitBelow(app, amount);
               return (
                 <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
-                  <a href={apple ? upiAppLink(link, app.scheme) : upiAppIntentLink(link, app.scheme, app.androidPackage)}>
+                  <a href={upiAppLink(link, app.scheme)}>
                     <UpiAppLogo app={app.name} className="size-6" />
                     {app.name}
                     {limit !== null && <span className="text-[11px] font-normal text-neutral-600">up to {formatMoney(limit)}</span>}
@@ -294,11 +293,13 @@ export function PayWithUpi({ link, amount, upiId }: { link: string; amount: numb
               {limited.map((app) => app.name).join(", ")} takes a payment link only up to {formatMoney(upiAppLimitBelow(limited[0], amount)!)}. For more, copy the UPI ID and pay it in the app.
             </p>
           )}
-          <Button asChild variant="ghost" size="sm">
-            <a href={apple ? link : upiIntentLink(link)}>
-              <SmartphoneIcon /> Another UPI app
-            </a>
-          </Button>
+          {apple && (
+            <Button asChild variant="ghost" size="sm">
+              <a href={link}>
+                <SmartphoneIcon /> Another UPI app
+              </a>
+            </Button>
+          )}
         </div>
         <p className="text-center text-sm text-muted-foreground sm:text-left">
           Or scan the code with any UPI app. Money goes straight to the PG; they record it once it arrives.
