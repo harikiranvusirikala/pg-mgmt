@@ -3,7 +3,7 @@ import { addRoomsViaUi, createPgViaUi } from "./helpers";
 
 test.skip(!hasDatabase, "needs MONGODB_URI");
 
-test("dues, payments with receipts, charges, voids, the tenant's UPI payment and rent rules", async ({ page, signIn, openPage }) => {
+test("dues, payments with receipts, charges, voids, the tenant's UPI payment and rent rules", async ({ page, signIn, openPage }, testInfo) => {
   test.setTimeout(120_000);
   await signIn(page, "Owner Mohan");
   const pgUrl = await createPgViaUi(page, "Mohan Mansion");
@@ -82,6 +82,25 @@ test("dues, payments with receipts, charges, voids, the tenant's UPI payment and
   await tenantPage.goto(`/me/${pgId}`);
   await expect(tenantPage.getByText(/You owe ₹6,850/)).toBeVisible();
   await expect(tenantPage.getByRole("img", { name: "UPI QR code" })).toBeVisible();
+  if (testInfo.project.name === "phone") {
+    // iPhones have no chooser for a plain upi:// link, so each app has its own button (owner report: it opened WhatsApp).
+    const payWith = tenantPage.getByRole("group", { name: "Pay ₹6,850 with" });
+    await expect(payWith.getByRole("link", { name: "Google Pay" })).toHaveAttribute("href", /^tez:\/\/upi\/pay\?pa=mohan%40okhdfcbank&.*am=6850\.00/);
+    await expect(payWith.getByRole("link", { name: "PhonePe" })).toHaveAttribute("href", /^phonepe:\/\/pay\?pa=/);
+    await expect(payWith.getByRole("link", { name: "Paytm" })).toHaveAttribute("href", /^paytmmp:\/\/pay\?pa=/);
+    await expect(payWith.getByRole("link", { name: "CRED" })).toHaveAttribute("href", /^credpay:\/\/upi\/pay\?pa=/);
+    await expect(payWith.getByRole("link", { name: "Amazon Pay" })).toHaveAttribute("href", /^amazonpay:\/\/upi\/pay\?pa=/);
+    await expect(payWith.getByRole("link", { name: "Another UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=/);
+    await expect(tenantPage.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveCount(0);
+
+    // Android lists the UPI apps for a plain upi:// link, so it gets just that button.
+    const android = await openPage({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
+    await android.context().addCookies(await tenantPage.context().cookies()); // the same tenant, signed in
+    await android.goto(`/me/${pgId}`);
+    await expect(android.getByRole("link", { name: "Pay ₹6,850 with a UPI app" })).toHaveAttribute("href", /^upi:\/\/pay\?pa=mohan%40okhdfcbank&/);
+    await expect(android.getByRole("link", { name: "PhonePe" })).toHaveCount(0);
+    await expect(android.getByRole("link", { name: "Another UPI app" })).toHaveCount(0);
+  }
   await tenantPage.getByRole("list", { name: "My receipts" }).getByRole("link", { name: "MM-0001" }).click();
   await expect(tenantPage.getByRole("heading", { name: "Receipt MM-0001" })).toBeVisible();
 

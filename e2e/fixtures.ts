@@ -27,7 +27,7 @@ interface Fixtures {
    * Another person's page (a tenant, a second admin, the cook): a new browser context on the same
    * device as the test's project (a phone run gets a phone), watched for CSP violations, closed at the end.
    */
-  openPage: () => Promise<Page>;
+  openPage: (options?: { userAgent?: string }) => Promise<Page>;
   /** Signs `page` in as a brand-new user, created directly in this run's database. */
   signIn: (page: Page, name: string, options?: { email?: string; image?: string }) => Promise<TestUser>;
 }
@@ -74,8 +74,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   openPage: async ({ browser, policyViolations }, provide, testInfo) => {
     const contexts: import("@playwright/test").BrowserContext[] = [];
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
-    await provide(async () => {
-      const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
+    await provide(async (options = {}) => {
+      // `userAgent` stands in for another phone, such as Android on the (iPhone) phone project.
+      const context = await browser.newContext({ viewport, userAgent: options.userAgent ?? userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
       contexts.push(context);
       const page = await context.newPage();
       watchPolicyViolations(page, policyViolations);

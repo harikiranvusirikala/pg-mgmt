@@ -129,6 +129,7 @@ npm run backup / restore    # see BUILD_PLAN step 11 notes
   - **Food plans:** a change starts at the next meal still open (`foodPlanEffectiveFrom` gives `{ date, meal }`). Count meals with `foodPlanAt(tenant, date, meal)`; `foodPlanOn` is only the plan a day starts with. Show a pending change with `FoodPlanNow` (`nextFoodPlan`), and give edit forms `latestFoodPlan`, never today's plan, or saving the form undoes the change.
   - **WhatsApp:** use `WhatsAppIcon` (`src/components/ui/whatsapp-icon.tsx`) and `RemindButton` for dues reminders.
   - **Today's header:** `TodayActions` (`src/app/pg/[pgId]/today-actions.tsx`) reuses `AddTenantDialog` and `RecordPaymentDialog`. `PageHeader`'s `actionsClassName="max-sm:hidden"` hides its actions on phones when the page shows them elsewhere (Tenants: beside the tabs).
+  - **UPI payment:** `PayWithUpi` shows Android one plain `upi://` button (the system lists the apps) and iPhones a button per app (`UPI_APPS`, `upiAppLink` in `src/domain/share.ts`; `isAppleMobile` in `src/lib/device.ts`). Icons in `upi-app-logos.tsx` come from Simple Icons (CC0); never draw a brand's logo by hand. `openPage({ userAgent })` stands in for another phone in e2e.
   - **Links into a tab:** `useHash()` (for example `/tenants#waiting`).
   - **iPhone date and time fields:** `globals.css` removes Safari's native appearance so they take the page's size. Playwright has no iOS Safari: check these on a real iPhone.
 

@@ -20,6 +20,25 @@ export function receiptText({ receiptNo, name, amount, paidOn, method, pgName, r
   return `${pgName}: receipt ${receiptNo}. ${refund ? "Refunded" : "Received"} ${formatMoney(amount)} ${refund ? "to" : "from"} ${name} on ${formatDate(paidOn)} by ${method}. Thank you!`;
 }
 
+/**
+ * UPI apps opened by their own links (owner request: Google Pay, PhonePe, Paytm, CRED, Amazon Pay).
+ * A plain upi:// link has no app chooser on iPhones: it opens whichever app claimed it, often
+ * WhatsApp, whose UPI payments stop at ₹2,000 (owner report). These links can only be checked on a
+ * phone with the app installed.
+ */
+export const UPI_APPS = [
+  { name: "Google Pay", scheme: "tez://upi/pay" },
+  { name: "PhonePe", scheme: "phonepe://pay" },
+  { name: "Paytm", scheme: "paytmmp://pay" },
+  { name: "CRED", scheme: "credpay://upi/pay" },
+  { name: "Amazon Pay", scheme: "amazonpay://upi/pay" },
+] as const;
+
+/** The same payment as `upiLink` gives, opened in one app (`UPI_APPS`). */
+export function upiAppLink(link: string, scheme: string): string {
+  return link.replace(/^upi:\/\/pay/, scheme);
+}
+
 /** A UPI payment link (the tenant's UPI app opens with the amount filled in); money goes to the PG's own UPI ID. */
 export function upiLink({ upiId, payee, amount, note }: { upiId: string; payee: string; amount?: Paise; note?: string }): string {
   const params = new URLSearchParams({ pa: upiId, pn: payee, cu: "INR" });

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { receiptText, reminderText, upiLink, whatsappLink } from "./share";
+import { receiptText, reminderText, UPI_APPS, upiAppLink, upiLink, whatsappLink } from "./share";
 
 it("writes WhatsApp links to Indian numbers, or to any chat", () => {
   expect(whatsappLink("Hi there", "98480 12345")).toBe("https://wa.me/919848012345?text=Hi%20there");
@@ -20,4 +20,15 @@ it("builds a UPI link with the amount in rupees", () => {
     "upi://pay?pa=owner%40okhdfcbank&pn=Sri+Sai+Residency&cu=INR&am=8500.50&tn=Rent%2C+Room+501",
   );
   expect(upiLink({ upiId: "a@b", payee: "P" })).toBe("upi://pay?pa=a%40b&pn=P&cu=INR");
+});
+
+it("opens the same UPI payment in each app by its own link", () => {
+  const link = upiLink({ upiId: "a@b", payee: "P", amount: 800000 });
+  expect(UPI_APPS.map((app) => upiAppLink(link, app.scheme))).toEqual([
+    "tez://upi/pay?pa=a%40b&pn=P&cu=INR&am=8000.00",
+    "phonepe://pay?pa=a%40b&pn=P&cu=INR&am=8000.00",
+    "paytmmp://pay?pa=a%40b&pn=P&cu=INR&am=8000.00",
+    "credpay://upi/pay?pa=a%40b&pn=P&cu=INR&am=8000.00",
+    "amazonpay://upi/pay?pa=a%40b&pn=P&cu=INR&am=8000.00",
+  ]);
 });

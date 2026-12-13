@@ -2,9 +2,10 @@
 
 import { BanIcon, SmartphoneIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { isAppleMobile } from "@/lib/device";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { FormMessage, type FormState } from "@/components/ui/form-message";
@@ -12,6 +13,8 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { formatMoney, toRupeesInput } from "@/domain/money";
+import { UPI_APPS, upiAppLink } from "@/domain/share";
+import { UpiAppLogo } from "./upi-app-logos";
 import { addChargeAction, recordPaymentAction, releaseDepositAction, voidAction } from "@/app/pg/[pgId]/money/actions";
 
 export interface TenantOption {
@@ -193,8 +196,16 @@ export function ReleaseDepositButton({ pgId, tenantId }: { pgId: string; tenantI
   );
 }
 
-/** Pay with UPI (§6): a QR for another phone, and on phones a button that opens the UPI app. */
+const noSubscribe = () => () => {};
+
+/**
+ * Pay with UPI (§6): a QR for another phone and, on phones, buttons that open a UPI app. A plain
+ * upi:// link opens Android's list of UPI apps, but on an iPhone it goes straight to whichever app
+ * claimed such links (often WhatsApp, which stops at ₹2,000). So Android gets that one button, and
+ * iPhones a button per app (owner reports, 2026-12-13).
+ */
 export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
+  const apple = useSyncExternalStore(noSubscribe, () => isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints), () => false);
   const [qr, setQr] = useState("");
   useEffect(() => {
     let live = true;
@@ -204,15 +215,41 @@ export function PayWithUpi({ link, amount }: { link: string; amount: number }) {
     };
   }, [link]);
   return (
-    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
       {qr && <div role="img" aria-label="UPI QR code" className="size-40 shrink-0 rounded-lg bg-white p-2 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
-      <div className="grid gap-2">
-        <Button asChild size="lg" className="pointer-fine:hidden">
-          <a href={link}>
-            <SmartphoneIcon /> Pay {formatMoney(amount)} with a UPI app
-          </a>
-        </Button>
-        <p className="text-sm text-muted-foreground">Scan with any UPI app (GPay, PhonePe, Paytm). Money goes straight to the PG; they record it once it arrives.</p>
+      <div className="grid w-full gap-3 sm:w-auto">
+        {apple ? (
+          <div role="group" aria-labelledby="pay-with" className="grid gap-2 pointer-fine:hidden">
+            <p id="pay-with" className="text-center text-sm font-medium sm:text-left">
+              Pay {formatMoney(amount)} with
+            </p>
+            {/* White tiles in both themes, so the brands' own colours stay visible at night. */}
+            <div className="grid grid-cols-3 gap-2">
+              {UPI_APPS.map((app) => (
+                <Button key={app.name} asChild variant="outline" className="h-auto flex-col gap-1 px-1 py-2.5 text-xs pointer-coarse:h-auto dark:border-neutral-300 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
+                  <a href={upiAppLink(link, app.scheme)}>
+                    <UpiAppLogo app={app.name} className="size-6" />
+                    {app.name}
+                  </a>
+                </Button>
+              ))}
+            </div>
+            <Button asChild variant="ghost" size="sm">
+              <a href={link}>
+                <SmartphoneIcon /> Another UPI app
+              </a>
+            </Button>
+          </div>
+        ) : (
+          <Button asChild size="lg" className="pointer-fine:hidden">
+            <a href={link}>
+              <SmartphoneIcon /> Pay {formatMoney(amount)} with a UPI app
+            </a>
+          </Button>
+        )}
+        <p className="text-center text-sm text-muted-foreground sm:text-left">
+          Or scan the code with any UPI app. Money goes straight to the PG; they record it once it arrives.
+        </p>
       </div>
     </div>
   );
