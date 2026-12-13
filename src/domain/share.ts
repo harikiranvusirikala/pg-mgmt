@@ -45,6 +45,15 @@ export function upiAppLink(link: string, scheme: string): string {
   return link.replace(/^upi:\/\/pay/, scheme);
 }
 
+/**
+ * The same payment as an Android intent link: Chrome's documented way for a page to open an app. It
+ * lists the phone's UPI apps (or opens the default one). A bare upi:// link did nothing in Chrome on
+ * the owner's Android phone.
+ */
+export function upiIntentLink(link: string): string {
+  return `${link.replace(/^upi:\/\/pay/, "intent://pay")}#Intent;scheme=upi;end`;
+}
+
 /** A UPI payment link (the tenant's UPI app opens with the amount filled in); money goes to the PG's own UPI ID. */
 export function upiLink({ upiId, payee, amount, note }: { upiId: string; payee: string; amount?: Paise; note?: string }): string {
   const params = new URLSearchParams({ pa: upiId, pn: payee, cu: "INR" });

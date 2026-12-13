@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { receiptText, reminderText, UPI_APPS, upiAppLimitBelow, upiAppLink, upiLink, whatsappLink } from "./share";
+import { receiptText, reminderText, UPI_APPS, upiAppLimitBelow, upiAppLink, upiIntentLink, upiLink, whatsappLink } from "./share";
 
 it("writes WhatsApp links to Indian numbers, or to any chat", () => {
   expect(whatsappLink("Hi there", "98480 12345")).toBe("https://wa.me/919848012345?text=Hi%20there");
@@ -38,4 +38,8 @@ it("knows CRED takes payment links only up to ₹2,000 (owner tested)", () => {
   expect(upiAppLimitBelow(cred, 200000)).toBeNull();
   expect(upiAppLimitBelow(cred, 250000)).toBe(200000);
   expect(UPI_APPS.filter((a) => a.name !== "CRED").every((a) => upiAppLimitBelow(a, 10000000) === null)).toBe(true);
+});
+
+it("writes the Android intent link Chrome uses to open a UPI app", () => {
+  expect(upiIntentLink(upiLink({ upiId: "a@b", payee: "P", amount: 800000 }))).toBe("intent://pay?pa=a%40b&pn=P&cu=INR&am=8000.00#Intent;scheme=upi;end");
 });

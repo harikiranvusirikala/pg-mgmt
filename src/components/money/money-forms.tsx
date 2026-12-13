@@ -13,7 +13,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionForm } from "@/components/ui/use-action-form";
 import { formatMoney, toRupeesInput } from "@/domain/money";
-import { UPI_APPS, upiAppLimitBelow, upiAppLink } from "@/domain/share";
+import { UPI_APPS, upiAppLimitBelow, upiAppLink, upiIntentLink } from "@/domain/share";
 import { UpiAppLogo } from "./upi-app-logos";
 import { UpiLogo } from "./upi-logo";
 import { addChargeAction, recordPaymentAction, releaseDepositAction, voidAction } from "@/app/pg/[pgId]/money/actions";
@@ -201,9 +201,9 @@ const noSubscribe = () => () => {};
 
 /**
  * Pay with UPI (§6): a QR for another phone and, on phones, buttons that open a UPI app. A plain
- * upi:// link opens Android's list of UPI apps, but on an iPhone it goes straight to whichever app
- * claimed such links (often WhatsApp, which stops at ₹2,000). So Android gets that one button, and
- * iPhones a button per app (owner reports, 2026-12-13).
+ * link opens Android's list of UPI apps (as an intent:// link: Chrome ignored a bare upi:// one), but
+ * on an iPhone it goes straight to whichever app claimed upi:// links (often WhatsApp, which stops at
+ * ₹2,000). So Android gets that one button, and iPhones a button per app (owner reports, 2026-12-13).
  *
  * Copy UPI ID and Save QR are for amounts an app refuses by link (CRED above ₹2,000): paying to a
  * typed UPI ID, or scanning a saved QR from the gallery, has the normal UPI limit.
@@ -302,7 +302,7 @@ export function PayWithUpi({ link, amount, upiId }: { link: string; amount: numb
           </div>
         ) : (
           <Button asChild size="lg" className="pointer-fine:hidden">
-            <a href={link}>
+            <a href={upiIntentLink(link)}>
               <SmartphoneIcon /> Pay {formatMoney(amount)} with a UPI app
             </a>
           </Button>
